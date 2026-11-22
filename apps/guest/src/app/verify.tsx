@@ -1,11 +1,12 @@
 import { requestOtp, verifyOtp } from '@senzo/api-client';
-import { Button, IconButton, Text, theme } from '@senzo/ui';
+import { Button, IconButton, Text, theme, KitchenBg, useKitchenScale } from '@senzo/ui';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMockupY } from '../lib/layout';
 import { authErrorMessage } from '../features/auth/errors';
 import { turnstileToken } from '../lib/api';
 import { signIn } from '../lib/session';
@@ -29,6 +30,8 @@ function useCountdown(seconds: number) {
 // G03. The mockup's "New here? Tell us a little" needs /me (not built); isNewUser is kept for it.
 export default function Verify() {
   const { t } = useTranslation();
+  const y = useMockupY();
+  const k = useKitchenScale();
   const { phone, wait } = useLocalSearchParams<{ phone: string; wait?: string }>();
   const [code, setCode] = useState('');
   const [left, setLeft] = useCountdown(Number(wait) || 30);
@@ -63,9 +66,10 @@ export default function Verify() {
   const error = check.error ?? resend.error;
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={[styles.screen, { paddingTop: y(52) }]}>
+      <KitchenBg variant="header" strip={110} />
       <IconButton icon="back" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
-      <View style={styles.head}>
+      <View style={[styles.head, { marginTop: 120 * k - 44 }]}>
         <Text variant="titleLarge" accessibilityRole="header" style={styles.title}>
           {t('verify.title')}
         </Text>
@@ -73,8 +77,9 @@ export default function Verify() {
           {t('verify.sentTo', { phone: pretty(phone) })}{' '}
           <Text
             variant="bodyLarge"
-            weight="semibold"
+            weight="bold"
             onPress={() => router.back()}
+            style={styles.link}
             accessibilityRole="link"
           >
             {t('verify.change')}
@@ -126,7 +131,12 @@ export default function Verify() {
 
       <View style={styles.message}>
         {left > 0 ? (
-          <Text tone="muted">{t('verify.resendIn', { time: clock(left) })}</Text>
+          <Text tone="muted">
+            {t('verify.resendIn', { time: '' })}
+            <Text variant="mono" weight="semibold">
+              {clock(left)}
+            </Text>
+          </Text>
         ) : (
           <Text weight="semibold" accessibilityRole="button" onPress={() => resend.mutate()}>
             {t('verify.resend')}
@@ -150,10 +160,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.color.backgroundKitchen,
     paddingHorizontal: 24,
-    paddingTop: 12,
   },
-  head: { marginTop: 52, marginBottom: 28, gap: 8 },
+  head: { marginBottom: 24, gap: 8 },
   title: { fontSize: 30, lineHeight: 34 },
+  link: { textDecorationLine: 'underline' },
   boxes: { flexDirection: 'row', gap: 8 },
   box: {
     flex: 1,
@@ -161,7 +171,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: theme.color.borderCool,
-    backgroundColor: theme.color.surface,
+    backgroundColor: theme.color.surfaceTicket,
     alignItems: 'center',
     justifyContent: 'center',
   },

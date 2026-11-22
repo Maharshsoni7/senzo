@@ -1,16 +1,25 @@
 import type { PartnerBookingDetail } from '@senzo/api-client';
-import { IconButton, OfflineBanner, Skeleton, StateMessage, Text, theme } from '@senzo/ui';
+import {
+  IconButton,
+  KitchenBg,
+  OfflineBanner,
+  Skeleton,
+  StateMessage,
+  Text,
+  theme,
+} from '@senzo/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMockupY } from '../../lib/layout';
 import { useOnline } from '../../lib/useOnline';
 import { usePartnerBooking } from './queries';
 
 export const addressLine = (b: PartnerBookingDetail) =>
   b.address.unlocked && b.address.line1
-    ? [b.address.line1, b.address.area, b.address.pincode].filter(Boolean).join(', ')
+    ? [...new Set([b.address.line1, b.address.area, b.address.pincode].filter(Boolean))].join(', ')
     : `${b.address.area}, ${b.address.city}`;
 
 /**
@@ -21,7 +30,13 @@ export function JobScreen({
   title,
   children,
   footer,
+  strip = 100,
+  bare = false,
 }: {
+  /** Back button only, no guest/title line (C07 puts its timer there). */
+  bare?: boolean;
+  /** Where the kitchen backdrop's counter strip ends (mockup KitchenBg header). */
+  strip?: number;
   title?: (b: PartnerBookingDetail) => string;
   children: (b: PartnerBookingDetail) => ReactNode;
   footer?: (b: PartnerBookingDetail) => ReactNode;
@@ -30,6 +45,7 @@ export function JobScreen({
   const online = useOnline();
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = usePartnerBooking(id);
+  const topPad = useMockupY()(52);
   const b = query.data;
 
   const back = (
@@ -39,6 +55,7 @@ export function JobScreen({
   if (query.isPending) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={strip} />
         <View style={styles.content}>
           {back}
           <Skeleton height={200} />
@@ -49,6 +66,7 @@ export function JobScreen({
   if (!b) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={strip} />
         <View style={styles.content}>{back}</View>
         <StateMessage
           title={t('common.error')}
@@ -62,26 +80,32 @@ export function JobScreen({
 
   return (
     <SafeAreaView style={styles.screen}>
+      <KitchenBg variant="header" strip={strip} />
       {!online ? <OfflineBanner message={t('common.offline')} /> : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: topPad }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={bare ? [styles.overlay, { top: topPad }] : styles.header}>
           {back}
-          <View style={styles.flex}>
-            {title ? (
-              <Text variant="title" accessibilityRole="header">
-                {title(b)}
-              </Text>
-            ) : (
-              <>
-                <Text weight="bold" variant="bodyLarge">
-                  {t('job.header', { name: b.guestName, count: b.guests })}
+          {bare ? null : (
+            <View style={styles.flex}>
+              {title ? (
+                <Text variant="title" accessibilityRole="header">
+                  {title(b)}
                 </Text>
-                <Text variant="small" tone="secondary" numberOfLines={1}>
-                  {addressLine(b)}
-                </Text>
-              </>
-            )}
-          </View>
+              ) : (
+                <>
+                  <Text weight="bold" variant="bodyLarge">
+                    {t('job.header', { name: b.guestName, count: b.guests })}
+                  </Text>
+                  <Text variant="small" tone="secondary" numberOfLines={1}>
+                    {addressLine(b)}
+                  </Text>
+                </>
+              )}
+            </View>
+          )}
         </View>
         {children(b)}
       </ScrollView>
@@ -107,6 +131,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.backgroundKitchen },
   content: { padding: 20, gap: 16, paddingBottom: 24, flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  overlay: { position: 'absolute', left: 20, zIndex: 2 },
   flex: { flex: 1 },
   footer: { paddingHorizontal: 20, paddingBottom: 24, gap: 8 },
 });

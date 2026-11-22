@@ -71,7 +71,8 @@ Last updated: 22 Nov 2026
 - ✅ Chef app (Senzo Partner) slice 1: same setup as guest (session, query cache, API client, i18n, jest), screens C11 login, C04 home, C05 request + allergy tick, C13 on my way (ETA, Open in Maps, no map), C06 start code keypad + one location read (`expo-location`), C07 cooking timer, C08 finish code + receipt; job screens open from cache offline; 9 jest tests. G11/G12 restyled to their mockups; `Ticket` added to `packages/ui`
 - ⬜ Door log + no-show (C14), chef earnings summary on C04
 - ⬜ Turnstile widget in the app (dev API accepts any token)
-- ⬜ KitchenBg and DishArt illustrations; chef preview sheet (G04)
+- ✅ KitchenBg (full + header strip) and DishArt ported from the mockups into `packages/ui` (`useKitchenScale()` maps mockup y-coordinates to the screen); applied to G02, G03, G04, G07, G11, G12, G22 and C04–C08. `dishArtFor()` picks plate + colour from the dish name until the API has artwork
+- ⬜ Chef preview sheet (G04); chef `figure` (look) from the API — ChefFig colours are still hashed from the chef id
 - ⬜ Gujarati and Hindi translations (`apps/guest/src/i18n/{gu,hi}.json` → `_todo`; run `node src/i18n/sync-locales.mjs` after adding English keys)
 
 ## Screens (all 46 mockup screens + web)
@@ -163,3 +164,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **22 Nov 2026** — G11 My bookings + G12 Live booking: guest bookings list/detail API with derived job OTPs (documented in `docs/api.md`), two screens, demo bookings for Rahul in the seed. The mockup's "arrived" step is folded into "on the way" (no server signal); copy for the finish code says the chef is paid 24 h later (G13 gap).
 - **22 Nov 2026** — Chef job API (C04–C08, C13, C16 data). Workflow signal helpers moved to `modules/bookings/signals.ts` so routes don't import `cloudflare:workers`. 363 API tests pass.
 - **22 Nov 2026** — Senzo Partner job screens (C11, C04, C05, C13, C06, C07, C08) on the chef API; partner summary gained `menuTotalPaise` and `feesPaise` for the receipts. G11/G12 rebuilt against their mockups. Mockup parts left out until their APIs exist: online toggle, earnings, menu requests (C04), guest rating (C05), call and "running late" (C13), checklist (C07), tip, bank and rate guest (C08).
+- **22 Nov 2026** — Design pass against the rendered mockups (the `.dc.html` runtime isn't in the repo, so they were rendered with a throwaway script): kitchen backdrop and dish art ported, G04/G07/G12 staged on the mockup's coordinates (chefs stand on the counter line), header strips on list and job screens, G22 dish cards. Still off-mockup: chef looks (need `figure` from the API), G04 notifications badge and booking pill, G07 favourites and bottom "Check availability" bar.

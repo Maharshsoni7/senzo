@@ -1,11 +1,12 @@
 import { requestOtp, verifyOtp } from '@senzo/api-client';
-import { ChefFig, lookFor, Text, theme } from '@senzo/ui';
+import { ChefFig, lookFor, Text, noWebOutline, theme } from '@senzo/ui';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMockupY } from '../lib/layout';
 import { darkAuth } from '../features/auth/dark';
 import { authErrorMessage } from '../features/auth/errors';
 import { turnstileToken } from '../lib/api';
@@ -30,6 +31,7 @@ function useCountdown(seconds: number) {
 // C11, code step. The mockup's "set up my chef profile" choice waits for onboarding (C01).
 export default function Verify() {
   const { t } = useTranslation();
+  const y = useMockupY();
   const { phone, wait } = useLocalSearchParams<{ phone: string; wait?: string }>();
   const [code, setCode] = useState('');
   const [left, setLeft] = useCountdown(Number(wait) || 30);
@@ -62,7 +64,7 @@ export default function Verify() {
   const error = check.error ?? resend.error;
 
   return (
-    <SafeAreaView style={darkAuth.screen}>
+    <SafeAreaView style={[darkAuth.screen, { paddingTop: y(120) }]}>
       <View style={styles.fig}>
         <ChefFig look={lookFor('chef_ananya')} initials="" width={96} bust />
       </View>
@@ -83,11 +85,11 @@ export default function Verify() {
         autoComplete="sms-otp"
         maxLength={LENGTH}
         autoFocus
-        placeholder="• • • • • •"
+        placeholder="••••••"
         placeholderTextColor={theme.color.onDarkMuted}
         accessibilityLabel={t('verify.codeLabel')}
         editable={!check.isPending}
-        style={[styles.code, code.length === LENGTH && styles.codeFull]}
+        style={[styles.code, code.length === LENGTH && styles.codeFull, noWebOutline]}
       />
       {error ? (
         <Text variant="small" accessibilityLiveRegion="polite" style={darkAuth.error}>
@@ -126,7 +128,7 @@ export default function Verify() {
 }
 
 const styles = StyleSheet.create({
-  fig: { alignItems: 'center', marginTop: 24 },
+  fig: { alignItems: 'center' },
   head: { marginTop: 16, marginBottom: 28, gap: 8 },
   center: { textAlign: 'center' },
   code: {
@@ -142,5 +144,11 @@ const styles = StyleSheet.create({
     color: theme.color.onDark,
   },
   codeFull: { borderColor: theme.color.success },
-  row: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14, minHeight: 44 },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 14,
+    minHeight: 44,
+  },
 });

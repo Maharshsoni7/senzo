@@ -1,3 +1,4 @@
+import { Platform, type TextStyle } from 'react-native';
 import tokens from '../../../design/tokens.json';
 
 /** Names registered by @expo-google-fonts in the apps' root layout. */
@@ -23,3 +24,6 @@ export const theme = {
 } as const;
 
 export type Theme = typeof theme;
+
+/** Removes react-native-web's browser focus ring on inputs whose border already shows focus. */
+export const noWebOutline = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as TextStyle;

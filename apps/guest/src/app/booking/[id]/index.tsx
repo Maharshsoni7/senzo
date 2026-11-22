@@ -3,6 +3,7 @@ import { formatINR } from '@senzo/schemas';
 import {
   Card,
   ChefFig,
+  FloorShadow,
   IconButton,
   initialsOf,
   lookFor,
@@ -11,11 +12,13 @@ import {
   StateMessage,
   Text,
   theme,
+  useKitchenScale,
+  KitchenBg,
 } from '@senzo/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBooking } from '../../../features/bookings/queries';
 import {
   dayLabel,
@@ -78,6 +81,8 @@ export default function LiveBooking() {
   const online = useOnline();
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useBooking(id);
+  const k = useKitchenScale();
+  const insets = useSafeAreaInsets();
   const b = query.data;
 
   const back = (
@@ -87,6 +92,7 @@ export default function LiveBooking() {
   if (query.isPending) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg floor={462} />
         {back}
         <View style={styles.skeleton}>
           <Skeleton width="50%" />
@@ -99,6 +105,7 @@ export default function LiveBooking() {
   if (!b) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg floor={462} />
         {back}
         <StateMessage
           title={t('common.error')}
@@ -114,26 +121,38 @@ export default function LiveBooking() {
   const p = b.price;
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      {!online ? <OfflineBanner message={t('common.offline')} /> : null}
+    <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.topBar}>
-          {back}
-          <Text variant="label" tone="muted">
-            {t('booking.header', { code: b.code, day: args.day })}
-          </Text>
-          <View style={styles.spacer} />
-        </View>
-
-        {stepIndex(stage) >= 0 ? <Progress stage={stage} /> : null}
-
-        <View style={styles.hero}>
-          <ChefFig
-            look={lookFor(b.chef.id)}
-            initials={initialsOf(b.chef.displayName)}
-            width={144}
-          />
-          <View style={styles.shadow} />
+        {/* Mockup positions (390 wide, y from the screen top) times k. */}
+        <View style={{ height: 500 * k }}>
+          <KitchenBg floor={462} />
+          {!online ? (
+            <View style={{ paddingTop: insets.top }}>
+              <OfflineBanner message={t('common.offline')} />
+            </View>
+          ) : null}
+          <View style={[styles.topBar, { top: Math.max(insets.top + 8, 52 * k) }]}>
+            {back}
+            <Text variant="label" tone="secondary">
+              {t('booking.header', { code: b.code, day: args.day })}
+            </Text>
+            <View style={styles.spacer} />
+          </View>
+          {stepIndex(stage) >= 0 ? (
+            <View style={[styles.progress, { top: Math.max(insets.top + 64, 118 * k) }]}>
+              <Progress stage={stage} />
+            </View>
+          ) : null}
+          <View style={[styles.floorShadow, { top: 458 * k }]}>
+            <FloorShadow width={160 * k} height={24 * k} />
+          </View>
+          <View style={[styles.chef, { top: 170 * k }]}>
+            <ChefFig
+              look={lookFor(b.chef.id)}
+              initials={initialsOf(b.chef.displayName)}
+              width={144 * k}
+            />
+          </View>
         </View>
 
         <View style={styles.status}>
@@ -209,29 +228,31 @@ export default function LiveBooking() {
           <Line label={t('booking.total')} value={formatINR(p.totalPaise)} strong />
         </Card>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.backgroundKitchen },
-  content: { padding: 20, gap: 16, paddingBottom: 40 },
+  content: { gap: 16, paddingBottom: 40 },
   skeleton: { gap: 12, padding: 20 },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  topBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  progress: { position: 'absolute', left: 20, right: 20 },
+  chef: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  floorShadow: { position: 'absolute', alignSelf: 'center' },
   spacer: { width: theme.size.buttonHeight },
   steps: { flexDirection: 'row', gap: 6, paddingHorizontal: 4 },
   step: { flex: 1, gap: 6 },
   bar: { height: 5, borderRadius: 9, backgroundColor: theme.color.borderCool },
   barOn: { backgroundColor: theme.color.success },
-  hero: { alignItems: 'center', marginTop: 8 },
-  shadow: {
-    width: 160,
-    height: 20,
-    borderRadius: 80,
-    backgroundColor: 'rgba(0,0,0,0.12)',
-    marginTop: -14,
-  },
-  status: { alignItems: 'center', gap: 10 },
+  status: { alignItems: 'center', gap: 10, paddingHorizontal: 20, marginTop: 12 },
   center: { textAlign: 'center' },
   otp: {
     backgroundColor: theme.color.surfaceTicket,
@@ -254,7 +275,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   warnText: { color: theme.color.primaryOnSoft },
-  card: { gap: 8 },
+  card: { gap: 8, marginHorizontal: 20 },
   items: { gap: 2, marginTop: 4 },
   line: { flexDirection: 'row', justifyContent: 'space-between' },
 });

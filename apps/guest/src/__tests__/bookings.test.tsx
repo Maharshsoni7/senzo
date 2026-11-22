@@ -62,7 +62,9 @@ const detail = (over: Partial<BookingDetail>): BookingDetail => ({
 });
 
 async function renderWithQuery(ui: ReactElement) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
   return await render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 

@@ -92,5 +92,5 @@ export default function StartScreen() {
 }
 
 const styles = StyleSheet.create({
-  head: { marginTop: 24, gap: 6 },
+  head: { marginTop: 44, gap: 6 },
 });
