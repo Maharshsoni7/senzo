@@ -188,3 +188,29 @@ describe('shortName', () => {
     expect(shortName(input)).toBe(out);
   });
 });
+
+describe('chef figure', () => {
+  const ananya = {
+    skin: '#D9A273',
+    hair: '#1E1612',
+    apron: '#B8361F',
+    longHair: true,
+    beard: false,
+  };
+
+  it('returns the look on cards and the profile', async () => {
+    const list = await get<{ items: { id: string; figure: unknown }[] }>('/v1/chefs');
+    expect(list.body.items.find((c) => c.id === 'chef_ananya')!.figure).toEqual(ananya);
+    expect((await get('/v1/chefs/ananya-mehta')).body.figure).toEqual(ananya);
+  });
+
+  it('back-fills a missing look on re-seed but keeps one the chef chose', async () => {
+    const chosen = { ...ananya, apron: '#2D4E86' };
+    await db.update(chefs).set({ figure: null }).where(eq(chefs.id, 'chef_meera'));
+    await db.update(chefs).set({ figure: chosen }).where(eq(chefs.id, 'chef_ananya'));
+    await seed(db);
+    const rows = await db.select({ id: chefs.id, figure: chefs.figure }).from(chefs);
+    expect(rows.find((r) => r.id === 'chef_meera')!.figure).toMatchObject({ apron: '#2F6B4F' });
+    expect(rows.find((r) => r.id === 'chef_ananya')!.figure).toEqual(chosen);
+  });
+});

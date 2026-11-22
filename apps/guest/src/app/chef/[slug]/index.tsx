@@ -11,7 +11,7 @@ import {
   IconButton,
   KitchenBg,
   initialsOf,
-  lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
@@ -148,11 +148,7 @@ export default function ChefProfileScreen() {
             <FloorShadow width={150 * k} height={20 * k} />
           </View>
           <View style={[styles.heroChef, { top: 26 * k }]}>
-            <ChefFig
-              look={lookFor(chef.id)}
-              initials={initialsOf(chef.displayName)}
-              width={120 * k}
-            />
+            <ChefFig look={lookOf(chef)} initials={initialsOf(chef.displayName)} width={120 * k} />
           </View>
           <View style={[styles.heroBar, { top: Math.max(insets.top + 8, 48 * k) }]}>
             <IconButton

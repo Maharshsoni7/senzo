@@ -1,3 +1,4 @@
+import { and, eq, isNull } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { Db } from '../src/db';
@@ -33,10 +34,18 @@ const plan: [SQLiteTable, object[]][] = [
 ];
 
 /** One row per statement: D1 caps a query at 100 bound parameters. */
-export const seedStatements = (db: Db) =>
-  plan.flatMap(([table, rows]) =>
+export const seedStatements = (db: Db) => [
+  ...plan.flatMap(([table, rows]) =>
     rows.map((row) => db.insert(table).values(row).onConflictDoNothing()),
-  );
+  ),
+  // Chefs seeded before chefs.figure existed (0002) get their look; a chosen look is kept.
+  ...Object.entries(data.figures).map(([key, figure]) =>
+    db
+      .update(schema.chefs)
+      .set({ figure })
+      .where(and(eq(schema.chefs.id, `chef_${key}`), isNull(schema.chefs.figure))),
+  ),
+];
 
 /** Idempotent: rows that already exist are skipped. */
 export async function seed(db: Db) {

@@ -9,6 +9,7 @@ import {
   JobOtpKind,
   Slot,
 } from './enums';
+import { ChefFigure } from './discovery';
 import { Paise } from './money';
 
 export const BookingScope = z.enum(['upcoming', 'past']);
@@ -37,7 +38,12 @@ export const BookingSummary = z
     slot: Slot,
     startsAt: z.iso.datetime(),
     guests: z.number().int(),
-    chef: z.object({ id: z.string(), slug: z.string(), displayName: z.string() }),
+    chef: z.object({
+      id: z.string(),
+      slug: z.string(),
+      displayName: z.string(),
+      figure: ChefFigure.nullable(),
+    }),
     menuName: z.string().nullable(),
     totalPaise: Paise,
     otp: JobOtp.nullable(),

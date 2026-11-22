@@ -27,6 +27,7 @@ type Summary = {
   id: string;
   code: string;
   state: string;
+  chef: { figure: unknown };
   otp: { kind: string; code: string } | null;
 };
 type List = { items: Summary[]; nextCursor: string | null };
@@ -110,6 +111,7 @@ describe('GET /v1/bookings/:id', () => {
     expect(a.body.price.menuTotalPaise).toBe(1_080_000);
     expect(a.body.startsAt).toBe('2026-12-19T14:00:00.000Z');
     expect(a.body.otp!.code).toBe(b.body.otp!.code);
+    expect(a.body.chef).toMatchObject({ figure: { apron: '#B8361F', longHair: true } });
   });
 
   it('follows the job: on my way with ETA, then the finish code once the chef is done', async () => {

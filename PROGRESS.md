@@ -72,7 +72,8 @@ Last updated: 22 Nov 2026
 - ⬜ Door log + no-show (C14), chef earnings summary on C04
 - ⬜ Turnstile widget in the app (dev API accepts any token)
 - ✅ KitchenBg (full + header strip) and DishArt ported from the mockups into `packages/ui` (`useKitchenScale()` maps mockup y-coordinates to the screen); applied to G02, G03, G04, G07, G11, G12, G22 and C04–C08. `dishArtFor()` picks plate + colour from the dish name until the API has artwork
-- ⬜ Chef preview sheet (G04); chef `figure` (look) from the API — ChefFig colours are still hashed from the chef id
+- ✅ Chef look: `chefs.figure` (migration 0002, expand only), seeded from the mockups with a back-fill for existing rows, returned on cards, profile and guest bookings; apps use `lookOf()`
+- ⬜ Chef preview sheet (G04) — tried and removed at the founder's request (22 Nov 2026); "View & book" opens the profile
 - ⬜ Gujarati and Hindi translations (`apps/guest/src/i18n/{gu,hi}.json` → `_todo`; run `node src/i18n/sync-locales.mjs` after adding English keys)
 
 ## Screens (all 46 mockup screens + web)

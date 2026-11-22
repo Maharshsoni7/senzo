@@ -40,7 +40,7 @@ One D1 database per environment (dev, staging, prod), APAC location hint. Schema
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `chefs` | id, user_id (unique), slug (unique), display_name, headline, bio, years_cooking, base_lat, base_lng, service_radius_km, max_guests, has_helper, status (`draft`,`in_review`,`live`,`paused`,`suspended`), paused_until, rating_avg, rating_count, jobs_done, accept_rate, reply_minutes_p50, strikes | Status changes logged in `audit_logs` |
+| `chefs` | id, user_id (unique), slug (unique), display_name, figure (JSON look for ChefFig: skin, hair, apron, longHair, beard; null until chosen — added in 0002), headline, bio, years_cooking, base_lat, base_lng, service_radius_km, max_guests, has_helper, status (`draft`,`in_review`,`live`,`paused`,`suspended`), paused_until, rating_avg, rating_count, jobs_done, accept_rate, reply_minutes_p50, strikes | Status changes logged in `audit_logs` |
 | `chef_cuisines` | chef_id, cuisine, level (`good`,`great`,`expert`) | C22 |
 | `chef_food_rules` | chef_id, rule (`jain`,`no_onion_garlic`,`vegan`,`eggless`,`kids`) | C22 |
 | `chef_occasions` | chef_id, occasion | Kitty party, birthday, live counters… |

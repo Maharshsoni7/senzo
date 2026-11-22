@@ -305,6 +305,20 @@ export const BookingSummarySlot = {
   late: 'late',
 } as const;
 
+/**
+ * @nullable
+ */
+export type ChefFigure = {
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  skin: string;
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  hair: string;
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  apron: string;
+  longHair: boolean;
+  beard: boolean;
+} | null;
+
 export type JobOtpKind = (typeof JobOtpKind)[keyof typeof JobOtpKind];
 
 export const JobOtpKind = {
@@ -325,6 +339,7 @@ export type BookingSummaryChef = {
   id: string;
   slug: string;
   displayName: string;
+  figure: ChefFigure | null;
 };
 
 export interface BookingSummary {
@@ -391,6 +406,7 @@ export type BookingDetailChef = {
   id: string;
   slug: string;
   displayName: string;
+  figure: ChefFigure | null;
 };
 
 export type BookingDetailFoodRule =
@@ -782,6 +798,7 @@ export interface ChefCard {
   id: string;
   slug: string;
   displayName: string;
+  figure: ChefFigure | null;
   /** @nullable */
   headline: string | null;
   cuisines: string[];
@@ -847,6 +864,7 @@ export interface ChefProfile {
   id: string;
   slug: string;
   displayName: string;
+  figure: ChefFigure | null;
   /** @nullable */
   headline: string | null;
   /** @nullable */

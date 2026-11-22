@@ -1,5 +1,5 @@
 // Demo data from the approved mockups (G04, G07, G22, C05, C08, C09). Prices in paise.
-import { percentOf } from '@senzo/schemas';
+import { percentOf, type ChefFigure } from '@senzo/schemas';
 import { FEES } from '../src/config/fees';
 import type { schema } from '../src/db';
 
@@ -139,12 +139,25 @@ const railChefs: ChefSeed[] = [
   },
 ];
 
+/** ChefFig looks used for these chefs across the mockups (G01, G04, G05, G11, G24). */
+export const figures: Record<string, ChefFigure> = {
+  ananya: { skin: '#D9A273', hair: '#1E1612', apron: '#B8361F', longHair: true, beard: false },
+  meera: { skin: '#9C6440', hair: '#120E0C', apron: '#2F6B4F', longHair: true, beard: false },
+  hetal: { skin: '#C88B5E', hair: '#1B1310', apron: '#2D4E86', longHair: true, beard: false },
+  jignesh: { skin: '#B67A4E', hair: '#2A2420', apron: '#3E7A3A', longHair: false, beard: true },
+  bhavna: { skin: '#E0B08A', hair: '#8E9196', apron: '#6B2D5C', longHair: true, beard: false },
+  rohan: { skin: '#B67A4E', hair: '#1B1714', apron: '#7A3E1D', longHair: false, beard: true },
+  arjun: { skin: '#8E5B39', hair: '#151210', apron: '#1F5F6B', longHair: false, beard: false },
+  priya: { skin: '#B87D52', hair: '#20150F', apron: '#A23E6B', longHair: true, beard: false },
+};
+
 export const chefs: Insert<S['chefs']>[] = [
   {
     id: 'chef_ananya',
     userId: 'usr_ananya',
     slug: 'ananya-mehta',
     displayName: 'Ananya Mehta',
+    figure: figures.ananya,
     headline: 'Modern Gujarati · Bodakdev',
     bio: 'Modern Gujarati home cooking for birthdays, kitty parties and festivals.',
     yearsCooking: 8,
@@ -165,6 +178,7 @@ export const chefs: Insert<S['chefs']>[] = [
     userId: `usr_${c.key}`,
     slug: c.displayName.toLowerCase().replace(' ', '-'),
     displayName: c.displayName,
+    figure: figures[c.key],
     headline: c.headline,
     yearsCooking: 5,
     baseLat: c.baseLat,

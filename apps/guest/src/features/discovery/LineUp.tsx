@@ -1,5 +1,5 @@
 import type { ChefCard } from '@senzo/api-client';
-import { ChefFig, FloorShadow, initialsOf, lookFor } from '@senzo/ui';
+import { ChefFig, FloorShadow, initialsOf, lookOf } from '@senzo/ui';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -26,7 +26,7 @@ const BOB = {
 
 /** The SVG is the expensive part; it never changes when the line-up moves. */
 const Figure = memo(function Figure({ chef, width }: { chef: ChefCard; width: number }) {
-  return <ChefFig look={lookFor(chef.id)} initials={initialsOf(chef.displayName)} width={width} />;
+  return <ChefFig look={lookOf(chef)} initials={initialsOf(chef.displayName)} width={width} />;
 });
 
 function Slot({

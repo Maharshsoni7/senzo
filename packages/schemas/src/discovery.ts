@@ -6,6 +6,20 @@ const csvOrArray = z
   .union([z.string(), z.array(z.string())])
   .transform((v) => (Array.isArray(v) ? v : v.split(',')).map((s) => s.trim()).filter(Boolean));
 
+const Hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+
+/** How the chef is drawn (ChefFig): picked at onboarding, never a photo. */
+export const ChefFigure = z
+  .object({
+    skin: Hex,
+    hair: Hex,
+    apron: Hex,
+    longHair: z.boolean(),
+    beard: z.boolean(),
+  })
+  .meta({ id: 'ChefFigure' });
+export type ChefFigure = z.infer<typeof ChefFigure>;
+
 export const ChefListQuery = z
   .object({
     lat: z.coerce.number().min(-90).max(90).optional(),
@@ -34,6 +48,8 @@ export const ChefCard = z
     id: z.string(),
     slug: z.string(),
     displayName: z.string(),
+    /** Null until the chef picks a look; apps fall back to a look derived from the id. */
+    figure: ChefFigure.nullable(),
     headline: z.string().nullable(),
     cuisines: z.array(z.string()),
     ratingAvg: z.number().nullable(),
@@ -54,6 +70,7 @@ export const ChefProfile = z
     id: z.string(),
     slug: z.string(),
     displayName: z.string(),
+    figure: ChefFigure.nullable(),
     headline: z.string().nullable(),
     bio: z.string().nullable(),
     yearsCooking: z.number().int().nullable(),

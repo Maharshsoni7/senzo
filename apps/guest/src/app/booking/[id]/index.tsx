@@ -6,7 +6,7 @@ import {
   FloorShadow,
   IconButton,
   initialsOf,
-  lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
@@ -148,7 +148,7 @@ export default function LiveBooking() {
           </View>
           <View style={[styles.chef, { top: 170 * k }]}>
             <ChefFig
-              look={lookFor(b.chef.id)}
+              look={lookOf(b.chef)}
               initials={initialsOf(b.chef.displayName)}
               width={144 * k}
             />

@@ -636,12 +636,16 @@
               },
               "displayName": {
                 "type": "string"
+              },
+              "figure": {
+                "$ref": "#/components/schemas/ChefFigure"
               }
             },
             "required": [
               "id",
               "slug",
-              "displayName"
+              "displayName",
+              "figure"
             ]
           },
           "menuName": {
@@ -670,6 +674,39 @@
           "menuName",
           "totalPaise",
           "otp"
+        ]
+      },
+      "ChefFigure": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "skin": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "hair": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "apron": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "longHair": {
+            "type": "boolean"
+          },
+          "beard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "skin",
+          "hair",
+          "apron",
+          "longHair",
+          "beard"
         ]
       },
       "JobOtp": {
@@ -763,12 +800,16 @@
               },
               "displayName": {
                 "type": "string"
+              },
+              "figure": {
+                "$ref": "#/components/schemas/ChefFigure"
               }
             },
             "required": [
               "id",
               "slug",
-              "displayName"
+              "displayName",
+              "figure"
             ]
           },
           "menuName": {
@@ -1577,6 +1618,9 @@
           "displayName": {
             "type": "string"
           },
+          "figure": {
+            "$ref": "#/components/schemas/ChefFigure"
+          },
           "headline": {
             "type": [
               "string",
@@ -1615,6 +1659,7 @@
           "id",
           "slug",
           "displayName",
+          "figure",
           "headline",
           "cuisines",
           "ratingAvg",
@@ -1635,6 +1680,9 @@
           },
           "displayName": {
             "type": "string"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/ChefFigure"
           },
           "headline": {
             "type": [
@@ -1779,6 +1827,7 @@
           "id",
           "slug",
           "displayName",
+          "figure",
           "headline",
           "bio",
           "yearsCooking",

@@ -5,7 +5,7 @@ import {
   Chip,
   IconButton,
   initialsOf,
-  lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
@@ -43,7 +43,7 @@ function Row({ chef, freeOn }: { chef: ChefCard; freeOn: string | null }) {
       style={styles.row}
     >
       <View style={styles.avatar}>
-        <ChefFig look={lookFor(chef.id)} initials={initialsOf(chef.displayName)} width={64} bust />
+        <ChefFig look={lookOf(chef)} initials={initialsOf(chef.displayName)} width={64} bust />
       </View>
       <View style={styles.rowText}>
         <View style={styles.rowHead}>

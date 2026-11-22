@@ -5,7 +5,7 @@ import {
   Icon,
   IconButton,
   initialsOf,
-  lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
@@ -35,7 +35,7 @@ const openBooking = (id: string) => router.push({ pathname: '/booking/[id]', par
 function Avatar({ chef, size }: { chef: BookingSummary['chef']; size: number }) {
   return (
     <View style={[styles.avatar, { width: size, height: size }]}>
-      <ChefFig look={lookFor(chef.id)} initials={initialsOf(chef.displayName)} width={size} bust />
+      <ChefFig look={lookOf(chef)} initials={initialsOf(chef.displayName)} width={size} bust />
     </View>
   );
 }
