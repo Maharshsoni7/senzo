@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { and, eq } from 'drizzle-orm';
 import { sign } from 'hono/jwt';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { seed } from '../../../seed';
+import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
 import { chefs, jobChecks, jobOtps } from '../../db/schema';
@@ -30,7 +30,7 @@ async function call<T = Record<string, unknown>>(
   return { status: res.status, body: (await res.json()) as T };
 }
 const ananya = (method: 'GET' | 'POST', path: string, body?: unknown) =>
-  call<Detail>(method, `/v1/partner/bookings${path}`, 'usr_ananya', body);
+  call<Detail>(method, `/v1/partner/bookings${path}`, ids.users.ananya, body);
 
 type Detail = {
   code: string;
@@ -55,21 +55,25 @@ const at = (iso: string) => vi.setSystemTime(Date.parse(iso));
 const RAHUL_HOME = { lat: 23.012, lng: 72.511 };
 const FAR = { lat: 23.1, lng: 72.55 };
 
+let ids: SeedIds;
+
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   at('2026-11-22T06:00:00Z');
-  await seed(db);
+  ({ ids } = await seed(db));
 });
 afterAll(() => vi.useRealTimers());
 
 describe('access', () => {
   it('needs a signed-in chef', async () => {
     expect((await call('GET', '/v1/partner/bookings')).status).toBe(401);
-    expect((await call('GET', '/v1/partner/bookings', 'usr_rahul')).status).toBe(403);
+    expect((await call('GET', '/v1/partner/bookings', ids.users.rahul)).status).toBe(403);
   });
 
   it("is 404 for another chef's booking", async () => {
-    expect((await call('GET', '/v1/partner/bookings/bk_sz1052', 'usr_rohan')).status).toBe(404);
+    expect(
+      (await call('GET', `/v1/partner/bookings/${ids.bookings.sz1052}`, ids.users.rohan)).status,
+    ).toBe(404);
   });
 });
 
@@ -78,7 +82,7 @@ describe('requests (C04, C05)', () => {
     const { status, body } = await call<List>(
       'GET',
       '/v1/partner/bookings?scope=requests',
-      'usr_ananya',
+      ids.users.ananya,
     );
     expect(status).toBe(200);
     expect(body.items.map((b) => b.code)).toEqual(['SZ-1048', 'SZ-1052']);
@@ -90,7 +94,7 @@ describe('requests (C04, C05)', () => {
   });
 
   it('shows allergies and the area, but not the street, before accepting', async () => {
-    const { body } = await ananya('GET', '/bk_sz1052');
+    const { body } = await ananya('GET', `/${ids.bookings.sz1052}`);
     expect(body.foodProfile).toMatchObject({ allergies: ['peanut'], jainCount: 4 });
     expect(body.address).toMatchObject({
       unlocked: false,
@@ -101,93 +105,113 @@ describe('requests (C04, C05)', () => {
   });
 
   it('needs the allergy tick, and a live profile, to accept', async () => {
-    expect((await ananya('POST', '/bk_sz1052/accept', {})).status).toBe(400);
-    await db.update(chefs).set({ status: 'paused' }).where(eq(chefs.id, 'chef_ananya'));
-    expect((await ananya('POST', '/bk_sz1052/accept', { allergiesAck: true })).status).toBe(403);
-    await db.update(chefs).set({ status: 'live' }).where(eq(chefs.id, 'chef_ananya'));
+    expect((await ananya('POST', `/${ids.bookings.sz1052}/accept`, {})).status).toBe(400);
+    await db.update(chefs).set({ status: 'paused' }).where(eq(chefs.id, ids.chefs.ananya));
+    expect(
+      (await ananya('POST', `/${ids.bookings.sz1052}/accept`, { allergiesAck: true })).status,
+    ).toBe(403);
+    await db.update(chefs).set({ status: 'live' }).where(eq(chefs.id, ids.chefs.ananya));
   });
 
   it('accepting unlocks the address and gives the guest a start code', async () => {
-    const { status, body } = await ananya('POST', '/bk_sz1052/accept', { allergiesAck: true });
+    const { status, body } = await ananya('POST', `/${ids.bookings.sz1052}/accept`, {
+      allergiesAck: true,
+    });
     expect(status).toBe(200);
     expect(body.state).toBe('confirmed');
     expect(body.address).toMatchObject({ unlocked: true, line1: 'Satellite' });
     const row = await db
       .select()
       .from(jobOtps)
-      .where(and(eq(jobOtps.bookingId, 'bk_sz1052'), eq(jobOtps.kind, 'start')))
+      .where(and(eq(jobOtps.bookingId, ids.bookings.sz1052), eq(jobOtps.kind, 'start')))
       .get();
     expect(row?.codeHash).toBeTruthy();
-    expect(row?.codeHash).not.toContain(await guestOtp('bk_sz1052', 'usr_krupa'));
+    expect(row?.codeHash).not.toContain(await guestOtp(ids.bookings.sz1052, ids.users.krupa));
   });
 
   it('declines once; a second answer is a conflict', async () => {
-    expect((await ananya('POST', '/bk_sz1048/decline', { reason: 'Away' })).body.state).toBe(
-      'declined',
-    );
-    expect((await ananya('POST', '/bk_sz1048/accept', { allergiesAck: true })).status).toBe(409);
+    expect(
+      (await ananya('POST', `/${ids.bookings.sz1048}/decline`, { reason: 'Away' })).body.state,
+    ).toBe('declined');
+    expect(
+      (await ananya('POST', `/${ids.bookings.sz1048}/accept`, { allergiesAck: true })).status,
+    ).toBe(409);
   });
 });
 
 describe('the job (C13, C06, C07, C08) on SZ-1051, dinner 19 Dec, arrive by 5:30 PM IST', () => {
   it('"on my way" opens 4 hours before arrival', async () => {
     at('2026-12-19T07:00:00Z');
-    expect((await ananya('POST', '/bk_sz1051/on-my-way', { etaMinutes: 30 })).status).toBe(409);
+    expect(
+      (await ananya('POST', `/${ids.bookings.sz1051}/on-my-way`, { etaMinutes: 30 })).status,
+    ).toBe(409);
     at('2026-12-19T11:00:00Z');
-    const { body } = await ananya('POST', '/bk_sz1051/on-my-way', { etaMinutes: 30 });
+    const { body } = await ananya('POST', `/${ids.bookings.sz1051}/on-my-way`, { etaMinutes: 30 });
     expect(body.subStatus).toBe('on_the_way');
   });
 
   it('the start code works from 1 hour before arrival', async () => {
     at('2026-12-19T10:30:00Z');
-    const code = await guestOtp('bk_sz1051', 'usr_rahul');
-    const early = await ananya('POST', '/bk_sz1051/start', { otp: code, ...RAHUL_HOME });
+    const code = await guestOtp(ids.bookings.sz1051, ids.users.rahul);
+    const early = await ananya('POST', `/${ids.bookings.sz1051}/start`, {
+      otp: code,
+      ...RAHUL_HOME,
+    });
     expect(early.status).toBe(422);
     expect(early.body.detail).toMatch(/works from 4:30/);
   });
 
   it('counts a wrong code, then starts with the right one and records the distance', async () => {
     at('2026-12-19T11:50:00Z');
-    const code = await guestOtp('bk_sz1051', 'usr_rahul');
-    const miss = await ananya('POST', '/bk_sz1051/start', { otp: wrong(code), ...RAHUL_HOME });
+    const code = await guestOtp(ids.bookings.sz1051, ids.users.rahul);
+    const miss = await ananya('POST', `/${ids.bookings.sz1051}/start`, {
+      otp: wrong(code),
+      ...RAHUL_HOME,
+    });
     expect(miss.status).toBe(422);
     expect(miss.body.detail).toBe('Wrong code. 4 tries left');
 
-    const ok = await ananya('POST', '/bk_sz1051/start', { otp: code, ...FAR });
+    const ok = await ananya('POST', `/${ids.bookings.sz1051}/start`, { otp: code, ...FAR });
     expect(ok.status).toBe(200);
     expect(ok.body.state).toBe('in_progress');
     const check = await db
       .select()
       .from(jobChecks)
-      .where(eq(jobChecks.bookingId, 'bk_sz1051'))
+      .where(eq(jobChecks.bookingId, ids.bookings.sz1051))
       .get();
     expect(check?.distanceM).toBeGreaterThan(300);
   });
 
   it('"done" creates the finish code; the right code completes the job', async () => {
     at('2026-12-19T15:30:00Z');
-    expect((await ananya('POST', '/bk_sz1051/finish', { otp: '1234' })).status).toBe(409);
+    expect((await ananya('POST', `/${ids.bookings.sz1051}/finish`, { otp: '1234' })).status).toBe(
+      409,
+    );
 
-    const done = await ananya('POST', '/bk_sz1051/done');
+    const done = await ananya('POST', `/${ids.bookings.sz1051}/done`);
     expect(done.body.subStatus).toBe('awaiting_finish');
-    const code = await guestOtp('bk_sz1051', 'usr_rahul');
+    const code = await guestOtp(ids.bookings.sz1051, ids.users.rahul);
     expect(
-      (await call<GuestBooking>('GET', '/v1/bookings/bk_sz1051', 'usr_rahul')).body.otp,
+      (await call<GuestBooking>('GET', `/v1/bookings/${ids.bookings.sz1051}`, ids.users.rahul)).body
+        .otp,
     ).toMatchObject({ kind: 'finish' });
 
-    expect((await ananya('POST', '/bk_sz1051/finish', { otp: wrong(code) })).status).toBe(422);
-    const finished = await ananya('POST', '/bk_sz1051/finish', { otp: code });
+    expect(
+      (await ananya('POST', `/${ids.bookings.sz1051}/finish`, { otp: wrong(code) })).status,
+    ).toBe(422);
+    const finished = await ananya('POST', `/${ids.bookings.sz1051}/finish`, { otp: code });
     expect(finished.body.state).toBe('completed');
     expect(
-      (await call<GuestBooking>('GET', '/v1/bookings/bk_sz1051', 'usr_rahul')).body.otp,
+      (await call<GuestBooking>('GET', `/v1/bookings/${ids.bookings.sz1051}`, ids.users.rahul)).body
+        .otp,
     ).toBeNull();
   });
 
   it('hides the street again 24 hours after the job', async () => {
     at('2026-12-20T15:00:00Z');
-    expect((await ananya('GET', '/bk_sz1051')).body.address.unlocked).toBe(true);
+    expect((await ananya('GET', `/${ids.bookings.sz1051}`)).body.address.unlocked).toBe(true);
     at('2026-12-20T16:00:00Z');
-    expect((await ananya('GET', '/bk_sz1051')).body.address).toMatchObject({
+    expect((await ananya('GET', `/${ids.bookings.sz1051}`)).body.address).toMatchObject({
       unlocked: false,
       line1: null,
     });
@@ -197,12 +221,14 @@ describe('the job (C13, C06, C07, C08) on SZ-1051, dinner 19 Dec, arrive by 5:30
 describe('start code lock (SZ-1052, lunch 20 Dec)', () => {
   it('locks after 5 wrong codes, even for the right one', async () => {
     at('2026-12-20T05:00:00Z');
-    const code = await guestOtp('bk_sz1052', 'usr_krupa');
+    const code = await guestOtp(ids.bookings.sz1052, ids.users.krupa);
     const body = { otp: wrong(code), lat: 23.03, lng: 72.52 };
     for (let i = 0; i < 4; i++)
-      expect((await ananya('POST', '/bk_sz1052/start', body)).status).toBe(422);
-    expect((await ananya('POST', '/bk_sz1052/start', body)).status).toBe(423);
-    expect((await ananya('POST', '/bk_sz1052/start', { ...body, otp: code })).status).toBe(423);
+      expect((await ananya('POST', `/${ids.bookings.sz1052}/start`, body)).status).toBe(422);
+    expect((await ananya('POST', `/${ids.bookings.sz1052}/start`, body)).status).toBe(423);
+    expect(
+      (await ananya('POST', `/${ids.bookings.sz1052}/start`, { ...body, otp: code })).status,
+    ).toBe(423);
   });
 });
 

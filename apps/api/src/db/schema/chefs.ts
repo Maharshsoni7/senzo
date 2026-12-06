@@ -1,5 +1,6 @@
 import {
   AvailabilityState,
+  type ChefFigure,
   ChefFoodRule,
   ChefStatus,
   CuisineLevel,
@@ -34,6 +35,7 @@ export const chefs = sqliteTable(
       .references(() => users.id),
     slug: text('slug').notNull().unique(),
     displayName: text('display_name').notNull(),
+    figure: json<ChefFigure>('figure'),
     headline: text('headline'),
     bio: text('bio'),
     yearsCooking: integer('years_cooking'),

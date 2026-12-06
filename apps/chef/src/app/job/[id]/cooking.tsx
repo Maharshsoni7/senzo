@@ -103,7 +103,11 @@ function MarkDone({ b }: { b: PartnerBookingDetail }) {
 
 // C07. The mockup's tick-off checklist is shown as the booked dishes; there's no checklist API.
 export default function CookingScreen() {
-  return <JobScreen footer={(b) => <MarkDone b={b} />}>{(b) => <Cooking b={b} />}</JobScreen>;
+  return (
+    <JobScreen bare strip={162} footer={(b) => <MarkDone b={b} />}>
+      {(b) => <Cooking b={b} />}
+    </JobScreen>
+  );
 }
 
 const styles = StyleSheet.create({

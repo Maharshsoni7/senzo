@@ -1,12 +1,13 @@
 import { requestOtp } from '@senzo/api-client';
 import { PhoneIN } from '@senzo/schemas';
-import { Button, ChefFig, lookFor, Text, theme } from '@senzo/ui';
+import { Button, ChefFig, lookFor, Text, noWebOutline, theme } from '@senzo/ui';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMockupY } from '../lib/layout';
 import { darkAuth } from '../features/auth/dark';
 import { authErrorMessage } from '../features/auth/errors';
 import { turnstileToken } from '../lib/api';
@@ -14,6 +15,7 @@ import { turnstileToken } from '../lib/api';
 // C11, phone step.
 export default function Login() {
   const { t } = useTranslation();
+  const y = useMockupY();
   const [raw, setRaw] = useState('');
   const [touched, setTouched] = useState(false);
   const parsed = PhoneIN.safeParse(raw);
@@ -38,7 +40,7 @@ export default function Login() {
   return (
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={[styles.flex, { paddingTop: y(120) }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.fig}>
@@ -77,7 +79,7 @@ export default function Login() {
             autoComplete="tel"
             maxLength={14}
             autoFocus
-            style={styles.input}
+            style={[styles.input, noWebOutline]}
           />
         </View>
         {error ? (
@@ -102,7 +104,7 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   ...darkAuth,
-  flex: { flex: 1, paddingTop: 24 },
+  flex: { flex: 1 },
   fig: { alignItems: 'center' },
   head: { marginTop: 16, marginBottom: 28, gap: 8 },
   center: { textAlign: 'center' },

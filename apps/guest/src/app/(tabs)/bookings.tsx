@@ -5,7 +5,7 @@ import {
   Icon,
   IconButton,
   initialsOf,
-  lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
@@ -13,12 +13,14 @@ import {
   theme,
   Ticket,
   TicketRule,
+  KitchenBg,
 } from '@senzo/ui';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMockupY } from '../../lib/layout';
 import { useMyBookings } from '../../features/bookings/queries';
 import { dayLabel, stageOf, timeLabel } from '../../features/bookings/stage';
 import { useOnline } from '../../lib/useOnline';
@@ -33,7 +35,7 @@ const openBooking = (id: string) => router.push({ pathname: '/booking/[id]', par
 function Avatar({ chef, size }: { chef: BookingSummary['chef']; size: number }) {
   return (
     <View style={[styles.avatar, { width: size, height: size }]}>
-      <ChefFig look={lookFor(chef.id)} initials={initialsOf(chef.displayName)} width={size} bust />
+      <ChefFig look={lookOf(chef)} initials={initialsOf(chef.displayName)} width={size} bust />
     </View>
   );
 }
@@ -174,9 +176,10 @@ export default function Bookings() {
   const online = useOnline();
   const upcoming = useMyBookings('upcoming');
   const past = useMyBookings('past');
+  const topPad = useMockupY()(52);
 
   const header = (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingTop: topPad }]}>
       <IconButton icon="back" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
       <Text variant="titleLarge" accessibilityRole="header">
         {t('bookings.title')}
@@ -187,6 +190,7 @@ export default function Bookings() {
   if (upcoming.isPending || past.isPending) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={100} />
         <View style={styles.pad}>{header}</View>
         <View style={styles.skeleton}>
           <Skeleton height={160} />
@@ -198,6 +202,7 @@ export default function Bookings() {
   if (!upcoming.data || !past.data) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={100} />
         <View style={styles.pad}>{header}</View>
         <StateMessage
           title={t('common.error')}
@@ -216,6 +221,7 @@ export default function Bookings() {
   if (coming.length === 0 && done.length === 0) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={100} />
         <View style={styles.pad}>{header}</View>
         <StateMessage
           title={t('bookings.emptyTitle')}
@@ -242,6 +248,7 @@ export default function Bookings() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <KitchenBg variant="header" strip={100} />
       {!online ? <OfflineBanner message={t('common.offline')} /> : null}
       <FlashList
         data={rows}

@@ -6,6 +6,7 @@ const summaryColumns = {
   booking: bookings,
   chefSlug: chefs.slug,
   chefName: chefs.displayName,
+  chefFigure: chefs.figure,
   menuName: setMenus.name,
 };
 

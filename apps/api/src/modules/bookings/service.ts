@@ -31,7 +31,7 @@ async function toSummary(row: SummaryRow, pepper: string) {
     slot: b.slot,
     startsAt: new Date(slotStartsAt(b.date, b.slot)).toISOString(),
     guests: b.guests,
-    chef: { id: b.chefId, slug: row.chefSlug, displayName: row.chefName },
+    chef: { id: b.chefId, slug: row.chefSlug, displayName: row.chefName, figure: row.chefFigure },
     menuName: row.menuName,
     totalPaise: b.totalPaise,
     otp: otpKind ? { kind: otpKind, code: await jobOtpCode(pepper, b.id, otpKind) } : null,

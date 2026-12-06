@@ -31,7 +31,7 @@ const summary = (over: Partial<BookingSummary>): BookingSummary => ({
   slot: 'dinner',
   startsAt: '2026-12-19T14:00:00.000Z',
   guests: 6,
-  chef: { id: 'chef_ananya', slug: 'ananya-mehta', displayName: 'Ananya Mehta' },
+  chef: { id: 'chef_ananya', slug: 'ananya-mehta', displayName: 'Ananya Mehta', figure: null },
   menuName: 'Gujarati Classic',
   totalPaise: 1_097_600,
   otp: { kind: 'start', code: '4821' },
@@ -62,7 +62,9 @@ const detail = (over: Partial<BookingDetail>): BookingDetail => ({
 });
 
 async function renderWithQuery(ui: ReactElement) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
   return await render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
@@ -82,7 +84,12 @@ describe('My bookings (G11)', () => {
                 code: 'SZ-1050',
                 state: 'declined',
                 otp: null,
-                chef: { id: 'chef_rohan', slug: 'rohan-kapoor', displayName: 'Rohan Kapoor' },
+                chef: {
+                  id: 'chef_rohan',
+                  slug: 'rohan-kapoor',
+                  displayName: 'Rohan Kapoor',
+                  figure: null,
+                },
                 totalPaise: 1_337_600,
               }),
             ],

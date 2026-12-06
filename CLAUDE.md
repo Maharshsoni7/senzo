@@ -54,9 +54,9 @@ pnpm test                        # Vitest; api tests run in workerd with a local
 pnpm typecheck && pnpm lint
 pnpm --filter api db:generate --name <what>   # drizzle-kit generate SQL migration
 pnpm --filter api db:migrate:local   # wrangler d1 migrations apply senzo-dev --local
-pnpm --filter api db:seed:local      # mockup demo data (idempotent); tests import seed() from apps/api/seed
+pnpm --filter api db:seed:local      # wipes every table, then loads mockup demo data with fresh ULIDs; tests take ids from seed()
 pnpm --filter api-client generate   # export OpenAPI from route code + regenerate the typed client (orval)
-pnpm --filter api db:seed:sql <file>  # seed as plain SQL, for: wrangler d1 execute senzo-dev --remote --file <file>
+pnpm --filter api db:seed:sql <file>  # seed as plain SQL, for: wrangler d1 execute senzo-dev --remote --file <file> (wipes that DB too)
 ```
 
 After changing any route or schema, run `pnpm --filter api-client generate` and commit `openapi.json` + `src/generated/`; CI fails if they're stale. Give every route an `operationId` (it becomes the client function name) and name shared schemas with `.meta({ id })`. The OpenAPI export runs in Node, so nothing reachable from `src/app.ts` may import `cloudflare:workers` at runtime (Durable Objects and Workflows stay in `src/durable`, `src/workflows`; put shared constants in `src/config`). Don't silence `generate`'s output: if it fails, the client silently stays stale.

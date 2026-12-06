@@ -1,6 +1,18 @@
 import { ApiError, type ChefMenu, type QuoteRequest } from '@senzo/api-client';
 import { formatINR } from '@senzo/schemas';
-import { Button, Card, Chip, IconButton, Skeleton, StateMessage, Text, theme } from '@senzo/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  DishArt,
+  dishArtFor,
+  Icon,
+  IconButton,
+  Skeleton,
+  StateMessage,
+  Text,
+  theme,
+} from '@senzo/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +32,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function OptionRow({
+function DishCard({
   label,
+  course,
   price,
   note,
   selected,
@@ -29,37 +42,47 @@ function OptionRow({
   onPress,
 }: {
   label: string;
+  course: string;
   price: string;
   note?: string | null;
   selected: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const extra = price.startsWith('+');
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="radio"
+      accessibilityLabel={label + ', ' + price}
       accessibilityState={{ checked: selected, disabled: !!disabled }}
-      style={[styles.option, selected && styles.optionOn, disabled && styles.optionOff]}
+      style={[styles.dish, selected && styles.dishOn, disabled && styles.optionOff]}
     >
-      <View style={[styles.dot, selected && styles.dotOn]} />
-      <View style={styles.flex}>
-        <Text weight={selected ? 'bold' : undefined}>{label}</Text>
-        {note ? (
-          <Text variant="small" tone="warning">
-            {note}
-          </Text>
-        ) : null}
+      <View style={styles.art}>
+        <DishArt {...dishArtFor(label, course)} size={80} />
       </View>
-      <Text variant="small" weight="semibold" tone={price.startsWith('+') ? 'primary' : 'success'}>
-        {price}
+      <View style={[styles.tick, selected && styles.tickOn]}>
+        {selected ? <Icon name="check" color={theme.color.primaryText} size={14} /> : null}
+      </View>
+      <Text weight="bold" numberOfLines={2} style={styles.dishName}>
+        {label}
       </Text>
+      {note ? (
+        <Text variant="small" tone="warning" numberOfLines={2}>
+          {note}
+        </Text>
+      ) : null}
+      <View style={[styles.pill, extra ? styles.pillExtra : styles.pillIncluded]}>
+        <Text variant="small" weight="semibold" tone={extra ? 'primary' : 'success'}>
+          {price}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
-// G22. Dish art and the KitchenBg header come with the illustration port.
+// G22.
 export default function MenuDetail() {
   const { t } = useTranslation();
   const { menuId } = useLocalSearchParams<{ slug: string; menuId: string }>();
@@ -184,34 +207,41 @@ export default function MenuDetail() {
           const item = q?.items.find((i) => i.course === course.name);
           return (
             <Section key={course.id} title={t('menu.chooseOne', { course: course.name })}>
-              {course.options.map((o) => {
-                const selected = chosen.size
-                  ? chosen.has(o.id)
-                  : (draft.options[course.id] ?? course.options[0]?.id) === o.id;
-                const jainOff = draft.foodRule === 'jain' && o.jainFlag === 'not_jain';
-                const note = jainOff
-                  ? t('menu.notJain')
-                  : selected && item?.servedAs
-                    ? item.servedAs
-                    : draft.foodRule === 'jain' && o.jainFlag === 'jain_version'
-                      ? t('menu.jainVersion')
-                      : null;
-                return (
-                  <OptionRow
-                    key={o.id}
-                    label={o.dishName}
-                    price={
-                      o.extraPaise
-                        ? t('menu.extra', { price: formatINR(o.extraPaise) })
-                        : t('menu.included')
-                    }
-                    note={note}
-                    selected={selected}
-                    disabled={jainOff}
-                    onPress={() => draft.pickOption(course.id, o.id)}
-                  />
-                );
-              })}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.dishes}
+              >
+                {course.options.map((o) => {
+                  const selected = chosen.size
+                    ? chosen.has(o.id)
+                    : (draft.options[course.id] ?? course.options[0]?.id) === o.id;
+                  const jainOff = draft.foodRule === 'jain' && o.jainFlag === 'not_jain';
+                  const note = jainOff
+                    ? t('menu.notJain')
+                    : selected && item?.servedAs
+                      ? item.servedAs
+                      : draft.foodRule === 'jain' && o.jainFlag === 'jain_version'
+                        ? t('menu.jainVersion')
+                        : null;
+                  return (
+                    <DishCard
+                      key={o.id}
+                      label={o.dishName}
+                      course={course.name}
+                      price={
+                        o.extraPaise
+                          ? t('menu.extra', { price: formatINR(o.extraPaise) })
+                          : t('menu.included')
+                      }
+                      note={note}
+                      selected={selected}
+                      disabled={jainOff}
+                      onPress={() => draft.pickOption(course.id, o.id)}
+                    />
+                  );
+                })}
+              </ScrollView>
             </Section>
           );
         })}
@@ -341,6 +371,42 @@ const styles = StyleSheet.create({
   },
   optionOn: { borderColor: theme.color.text, backgroundColor: theme.color.surfaceTicket },
   optionOff: { opacity: 0.45 },
+  dishes: { gap: 10, paddingRight: 20 },
+  dish: {
+    width: 120,
+    gap: 6,
+    padding: 8,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: theme.color.borderSoft,
+    backgroundColor: theme.color.surface,
+  },
+  dishOn: { borderColor: theme.color.text },
+  art: {
+    height: 92,
+    borderRadius: 10,
+    backgroundColor: theme.color.surfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tick: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: theme.color.borderCool,
+    backgroundColor: theme.color.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tickOn: { backgroundColor: theme.color.success, borderColor: theme.color.success },
+  dishName: { minHeight: 40 },
+  pill: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  pillIncluded: { backgroundColor: theme.color.successSoft },
+  pillExtra: { backgroundColor: theme.color.primarySoft },
   dot: {
     width: 18,
     height: 18,

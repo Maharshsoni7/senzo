@@ -71,7 +71,9 @@ Last updated: 22 Nov 2026
 - ✅ Chef app (Senzo Partner) slice 1: same setup as guest (session, query cache, API client, i18n, jest), screens C11 login, C04 home, C05 request + allergy tick, C13 on my way (ETA, Open in Maps, no map), C06 start code keypad + one location read (`expo-location`), C07 cooking timer, C08 finish code + receipt; job screens open from cache offline; 9 jest tests. G11/G12 restyled to their mockups; `Ticket` added to `packages/ui`
 - ⬜ Door log + no-show (C14), chef earnings summary on C04
 - ⬜ Turnstile widget in the app (dev API accepts any token)
-- ⬜ KitchenBg and DishArt illustrations; chef preview sheet (G04)
+- ✅ KitchenBg (full + header strip) and DishArt ported from the mockups into `packages/ui` (`useKitchenScale()` maps mockup y-coordinates to the screen); applied to G02, G03, G04, G07, G11, G12, G22 and C04–C08. `dishArtFor()` picks plate + colour from the dish name until the API has artwork
+- ✅ Chef look: `chefs.figure` (migration 0002, expand only), seeded from the mockups with a back-fill for existing rows, returned on cards, profile and guest bookings; apps use `lookOf()`
+- ⬜ Chef preview sheet (G04) — tried and removed at the founder's request (22 Nov 2026); "View & book" opens the profile
 - ⬜ Gujarati and Hindi translations (`apps/guest/src/i18n/{gu,hi}.json` → `_todo`; run `node src/i18n/sync-locales.mjs` after adding English keys)
 
 ## Screens (all 46 mockup screens + web)
@@ -163,3 +165,6 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **22 Nov 2026** — G11 My bookings + G12 Live booking: guest bookings list/detail API with derived job OTPs (documented in `docs/api.md`), two screens, demo bookings for Rahul in the seed. The mockup's "arrived" step is folded into "on the way" (no server signal); copy for the finish code says the chef is paid 24 h later (G13 gap).
 - **22 Nov 2026** — Chef job API (C04–C08, C13, C16 data). Workflow signal helpers moved to `modules/bookings/signals.ts` so routes don't import `cloudflare:workers`. 363 API tests pass.
 - **22 Nov 2026** — Senzo Partner job screens (C11, C04, C05, C13, C06, C07, C08) on the chef API; partner summary gained `menuTotalPaise` and `feesPaise` for the receipts. G11/G12 rebuilt against their mockups. Mockup parts left out until their APIs exist: online toggle, earnings, menu requests (C04), guest rating (C05), call and "running late" (C13), checklist (C07), tip, bank and rate guest (C08).
+- **22 Nov 2026** — Design pass against the rendered mockups (the `.dc.html` runtime isn't in the repo, so they were rendered with a throwaway script): kitchen backdrop and dish art ported, G04/G07/G12 staged on the mockup's coordinates (chefs stand on the counter line), header strips on list and job screens, G22 dish cards. Still off-mockup: chef looks (need `figure` from the API), G04 notifications badge and booking pill, G07 favourites and bottom "Check availability" bar.
+- **5 Dec 2026** — Seed ids are fresh ULIDs on every run (`seed/ids.ts` `makeIds()`), no more name ids like `chef_ananya`. The seed now wipes every table first (FKs deferred), so `db:seed:local` and the `db:seed:sql` file reset the database. Tests read ids from `seed()`'s result. 364 API tests pass.
+- **6 Dec 2026** — Cloud `senzo-dev`: migration 0002 (chef figure) applied and the DB re-seeded with ULID ids. Worker redeployed, so the API now returns chef `figure`.

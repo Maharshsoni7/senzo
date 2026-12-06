@@ -20,7 +20,11 @@ const LOOKS: ChefLook[] = [
   { skin: '#B87D52', hair: '#20150F', apron: '#A23E6B', longHair: true, beard: false },
 ];
 
-/** Stable look per chef until the API sends one. */
+/** The chef's own look (API `figure`), or a stable one derived from the id until they pick one. */
+export const lookOf = (chef: { id: string; figure?: ChefLook | null }): ChefLook =>
+  chef.figure ?? lookFor(chef.id);
+
+/** Stable look per chef id. */
 export function lookFor(chefId: string): ChefLook {
   let h = 0;
   for (let i = 0; i < chefId.length; i++) h = (h * 31 + chefId.charCodeAt(i)) >>> 0;

@@ -8,14 +8,16 @@ import {
   Skeleton,
   StateMessage,
   Text,
+  KitchenBg,
   theme,
+  useKitchenScale,
 } from '@senzo/ui';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LineUp } from '../../features/discovery/LineUp';
 import { useChefs, useDebounced } from '../../features/discovery/useChefs';
 import { useOnline } from '../../lib/useOnline';
@@ -37,43 +39,58 @@ export default function Home() {
   const index = Math.min(active, Math.max(0, items.length - 1));
   const current = items[index];
   const words = t('home.words', { returnObjects: true }) as string[];
+  const k = useKitchenScale();
   const openChef = (slug: string) => router.push({ pathname: '/chef/[slug]', params: { slug } });
+  const insets = useSafeAreaInsets();
 
+  // Positions are the mockup's (390 wide, y from the top of the screen) times k.
   return (
-    <SafeAreaView style={styles.screen}>
-      {!online ? <OfflineBanner message={t('common.offline')} /> : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.top}>
-          <IconButton
-            icon="calendar"
-            accessibilityLabel={t('home.bookings')}
-            onPress={() => router.push('/bookings')}
-          />
-          <IconButton
-            icon="search"
-            accessibilityLabel={t('search.label')}
-            onPress={() => router.push('/search')}
-          />
-          <View style={styles.spacer} />
-          <IconButton
-            icon="user"
-            accessibilityLabel={t('home.account')}
-            onPress={() => router.push('/account')}
-          />
+    <View style={styles.screen}>
+      <KitchenBg floor={564} />
+      {!online ? (
+        <View style={{ paddingTop: insets.top }}>
+          <OfflineBanner message={t('common.offline')} />
         </View>
+      ) : null}
 
+      <View style={[styles.top, { top: Math.max(insets.top + 8, 52 * k) }]}>
+        <IconButton
+          icon="calendar"
+          accessibilityLabel={t('home.bookings')}
+          onPress={() => router.push('/bookings')}
+        />
+        <IconButton
+          icon="search"
+          accessibilityLabel={t('search.label')}
+          onPress={() => router.push('/search')}
+        />
+        <View style={styles.spacer} />
+        <IconButton
+          icon="user"
+          accessibilityLabel={t('home.account')}
+          onPress={() => router.push('/account')}
+        />
+      </View>
+
+      <View style={[styles.signWrap, { top: Math.max(insets.top - 10, 34 * k) }]}>
+        <View style={styles.wires}>
+          <View style={[styles.wire, styles.wireLeft]} />
+          <View style={[styles.wire, styles.wireRight]} />
+        </View>
         <View style={styles.sign}>
-          <Text variant="label" tone="muted">
+          <Text variant="label" tone="onDarkMuted" style={styles.signKicker}>
             {t('home.kicker')}
           </Text>
           <Image
-            source={require('../../../assets/images/logo.png')}
+            source={require('../../../assets/images/logo-on-dark.png')}
             style={styles.logo}
             contentFit="contain"
             accessibilityLabel="Senzo"
           />
         </View>
+      </View>
 
+      <View style={[styles.search, { top: Math.max(insets.top + 72, 124 * k) }]}>
         <View style={styles.pill}>
           <Icon name="search" color={theme.color.textMuted} />
           <TextInput
@@ -104,6 +121,7 @@ export default function Home() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.words}
           >
             {words.map((w) => (
@@ -119,45 +137,51 @@ export default function Home() {
             ))}
           </ScrollView>
         ) : null}
+      </View>
 
+      <View style={[styles.stage, { top: 200 * k, height: 400 * k, paddingBottom: 36 * k }]}>
         {chefs.isPending ? (
-          <View style={styles.loading}>
-            <Skeleton width={150} height={300} radius={75} />
-          </View>
-        ) : chefs.isError && items.length === 0 ? (
+          <Skeleton width={150 * k} height={300 * k} radius={75 * k} />
+        ) : items.length > 0 ? (
+          <LineUp
+            chefs={items}
+            active={index}
+            onChange={setActive}
+            onOpen={(c) => openChef(c.slug)}
+            scale={k}
+          />
+        ) : null}
+      </View>
+
+      <View style={[styles.below, { top: 608 * k }]}>
+        {chefs.isError && items.length === 0 ? (
           <StateMessage
             title={t('common.error')}
             body={t('common.errorBody')}
             actionLabel={t('common.retry')}
             onAction={() => void chefs.refetch()}
           />
-        ) : items.length === 0 ? (
+        ) : !chefs.isPending && items.length === 0 ? (
           <StateMessage
             title={query ? t('home.empty', { q: query }) : t('home.noChefs')}
             {...(query ? { body: t('home.askChefs') } : {})}
           />
-        ) : (
+        ) : current ? (
           <>
-            <LineUp
-              chefs={items}
-              active={index}
-              onChange={setActive}
-              onOpen={(c) => openChef(c.slug)}
-            />
-            {current ? (
-              <View style={styles.caption} accessibilityLiveRegion="polite">
-                <Text variant="title">{current.displayName}</Text>
-                <Text tone="secondary">
-                  {t('home.caption', {
-                    cuisine: current.cuisines[0] ?? current.headline ?? '',
-                    price: formatINR(current.fromPricePaise),
-                  })}
-                  {current.ratingAvg !== null
-                    ? ` · ${t('home.rating', { rating: current.ratingAvg })}`
-                    : ''}
-                </Text>
-              </View>
-            ) : null}
+            <View style={styles.caption} accessibilityLiveRegion="polite">
+              <Text variant="title" weight="extrabold">
+                {current.displayName}
+              </Text>
+              <Text variant="mono" tone="muted" style={styles.meta}>
+                {t('home.caption', {
+                  cuisine: current.cuisines[0] ?? current.headline ?? '',
+                  price: formatINR(current.fromPricePaise),
+                })}
+                {current.ratingAvg !== null
+                  ? ` · ${t('home.rating', { rating: current.ratingAvg })}`
+                  : ''}
+              </Text>
+            </View>
             <View style={styles.controls}>
               <IconButton
                 icon="back"
@@ -166,8 +190,9 @@ export default function Home() {
               />
               <Button
                 title={t('home.viewBook')}
+                variant="dark"
                 style={styles.cta}
-                onPress={() => current && openChef(current.slug)}
+                onPress={() => openChef(current.slug)}
               />
               <IconButton
                 icon="forward"
@@ -179,25 +204,44 @@ export default function Home() {
               {t('home.counter', { n: index + 1, total: items.length })}
             </Text>
           </>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.backgroundKitchen },
-  content: { paddingHorizontal: theme.spacing.screenX, paddingBottom: 32 },
-  top: { flexDirection: 'row', gap: 8, paddingTop: 8 },
+  top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', gap: 8, zIndex: 5 },
   spacer: { flex: 1 },
-  sign: { alignItems: 'center', marginTop: 8, gap: 4 },
-  logo: { width: 160, height: 160 / LOGO_RATIO },
+  signWrap: { position: 'absolute', alignSelf: 'center', alignItems: 'center', zIndex: 4 },
+  wires: { width: 120, height: 20 },
+  wire: { position: 'absolute', top: 0, width: 2, height: 22, backgroundColor: '#6F757B' },
+  wireLeft: { left: 20, transform: [{ rotate: '14deg' }] },
+  wireRight: { right: 20, transform: [{ rotate: '-14deg' }] },
+  sign: {
+    backgroundColor: theme.color.dark,
+    borderRadius: 6,
+    borderWidth: 3,
+    borderColor: '#3A4045',
+    paddingTop: 5,
+    paddingBottom: 7,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  signKicker: { fontSize: 8, letterSpacing: 2 },
+  logo: { width: 96, height: 96 / LOGO_RATIO, marginTop: 4 },
+  search: { position: 'absolute', left: 20, right: 20, zIndex: 5 },
   pill: {
-    marginTop: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 50,
+    height: 48,
     paddingHorizontal: 16,
     borderRadius: theme.radius.chip,
     backgroundColor: theme.color.surface,
@@ -206,9 +250,17 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, fontFamily: theme.fonts.regular, fontSize: 15, color: theme.color.text },
   words: { gap: 8, paddingVertical: 10 },
-  loading: { alignItems: 'center', paddingVertical: 40 },
-  caption: { alignItems: 'center', gap: 2, marginTop: 8 },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 },
+  stage: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  below: { position: 'absolute', left: 20, right: 20, alignItems: 'stretch' },
+  caption: { alignItems: 'center', gap: 2 },
+  meta: { fontSize: 13 },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   cta: { flex: 1 },
   counter: { textAlign: 'center', marginTop: 10 },
 });

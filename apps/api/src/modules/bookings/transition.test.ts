@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { seed } from '../../../seed';
-import * as data from '../../../seed/data';
+import { seed, type SeedIds } from '../../../seed';
+import { buildData } from '../../../seed/data';
 import { createDb } from '../../db';
 import { bookingEvents, bookings, ledgerEntries, outboxEvents } from '../../db/schema';
 import { captureLines } from '../ledger/entries';
@@ -10,7 +10,7 @@ import { ledgerTxn } from '../ledger/service';
 import { transition } from './transition';
 
 const db = createDb(env.DB);
-const sz1048 = data.bookings.find((x) => x.code === 'SZ-1048')!;
+let sz1048: ReturnType<typeof buildData>['bookings'][number];
 let n = 0;
 
 /** Copies SZ-1048 into a fresh booking on its own date. */
@@ -24,8 +24,11 @@ async function newBooking(state: 'payment_pending' | 'requested', date?: string)
   return row!;
 }
 
+let ids: SeedIds;
+
 beforeAll(async () => {
-  await seed(db);
+  ({ ids } = await seed(db));
+  sz1048 = buildData(ids).bookings.find((x) => x.code === 'SZ-1048')!;
 });
 
 describe('transition', () => {
@@ -37,7 +40,7 @@ describe('transition', () => {
       { type: 'chef_accepted', allergiesAck: true },
       {
         kind: 'chef',
-        id: 'usr_ananya',
+        id: ids.users.ananya,
       },
     );
     expect(out.state).toBe('confirmed');

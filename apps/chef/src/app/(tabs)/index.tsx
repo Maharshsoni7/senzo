@@ -3,6 +3,7 @@ import { formatINR } from '@senzo/schemas';
 import {
   Button,
   ChefFig,
+  KitchenBg,
   lookFor,
   OfflineBanner,
   Skeleton,
@@ -16,6 +17,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMockupY } from '../../lib/layout';
 import { dayLabel, screenFor, timeLabel, timeLeft } from '../../features/jobs/format';
 import { usePartnerBookings } from '../../features/jobs/queries';
 import { signOut } from '../../lib/session';
@@ -108,13 +110,14 @@ export default function Home() {
   const online = useOnline();
   const requests = usePartnerBookings('requests');
   const upcoming = usePartnerBookings('upcoming');
+  const topPad = useMockupY()(52);
   const refetch = () => {
     void requests.refetch();
     void upcoming.refetch();
   };
 
   const header = (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingTop: topPad }]}>
       <View style={styles.avatar}>
         <ChefFig look={lookFor('chef')} initials="" width={52} bust />
       </View>
@@ -135,6 +138,7 @@ export default function Home() {
   if (notPartner) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={108} />
         <StateMessage
           title={t('home.notPartner')}
           body={t('home.notPartnerBody')}
@@ -147,6 +151,7 @@ export default function Home() {
   if (requests.isPending || upcoming.isPending) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={108} />
         <View style={styles.content}>
           {header}
           <Skeleton height={150} />
@@ -158,6 +163,7 @@ export default function Home() {
   if (!requests.data || !upcoming.data) {
     return (
       <SafeAreaView style={styles.screen}>
+        <KitchenBg variant="header" strip={108} />
         <View style={styles.content}>{header}</View>
         <StateMessage
           title={t('common.error')}
@@ -174,6 +180,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <KitchenBg variant="header" strip={108} />
       {!online ? <OfflineBanner message={t('common.offline')} /> : null}
       <ScrollView
         contentContainerStyle={styles.content}

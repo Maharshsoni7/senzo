@@ -4,21 +4,26 @@ import {
   Button,
   Card,
   ChefFig,
+  FloorShadow,
+  DishArt,
+  dishArtFor,
   Chip,
   IconButton,
+  KitchenBg,
   initialsOf,
-  lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
   Text,
   theme,
+  useKitchenScale,
 } from '@senzo/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDraft } from '../../../features/booking/draft';
 import { useChefMenus, useChefProfile, useChefReviews } from '../../../features/chef/queries';
 import { useOnline } from '../../../lib/useOnline';
@@ -76,12 +81,14 @@ function MenuCard({ chef, menu }: { chef: ChefProfile; menu: ChefMenu }) {
   );
 }
 
-// G07. Favourites and real guest photos need APIs not built yet; DishArt comes later.
+// G07. Favourites and real guest photos need APIs not built yet.
 export default function ChefProfileScreen() {
   const { t } = useTranslation();
   const online = useOnline();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const [tab, setTab] = useState<Tab>('menus');
+  const k = useKitchenScale();
+  const insets = useSafeAreaInsets();
   const profile = useChefProfile(slug);
   const chef = profile.data;
   const menus = useChefMenus(chef?.id);
@@ -127,11 +134,23 @@ export default function ChefProfileScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      {!online ? <OfflineBanner message={t('common.offline')} /> : null}
+    <SafeAreaView style={styles.screen} edges={[]}>
+      {!online ? (
+        <View style={{ paddingTop: insets.top }}>
+          <OfflineBanner message={t('common.offline')} />
+        </View>
+      ) : null}
       <ScrollView>
-        <View style={styles.hero}>
-          <View style={styles.heroBar}>
+        {/* Mockup positions (390 wide, y from the screen top) times k. */}
+        <View style={[styles.hero, { height: 300 * k }]}>
+          <KitchenBg floor={276} />
+          <View style={[styles.floorShadow, { top: 266 * k }]}>
+            <FloorShadow width={150 * k} height={20 * k} />
+          </View>
+          <View style={[styles.heroChef, { top: 26 * k }]}>
+            <ChefFig look={lookOf(chef)} initials={initialsOf(chef.displayName)} width={120 * k} />
+          </View>
+          <View style={[styles.heroBar, { top: Math.max(insets.top + 8, 48 * k) }]}>
             <IconButton
               icon="back"
               accessibilityLabel={t('common.back')}
@@ -139,7 +158,6 @@ export default function ChefProfileScreen() {
             />
             <IconButton icon="share" accessibilityLabel={t('chef.share')} onPress={share} />
           </View>
-          <ChefFig look={lookFor(chef.id)} initials={initialsOf(chef.displayName)} width={110} />
         </View>
 
         <View style={styles.sheet}>
@@ -184,7 +202,10 @@ export default function ChefProfileScreen() {
               >
                 {chef.specialties.map((d) => (
                   <Card key={d.name} style={styles.dish}>
-                    <Text variant="label" tone="primary">
+                    <View style={styles.dishArt}>
+                      <DishArt {...dishArtFor(d.name, d.course)} size={150} />
+                    </View>
+                    <Text variant="label" tone="muted">
                       {d.course}
                     </Text>
                     <Text weight="bold">{d.name}</Text>
@@ -339,12 +360,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   skeleton: { gap: 12, padding: theme.spacing.screenX },
-  hero: { backgroundColor: theme.color.backgroundKitchen, alignItems: 'center', paddingBottom: 0 },
+  hero: { overflow: 'hidden' },
+  heroChef: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  floorShadow: { position: 'absolute', alignSelf: 'center' },
   heroBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignSelf: 'stretch',
-    padding: theme.spacing.screenX,
   },
   sheet: {
     marginTop: -24,
@@ -367,7 +391,8 @@ const styles = StyleSheet.create({
   pillSuccess: { backgroundColor: theme.color.successSoft },
   section: { marginTop: 8 },
   dishes: { gap: 10 },
-  dish: { width: 200, gap: 4 },
+  dish: { width: 200, gap: 4, backgroundColor: theme.color.surfaceSubtle },
+  dishArt: { alignItems: 'center', paddingVertical: 8 },
   tabs: { flexDirection: 'row', gap: 8, marginTop: 8 },
   list: { gap: 12 },
   menu: { gap: 10 },
