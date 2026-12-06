@@ -89,6 +89,13 @@ function Complete({ b }: { b: PartnerBookingDetail }) {
           </Text>
         </View>
       </Ticket>
+      {b.guestRated ? null : (
+        <Button
+          title={t('job.rateGuest', { name: b.guestName.split(' ')[0] })}
+          onPress={() => router.push({ pathname: '/job/[id]/rate-guest', params: { id: b.id } })}
+          style={styles.home}
+        />
+      )}
       <Button
         title={t('job.home')}
         variant="dark"
@@ -99,8 +106,8 @@ function Complete({ b }: { b: PartnerBookingDetail }) {
   );
 }
 
-// C08. Payout is released 24 h after completion, not at once (screens.md, G13 gap). Tip, bank and
-// "Rate guest" wait for payments and C15.
+// C08. Payout is released 24 h after completion, not at once (screens.md, G13 gap). Tip and bank
+// wait for payments.
 export default function FinishScreen() {
   const { t } = useTranslation();
   return (

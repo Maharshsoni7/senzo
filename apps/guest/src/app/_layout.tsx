@@ -64,6 +64,7 @@ export default function RootLayout() {
             <Stack.Screen name="chef/[slug]/menu/[menuId]" />
             <Stack.Screen name="book/when" />
             <Stack.Screen name="booking/[id]/index" />
+            <Stack.Screen name="booking/[id]/rate" />
             <Stack.Screen name="account/food-profile" />
             <Stack.Screen name="addresses/index" />
             <Stack.Screen name="addresses/new" />

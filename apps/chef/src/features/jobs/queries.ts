@@ -8,12 +8,13 @@ import {
   listPartnerBookings,
   markJobDone,
   markOnMyWay,
+  rateGuest,
   setDayAvailability,
   startJob,
   type ChefMonthAvailability,
   type PartnerBookingDetail,
 } from '@senzo/api-client';
-import type { PartnerBookingScope, PartnerJobOutcome } from '@senzo/schemas';
+import type { PartnerBookingScope, PartnerJobOutcome, RateGuestBody } from '@senzo/schemas';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 // Until a partner socket exists; requests expire in 2 h, so the home list stays fresh.
@@ -95,5 +96,16 @@ export function useSetDay(month: string) {
       if (ctx?.before) client.setQueryData(key, ctx.before);
     },
     onSuccess: (month) => client.setQueryData(key, month),
+  });
+}
+
+export function useRateGuest(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RateGuestBody) => rateGuest(id, body),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['partner-booking', id] });
+      void client.invalidateQueries({ queryKey: ['partner-bookings'] });
+    },
   });
 }

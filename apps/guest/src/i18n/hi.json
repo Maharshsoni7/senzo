@@ -277,7 +277,20 @@
     "addresses.landmark",
     "addresses.privacy",
     "addresses.save",
-    "addresses.outsideButton"
+    "addresses.outsideButton",
+    "rate.cta",
+    "rate.youRated",
+    "rate.title.lunch",
+    "rate.title.dinner",
+    "rate.title.late",
+    "rate.payout",
+    "rate.stars_one",
+    "rate.stars_other",
+    "rate.rating",
+    "rate.text",
+    "rate.placeholder",
+    "rate.submit",
+    "rate.pick"
   ],
   "common": {
     "back": "Back",
@@ -602,5 +615,22 @@
     "privacy": "Your full address is shared with the chef only after they accept.",
     "save": "Save address",
     "outsideButton": "Outside service area"
+  },
+  "rate": {
+    "cta": "Rate {{name}}",
+    "youRated": "You rated ★ {{stars}}",
+    "title": {
+      "lunch": "How was lunch?",
+      "dinner": "How was dinner?",
+      "late": "How was dinner?"
+    },
+    "payout": "{{name}} is paid 24 hours after the job if nothing is reported.",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "rating": "Rating",
+    "text": "Write a review",
+    "placeholder": "What did you love? (optional)",
+    "submit": "Submit review",
+    "pick": "Tap the stars to rate"
   }
 }

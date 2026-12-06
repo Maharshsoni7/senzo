@@ -1,6 +1,7 @@
 import type { BookingDetail } from '@senzo/api-client';
 import { formatINR } from '@senzo/schemas';
 import {
+  Button,
   Card,
   ChefFig,
   FloorShadow,
@@ -75,7 +76,7 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
   );
 }
 
-// G12. Report (G19), chat, calls and rate & tip (G13) aren't built yet.
+// G12. Report (G19), chat, calls and tips (G13, needs payments) aren't built yet.
 export default function LiveBooking() {
   const { t } = useTranslation();
   const online = useOnline();
@@ -187,6 +188,17 @@ export default function LiveBooking() {
                 {t('booking.dontShare')}
               </Text>
             </View>
+          ) : null}
+          {stage === 'finished' && b.myReview ? (
+            <Text weight="semibold" tone="secondary" style={styles.center}>
+              {t('rate.youRated', { stars: b.myReview.stars })}
+            </Text>
+          ) : null}
+          {stage === 'finished' && !b.myReview ? (
+            <Button
+              title={t('rate.cta', { name: b.chef.displayName.split(' ')[0] })}
+              onPress={() => router.push({ pathname: '/booking/[id]/rate', params: { id: b.id } })}
+            />
           ) : null}
         </View>
 
