@@ -13,6 +13,7 @@ import type { Db } from '../../db';
 import { chefs, cookingDays, dishes, menuBands, setMenus } from '../../db/schema';
 import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
+import { mediaStore } from '../../lib/media';
 import { mediaPath, ownsKey } from '../uploads/service';
 import * as repo from './repo';
 
@@ -91,7 +92,7 @@ export async function saveProfile(db: Db, userId: string, body: SaveProfileBody)
   return getOnboarding(db, userId);
 }
 
-type DishEnv = Pick<Bindings, 'ENVIRONMENT' | 'MEDIA'>;
+type DishEnv = Pick<Bindings, 'ENVIRONMENT' | 'MEDIA' | 'MEDIA_KV'>;
 type DishRow = NonNullable<Awaited<ReturnType<typeof repo.ownDish>>>;
 
 const toDish = ({ photoKey, ...d }: DishRow) => ({ ...d, photoUrl: mediaPath(photoKey) });
@@ -101,7 +102,7 @@ const reviewStatusFor = (env: DishEnv) =>
   env.ENVIRONMENT === 'development' ? ('approved' as const) : ('pending' as const);
 
 async function checkPhoto(env: DishEnv, userId: string, key: string) {
-  if (!ownsKey(key, 'dish', userId) || !(await env.MEDIA.head(key))) {
+  if (!ownsKey(key, 'dish', userId) || !(await mediaStore(env).exists(key))) {
     throw new AppError('VALIDATION_FAILED', 400, 'Upload the photo first', {
       photoKey: ['Unknown photo'],
     });
@@ -155,7 +156,7 @@ export async function updateDish(
     })
     .where(eq(dishes.id, dishId))
     .returning(repo.dishColumns);
-  if (photoChanged && current.photoKey) await env.MEDIA.delete(current.photoKey);
+  if (photoChanged && current.photoKey) await mediaStore(env).delete(current.photoKey);
   return toDish(row!);
 }
 
@@ -167,7 +168,7 @@ export async function deleteDish(db: Db, env: DishEnv, userId: string, dishId: s
     throw new AppError('STATE_CONFLICT', 409, 'This dish is on a set menu; remove it there first');
   }
   await db.delete(dishes).where(eq(dishes.id, dishId));
-  if (current.photoKey) await env.MEDIA.delete(current.photoKey);
+  if (current.photoKey) await mediaStore(env).delete(current.photoKey);
 }
 
 /** One signature menu with one band, like the seeded rail chefs; search and quotes read it as is. */

@@ -74,7 +74,7 @@ Expo routes live in `apps/<app>/src/app/` (SDK 58 default); route paths in `docs
 ## Stack (fixed)
 
 - TypeScript strict everywhere. Expo SDK 58 / React Native 0.88, Expo Router, TanStack Query (persisted to MMKV), Zustand, react-hook-form + zod, Reanimated, FlashList, expo-image, react-native-svg, @gorhom/bottom-sheet, i18next (en, gu, hi).
-- API: Hono + `@hono/zod-openapi` on Cloudflare Workers; Drizzle ORM on **D1 (SQLite)**; Durable Objects for sockets, locks, OTP counters; Queues + Workflows for jobs and timers; R2 + Cloudflare Images for files.
+- API: Hono + `@hono/zod-openapi` on Cloudflare Workers; Drizzle ORM on **D1 (SQLite)**; Durable Objects for sockets, locks, OTP counters; Queues + Workflows for jobs and timers; R2 + Cloudflare Images for files (**R2 not in use yet**: photos are in Workers KV until a card is on the Cloudflare account, see D22 and `src/lib/media.ts`).
 - Payments: **Razorpay only** (Payments, Route with transfers on hold, Refunds). SMS/OTP: MSG91 (DLT). Calls: Exotel masked numbers. Push: FCM/APNs. Email: Amazon SES. KYC: provider (DigiLocker, PAN, liveness). Address: Google Places autocomplete via our API.
 - Observability: Sentry, PostHog, Workers Logs + Logpush.
 

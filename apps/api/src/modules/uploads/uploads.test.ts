@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
+import { kvStore, mediaStore } from '../../lib/media';
 import { MAX_PHOTO_BYTES } from './service';
 
 const db = createDb(env.DB);
@@ -105,7 +106,7 @@ describe('dish photos (C03, G07)', () => {
       photoKey: second,
     });
     expect(edited.body.photoUrl).toBe(`/v1/media/${second}`);
-    expect(await env.MEDIA.head(first)).toBeNull();
+    expect(await mediaStore(env).exists(first)).toBe(false);
 
     const kept = await dishCall('PATCH', `/dishes/${added.body.id}`, dish);
     expect(kept.body.photoUrl).toBe(`/v1/media/${second}`);
@@ -115,7 +116,7 @@ describe('dish photos (C03, G07)', () => {
       photoKey: null,
     });
     expect(removed.body.photoUrl).toBeNull();
-    expect(await env.MEDIA.head(second)).toBeNull();
+    expect(await mediaStore(env).exists(second)).toBe(false);
   });
 
   it('shows the photo on the chef profile once approved', async () => {
@@ -134,5 +135,19 @@ describe('dish photos (C03, G07)', () => {
       `/v1/media/${key}`,
     );
     expect(profile.specialties.find((s) => s.name === 'Khandvi Tacos')?.photoUrl).toBeNull();
+  });
+});
+
+describe('KV media store', () => {
+  it('round-trips bytes and content type, and reports deletes', async () => {
+    const store = kvStore(env.MEDIA_KV!);
+    await store.put('dish/test/round.jpg', JPEG, 'image/jpeg');
+    expect(await store.exists('dish/test/round.jpg')).toBe(true);
+    const hit = (await store.get('dish/test/round.jpg'))!;
+    expect(hit.contentType).toBe('image/jpeg');
+    expect(new Uint8Array(await new Response(hit.body).arrayBuffer())).toEqual(JPEG);
+    await store.delete('dish/test/round.jpg');
+    expect(await store.exists('dish/test/round.jpg')).toBe(false);
+    expect(await store.get('dish/test/round.jpg')).toBeNull();
   });
 });

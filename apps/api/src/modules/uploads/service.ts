@@ -1,5 +1,6 @@
 import { ulid } from 'ulidx';
 import { AppError } from '../../lib/errors';
+import type { MediaStore } from '../../lib/media';
 
 export const UPLOAD_KINDS = ['dish'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -33,7 +34,7 @@ export const ownsKey = (key: string, kind: UploadKind, userId: string) =>
 export const mediaPath = (key: string | null) => (key ? `/v1/media/${key}` : null);
 
 export async function storePhoto(
-  bucket: R2Bucket,
+  store: MediaStore,
   kind: UploadKind,
   userId: string,
   contentType: string,
@@ -56,7 +57,7 @@ export async function storePhoto(
     throw new AppError('UNSUPPORTED_MEDIA', 415, "The file isn't the image type it claims to be");
   }
   const key = `${kind}/${userId}/${ulid()}.${TYPES[type].ext}`;
-  await bucket.put(key, bytes, { httpMetadata: { contentType: type } });
+  await store.put(key, bytes, type);
   return { key };
 }
 

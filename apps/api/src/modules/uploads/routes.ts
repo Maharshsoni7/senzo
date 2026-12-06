@@ -2,6 +2,7 @@ import { createRoute, z } from '@hono/zod-openapi';
 import { Problem } from '@senzo/schemas';
 import { Hono } from 'hono';
 import type { AppEnv } from '../../env';
+import { mediaStore } from '../../lib/media';
 import { createRouter } from '../../lib/router';
 import { requireAuth } from '../../middleware/auth';
 import { isPublicKey, storePhoto, UPLOAD_KINDS } from './service';
@@ -37,7 +38,7 @@ export const uploadRoutes = createRouter().openapi(
     const length = c.req.header('content-length');
     return c.json(
       await storePhoto(
-        c.env.MEDIA,
+        mediaStore(c.env),
         c.req.valid('query').kind,
         c.get('userId')!,
         c.req.header('content-type') ?? '',
@@ -53,13 +54,12 @@ export const uploadRoutes = createRouter().openapi(
 export const mediaRoutes = new Hono<AppEnv>().get('/*', async (c) => {
   const key = decodeURIComponent(c.req.path.replace(/^\/v1\/media\//, ''));
   if (!isPublicKey(key)) return c.notFound();
-  const object = await c.env.MEDIA.get(key);
-  if (!object) return c.notFound();
-  return new Response(object.body, {
+  const photo = await mediaStore(c.env).get(key);
+  if (!photo) return c.notFound();
+  return new Response(photo.body, {
     headers: {
-      'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+      'Content-Type': photo.contentType,
       'Cache-Control': 'public, max-age=31536000, immutable',
-      ETag: object.httpEtag,
     },
   });
 });
