@@ -2,6 +2,7 @@ import {
   acceptBooking,
   ApiError,
   getPartnerBooking,
+  getPartnerMe,
   listPartnerBookings,
   startJob,
   type PartnerBookingDetail,
@@ -22,6 +23,7 @@ jest.mock('@senzo/api-client', () => ({
   ...jest.requireActual('@senzo/api-client'),
   listPartnerBookings: jest.fn(),
   getPartnerBooking: jest.fn(),
+  getPartnerMe: jest.fn(),
   acceptBooking: jest.fn(),
   startJob: jest.fn(),
 }));
@@ -117,6 +119,28 @@ describe('Chef home (C04)', () => {
     expect(screen.getByText('₹11,851.20')).toBeTruthy();
     expect(screen.getByText(/Rahul D\./)).toBeTruthy();
     expect(screen.getByText('On my way →')).toBeTruthy();
+  });
+
+  it('greets the chef by first name, or as Chef until their profile loads', async () => {
+    jest.mocked(listPartnerBookings).mockResolvedValue({ items: [], nextCursor: null });
+    jest.mocked(getPartnerMe).mockResolvedValue({
+      id: 'chef_1',
+      displayName: 'Ananya Mehta',
+      figure: null,
+      status: 'live',
+      ratingAvg: 4.9,
+      ratingCount: 126,
+      jobsDone: 212,
+    });
+    await renderWithQuery(<Home />);
+    expect(await screen.findByText('Ananya', {}, wait)).toBeTruthy();
+  });
+
+  it('keeps the generic greeting when the profile fails', async () => {
+    jest.mocked(listPartnerBookings).mockResolvedValue({ items: [], nextCursor: null });
+    jest.mocked(getPartnerMe).mockRejectedValue(new Error('offline'));
+    await renderWithQuery(<Home />);
+    expect(await screen.findByText('Chef', {}, wait)).toBeTruthy();
   });
 
   it('tells a guest account it isn’t a partner', async () => {
