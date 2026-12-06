@@ -1,4 +1,4 @@
-import type { SignatureDish } from '@senzo/api-client';
+import { mediaUrl, type SignatureDish } from '@senzo/api-client';
 import {
   DishBody,
   formatINR,
@@ -19,13 +19,17 @@ import {
   Text,
   theme,
 } from '@senzo/ui';
+import { useMutation } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -42,6 +46,7 @@ import {
   useSavePrice,
   useUpdateDish,
 } from '../../features/onboarding/queries';
+import { pickAndUploadDishPhoto } from '../../features/onboarding/photo';
 import { useOnline } from '../../lib/useOnline';
 
 type FoodType = DishBody['foodType'];
@@ -63,7 +68,14 @@ const PRICE_MAX = 1_000_000;
 const SUGGESTED_PRICE = 180_000;
 const SAVE_DELAY_MS = 400;
 
-type Draft = { name: string; course: string; foodType: FoodType; description: string };
+type Draft = {
+  name: string;
+  course: string;
+  foodType: FoodType;
+  description: string;
+  /** Left out keeps the saved photo; null removes it. */
+  photoKey?: string | null;
+};
 const EMPTY: Draft = { name: '', course: '', foodType: 'veg', description: '' };
 
 function DishSheet({
@@ -77,22 +89,40 @@ function DishSheet({
   const add = useAddDish();
   const update = useUpdateDish();
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [preview, setPreview] = useState<string | null>(null);
+  const photo = useMutation({ mutationFn: pickAndUploadDishPhoto });
 
   useEffect(() => {
-    if (editing === 'new' || editing === null) setDraft(EMPTY);
-    else {
+    photo.reset();
+    if (editing === 'new' || editing === null) {
+      setDraft(EMPTY);
+      setPreview(null);
+    } else {
       setDraft({
         name: editing.name,
         course: editing.course,
         foodType: editing.foodType,
         description: editing.description ?? '',
       });
+      setPreview(mediaUrl(editing.photoUrl));
     }
   }, [editing]);
 
   const parsed = DishBody.safeParse(draft);
-  const busy = add.isPending || update.isPending;
-  const error = add.error ?? update.error;
+  const busy = add.isPending || update.isPending || photo.isPending;
+  const error = add.error ?? update.error ?? photo.error;
+  const choosePhoto = () =>
+    photo.mutate(undefined, {
+      onSuccess: (picked) => {
+        if (!picked) return;
+        setDraft((d) => ({ ...d, photoKey: picked.key }));
+        setPreview(picked.previewUri);
+      },
+    });
+  const removePhoto = () => {
+    setDraft((d) => ({ ...d, photoKey: null }));
+    setPreview(null);
+  };
   const save = () => {
     if (!parsed.success || editing === null) return;
     const done = { onSuccess: onClose };
@@ -115,6 +145,30 @@ function DishSheet({
             <IconButton icon="close" accessibilityLabel={t('onboarding.close')} onPress={onClose} />
           </View>
           <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t(preview ? 'onboarding.changePhoto' : 'onboarding.addPhoto')}
+              onPress={choosePhoto}
+              disabled={photo.isPending}
+              style={styles.photoTile}
+            >
+              {preview ? (
+                <Image source={{ uri: preview }} style={styles.photo} contentFit="cover" />
+              ) : (
+                <View style={styles.photoEmpty}>
+                  <Text weight="semibold">{t('onboarding.addPhoto')}</Text>
+                  <Text variant="small" tone="secondary" style={styles.center}>
+                    {t('onboarding.photoHint')}
+                  </Text>
+                </View>
+              )}
+              {photo.isPending ? (
+                <View style={styles.photoBusy}>
+                  <ActivityIndicator color={theme.color.onDark} />
+                </View>
+              ) : null}
+            </Pressable>
+            {preview ? <Chip label={t('onboarding.removePhoto')} onPress={removePhoto} /> : null}
             <Text variant="small" weight="semibold">
               {t('onboarding.dishName')}
             </Text>
@@ -193,7 +247,16 @@ function DishCard({ d, onEdit }: { d: SignatureDish; onEdit: () => void }) {
   const remove = useDeleteDish();
   return (
     <View style={styles.card}>
-      <DishArt {...dishArtFor(d.name, d.course)} size={74} />
+      {d.photoUrl ? (
+        <Image
+          source={{ uri: mediaUrl(d.photoUrl)! }}
+          style={styles.thumb}
+          contentFit="cover"
+          accessibilityIgnoresInvertColors
+        />
+      ) : (
+        <DishArt {...dishArtFor(d.name, d.course)} size={74} />
+      )}
       <View style={styles.flex}>
         <Text variant="label" tone="secondary">
           {d.course.toUpperCase()} · {t(`onboarding.foodTypes.${d.foodType}`).toUpperCase()}
@@ -480,4 +543,23 @@ const styles = StyleSheet.create({
     color: theme.color.text,
   },
   textarea: { minHeight: 84, paddingTop: 12, textAlignVertical: 'top' },
+  thumb: { width: 74, height: 74, borderRadius: 12 },
+  photoTile: {
+    height: 160,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: theme.color.border,
+    backgroundColor: theme.color.surface,
+  },
+  photo: { flex: 1 },
+  photoEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 16 },
+  photoBusy: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  center: { textAlign: 'center' },
 });

@@ -1,4 +1,4 @@
-import type { ChefMenu, ChefProfile } from '@senzo/api-client';
+import { mediaUrl, type ChefMenu, type ChefProfile } from '@senzo/api-client';
 import { formatINR } from '@senzo/schemas';
 import {
   Button,
@@ -19,6 +19,7 @@ import {
   theme,
   useKitchenScale,
 } from '@senzo/ui';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -203,7 +204,16 @@ export default function ChefProfileScreen() {
                 {chef.specialties.map((d) => (
                   <Card key={d.name} style={styles.dish}>
                     <View style={styles.dishArt}>
-                      <DishArt {...dishArtFor(d.name, d.course)} size={150} />
+                      {d.photoUrl ? (
+                        <Image
+                          source={{ uri: mediaUrl(d.photoUrl)! }}
+                          style={styles.dishPhoto}
+                          contentFit="cover"
+                          accessibilityLabel={d.name}
+                        />
+                      ) : (
+                        <DishArt {...dishArtFor(d.name, d.course)} size={150} />
+                      )}
                     </View>
                     <Text variant="label" tone="muted">
                       {d.course}
@@ -393,6 +403,7 @@ const styles = StyleSheet.create({
   dishes: { gap: 10 },
   dish: { width: 200, gap: 4, backgroundColor: theme.color.surfaceSubtle },
   dishArt: { alignItems: 'center', paddingVertical: 8 },
+  dishPhoto: { width: '100%', height: 150, borderRadius: 12 },
   tabs: { flexDirection: 'row', gap: 8, marginTop: 8 },
   list: { gap: 12 },
   menu: { gap: 10 },

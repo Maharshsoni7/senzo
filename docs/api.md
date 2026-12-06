@@ -68,7 +68,8 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST | `/bookings/:id/review` | stars, text, tags |
 | POST | `/bookings/:id/tip` | amount → Razorpay order for the tip; **Idempotency-Key** |
 | GET | `/bookings/:id/invoices` | signed links (G21) |
-| POST | `/uploads` | → presigned R2 URL for photos (report, chat) |
+| POST | `/uploads?kind=dish` | Raw JPEG / PNG / WebP body (≤ 2 MB, magic bytes checked) streamed to R2 through the Worker — no presigned URLs, no R2 keys in the app. Returns `{ key }` (`dish/<userId>/<ulid>.jpg`). Hidden from OpenAPI; apps call `uploadPhoto` in `@senzo/api-client`. **Built** (report, chat, proof kinds later) |
+| GET | `/media/<key>` | Public kinds only (`dish/…`), `Cache-Control: immutable`; private kinds will live in a separate bucket. **Built** |
 
 `GET /bookings` and `GET /bookings/:id` are built (`modules/bookings/{routes,service,repo}.ts`), guest-only: another guest's booking is 404, and checkouts (`payment_pending`, `expired`) are hidden. `upcoming` = `requested`, `confirmed`, `in_progress`, plus `declined`/`cancelled` until their slot time passes (G11 shows "not accepted · refunded"), soonest first; `past` = the rest, most recent first. `otp: { kind, code } | null` is the start code while `confirmed` and the finish code while `in_progress` + `awaiting_finish`. Job codes are `HMAC(OTP_PEPPER, bookingId + kind)` → 4 digits, so the guest can see them while `job_otps` stores only a hash; the start/finish routes verify by re-deriving. The detail adds the guest's own address (label, line1, area), dishes, price breakdown, and ETA + `onTheWayAt` while the chef is on the way. Until `/ws/bookings/:id` exists the app polls.
 
