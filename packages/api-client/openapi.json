@@ -890,6 +890,20 @@
               null
             ]
           },
+          "myReview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "stars": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "stars"
+            ]
+          },
           "address": {
             "type": "object",
             "properties": {
@@ -991,9 +1005,42 @@
           "doneAt",
           "completedAt",
           "cancelledBy",
+          "myReview",
           "address",
           "items",
           "price"
+        ]
+      },
+      "ReviewResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "stars"
+        ]
+      },
+      "ReviewChefBody": {
+        "type": "object",
+        "properties": {
+          "stars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "stars"
         ]
       },
       "Me": {
@@ -1569,6 +1616,9 @@
               null
             ]
           },
+          "guestRated": {
+            "type": "boolean"
+          },
           "groceriesBy": {
             "type": "string",
             "enum": [
@@ -1772,6 +1822,7 @@
           "tipPaise",
           "guestStars",
           "outcome",
+          "guestRated",
           "groceriesBy",
           "etaMinutes",
           "allergiesAckAt",
@@ -1871,6 +1922,44 @@
         },
         "required": [
           "otp"
+        ]
+      },
+      "RateGuestBody": {
+        "type": "object",
+        "properties": {
+          "stars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "kitchen_ready",
+                "friendly",
+                "clear_instructions",
+                "paid_tip",
+                "kitchen_not_ready",
+                "extra_work",
+                "rude"
+              ]
+            },
+            "maxItems": 7
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "doNotMatch": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stars",
+          "tags",
+          "doNotMatch"
         ]
       },
       "ChefMonthAvailability": {
@@ -3133,6 +3222,83 @@
         }
       }
     },
+    "/v1/bookings/{bookingId}/review": {
+      "post": {
+        "operationId": "reviewChef",
+        "summary": "Rate the chef after a finished job (G13); shown on the chef profile",
+        "tags": [
+          "bookings"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewChefBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking for you",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not finished yet, or already rated (STATE_CONFLICT)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -4303,6 +4469,93 @@
           },
           "423": {
             "description": "Locked after 5 wrong codes (OTP_LOCKED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/bookings/{bookingId}/rate-guest": {
+      "post": {
+        "operationId": "rateGuest",
+        "summary": "Rate the guest privately (C15); the guest is never told",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateGuestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking for you",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not finished yet, or already rated (STATE_CONFLICT)",
             "content": {
               "application/problem+json": {
                 "schema": {

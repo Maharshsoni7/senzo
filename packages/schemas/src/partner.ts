@@ -58,6 +58,8 @@ export const PartnerBookingList = z
   .meta({ id: 'PartnerBookingList' });
 
 export const PartnerBookingDetail = PartnerBookingSummary.extend({
+  /** The chef has rated this guest (C15). */
+  guestRated: z.boolean(),
   groceriesBy: GroceriesBy,
   etaMinutes: z.number().int().nullable(),
   allergiesAckAt: z.iso.datetime().nullable(),

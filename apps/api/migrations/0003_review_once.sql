@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `reviews_booking_side` ON `reviews` (`booking_id`,`author_side`);

@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { seed, type SeedIds } from '../../../seed';
+import { buildData } from '../../../seed/data';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
 import { bookings, chefs, reviews } from '../../db/schema';
@@ -149,17 +150,23 @@ describe('GET /v1/chefs/:id/menus', () => {
 describe('GET /v1/chefs/:id/reviews', () => {
   it('shows public guest reviews with a short name, newest first, paged', async () => {
     const base = Date.now() + 60_000;
+    // One guest review per booking, so each test review gets its own copy of SZ-1042.
+    const template = buildData(ids).bookings.find((b) => b.code === 'SZ-1042')!;
+    const copies = await db
+      .insert(bookings)
+      .values(['SZ-RV1', 'SZ-RV2'].map((code) => ({ ...template, id: undefined, code })))
+      .returning({ id: bookings.id });
     await db.insert(reviews).values([
       {
         id: 'rev_t1',
-        bookingId: ids.bookings.sz1042,
+        bookingId: copies[0]!.id,
         authorSide: 'guest',
         stars: 4,
         createdAt: base + 1,
       },
       {
         id: 'rev_t2',
-        bookingId: ids.bookings.sz1042,
+        bookingId: copies[1]!.id,
         authorSide: 'guest',
         stars: 5,
         createdAt: base + 2,

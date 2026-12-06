@@ -4,6 +4,7 @@ import { AppError } from '../../lib/errors';
 import { slotStartsAt } from '../../lib/time';
 import { dueOtpKind, jobOtpCode } from './otp';
 import * as repo from './repo';
+import * as reviews from '../reviews/service';
 
 type SummaryRow = Awaited<ReturnType<typeof repo.guestBookings>>[number];
 
@@ -91,6 +92,7 @@ export async function getGuestBooking(db: Db, pepper: string, guestId: string, b
     doneAt: iso(b.doneAt),
     completedAt: iso(b.completedAt),
     cancelledBy: b.cancelledBy,
+    myReview: await reviews.myReview(db, b.id),
     address: { label: row.address.label, line1: row.address.line1, area: row.address.area },
     items: row.items,
     price: {

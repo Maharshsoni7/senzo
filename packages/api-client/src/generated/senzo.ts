@@ -443,6 +443,13 @@ export const BookingDetailCancelledBy = {
   admin: 'admin',
 } as const;
 
+/**
+ * @nullable
+ */
+export type BookingDetailMyReview = {
+  stars: number;
+} | null;
+
 export type BookingDetailAddressLabel =
   (typeof BookingDetailAddressLabel)[keyof typeof BookingDetailAddressLabel];
 
@@ -503,9 +510,26 @@ export interface BookingDetail {
   completedAt: string | null;
   /** @nullable */
   cancelledBy: BookingDetailCancelledBy;
+  /** @nullable */
+  myReview: BookingDetailMyReview;
   address: BookingDetailAddress;
   items: BookingDetailItemsItem[];
   price: BookingDetailPrice;
+}
+
+export interface ReviewResult {
+  id: string;
+  stars: number;
+}
+
+export interface ReviewChefBody {
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  stars: number;
+  /** @maxLength 500 */
+  text?: string;
 }
 
 export interface FoodProfile {
@@ -884,6 +908,7 @@ export interface PartnerBookingDetail {
   guestStars: number | null;
   /** @nullable */
   outcome: PartnerBookingDetailOutcome;
+  guestRated: boolean;
   groceriesBy: PartnerBookingDetailGroceriesBy;
   /** @nullable */
   etaMinutes: number | null;
@@ -934,6 +959,32 @@ export interface StartJobBody {
 export interface FinishJobBody {
   /** @pattern ^\d{4}$ */
   otp: string;
+}
+
+export type RateGuestBodyTagsItem =
+  (typeof RateGuestBodyTagsItem)[keyof typeof RateGuestBodyTagsItem];
+
+export const RateGuestBodyTagsItem = {
+  kitchen_ready: 'kitchen_ready',
+  friendly: 'friendly',
+  clear_instructions: 'clear_instructions',
+  paid_tip: 'paid_tip',
+  kitchen_not_ready: 'kitchen_not_ready',
+  extra_work: 'extra_work',
+  rude: 'rude',
+} as const;
+
+export interface RateGuestBody {
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  stars: number;
+  /** @maxItems 7 */
+  tags: RateGuestBodyTagsItem[];
+  /** @maxLength 500 */
+  note?: string;
+  doNotMatch: boolean;
 }
 
 export type ChefMonthAvailabilityDaysItemSlotsLunch =
@@ -1647,6 +1698,26 @@ export const getMyBooking = async (
   });
 };
 
+export const getReviewChefUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/review`;
+};
+
+/**
+ * @summary Rate the chef after a finished job (G13); shown on the chef profile
+ */
+export const reviewChef = async (
+  bookingId: string,
+  reviewChefBody: ReviewChefBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<ReviewResult> => {
+  return senzoFetch<ReviewResult>(getReviewChefUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reviewChefBody),
+  });
+};
+
 export const getGetMeUrl = () => {
   return `/v1/me`;
 };
@@ -1999,6 +2070,26 @@ export const finishJob = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(finishJobBody),
+  });
+};
+
+export const getRateGuestUrl = (bookingId: string) => {
+  return `/v1/partner/bookings/${bookingId}/rate-guest`;
+};
+
+/**
+ * @summary Rate the guest privately (C15); the guest is never told
+ */
+export const rateGuest = async (
+  bookingId: string,
+  rateGuestBody: RateGuestBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<ReviewResult> => {
+  return senzoFetch<ReviewResult>(getRateGuestUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rateGuestBody),
   });
 };
 

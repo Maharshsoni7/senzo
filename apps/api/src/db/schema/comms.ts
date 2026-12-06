@@ -7,7 +7,7 @@ import {
   Side,
 } from '@senzo/schemas';
 import { sql } from 'drizzle-orm';
-import { check, index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { bool, id, json, oneOf, timestamps, tuple } from '../columns';
 import { bookings } from './bookings';
 import { chefs } from './chefs';
@@ -120,6 +120,7 @@ export const reviews = sqliteTable(
   },
   (t) => [
     index('reviews_booking_idx').on(t.bookingId),
+    uniqueIndex('reviews_booking_side').on(t.bookingId, t.authorSide),
     oneOf(t.authorSide, Side.options),
     check('stars_range', sql`${t.stars} BETWEEN 1 AND 5`),
   ],

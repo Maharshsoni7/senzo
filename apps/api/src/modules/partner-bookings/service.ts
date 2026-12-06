@@ -7,6 +7,7 @@ import type {
 import { JOB_OTP } from '../../config/policy';
 import type { Db } from '../../db';
 import { jobChecks } from '../../db/schema';
+import * as reviews from '../reviews/service';
 import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
 import { decryptField } from '../../lib/crypto';
@@ -143,6 +144,7 @@ export async function getChefBooking(
   return {
     ...toSummary(row, await repo.bookingExtras(db, [b.id])),
     groceriesBy: b.groceriesBy,
+    guestRated: await reviews.guestRated(db, b.id),
     etaMinutes: b.subStatus === 'on_the_way' ? b.etaMinutes : null,
     allergiesAckAt: iso(b.allergiesAckAt),
     startedAt: iso(b.startedAt),
