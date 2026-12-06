@@ -50,7 +50,8 @@
     "nothing": "No jobs yet",
     "nothingBody": "New requests show here. Keep your calendar up to date so guests can book you.",
     "notPartner": "This number isn't a Senzo Partner account",
-    "notPartnerBody": "Sign up as a chef on senzo.app, then log in here with the same number."
+    "notPartnerBody": "Sign up as a chef on senzo.app, then log in here with the same number.",
+    "pastJobs": "Past jobs"
   },
   "action": {
     "onMyWay": "On my way",
@@ -130,5 +131,36 @@
     "fees": "Platform fee and GST",
     "youGet": "You get",
     "home": "Back to home"
+  },
+  "past": {
+    "title": "Past jobs",
+    "stats": "{{count}} jobs · ★ {{rating}} from guests",
+    "statsNoRating": "{{count}} jobs",
+    "filter": {
+      "all": "All",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show"
+    },
+    "status": {
+      "completed": "COMPLETED",
+      "cancelled": "CANCELLED",
+      "no_show": "NO-SHOW"
+    },
+    "guests_one": "{{name}} · {{count}} guest",
+    "guests_other": "{{name}} · {{count}} guests",
+    "stars": "Guest gave ★ {{stars}}",
+    "tip": "tip {{amount}}",
+    "jain": "Jain menu",
+    "noRating": "No rating yet",
+    "guestCancelled": "Guest cancelled",
+    "youDeclined": "You declined",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded to the guest",
+    "noShow": "Guest no-show · fee paid",
+    "empty": "No past jobs yet",
+    "emptyBody": "Finished, cancelled and no-show jobs show up here.",
+    "emptyFilter": "Nothing here",
+    "emptyFilterBody": "No past jobs match this filter."
   }
 }

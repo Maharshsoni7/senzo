@@ -54,6 +54,9 @@ const summary = (over: Partial<PartnerBookingSummary> = {}): PartnerBookingSumma
   menuTotalPaise: 1_440_000,
   feesPaise: 254_880,
   earningsPaise: 1_185_120,
+  tipPaise: 0,
+  guestStars: null,
+  outcome: null,
   ...over,
 });
 
