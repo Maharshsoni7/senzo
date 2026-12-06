@@ -5,6 +5,7 @@ import {
   ChefFig,
   KitchenBg,
   lookFor,
+  lookOf,
   OfflineBanner,
   Skeleton,
   StateMessage,
@@ -19,7 +20,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMockupY } from '../../lib/layout';
 import { dayLabel, screenFor, timeLabel, timeLeft } from '../../features/jobs/format';
-import { usePartnerBookings } from '../../features/jobs/queries';
+import { usePartnerBookings, usePartnerMe } from '../../features/jobs/queries';
 import { signOut } from '../../lib/session';
 import { useOnline } from '../../lib/useOnline';
 
@@ -110,23 +111,26 @@ export default function Home() {
   const online = useOnline();
   const requests = usePartnerBookings('requests');
   const upcoming = usePartnerBookings('upcoming');
+  const partner = usePartnerMe();
+  const me = partner.data;
   const topPad = useMockupY()(52);
   const refetch = () => {
     void requests.refetch();
     void upcoming.refetch();
+    void partner.refetch();
   };
 
   const header = (
     <View style={[styles.header, { paddingTop: topPad }]}>
       <View style={styles.avatar}>
-        <ChefFig look={lookFor('chef')} initials="" width={52} bust />
+        <ChefFig look={me ? lookOf(me) : lookFor('chef')} initials="" width={52} bust />
       </View>
       <View style={styles.flex}>
         <Text variant="small" tone="secondary">
           {t(greeting())}
         </Text>
         <Text variant="title" accessibilityRole="header">
-          {t('home.chef')}
+          {me?.displayName.split(' ')[0] || t('home.chef')}
         </Text>
       </View>
     </View>
