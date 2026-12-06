@@ -1871,6 +1871,92 @@
           "otp"
         ]
       },
+      "ChefMonthAvailability": {
+        "type": "object",
+        "properties": {
+          "chefId": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "open": {
+                  "type": "boolean"
+                },
+                "slots": {
+                  "type": "object",
+                  "properties": {
+                    "lunch": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "booked",
+                        "off"
+                      ]
+                    },
+                    "dinner": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "booked",
+                        "off"
+                      ]
+                    },
+                    "late": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "booked",
+                        "off"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "lunch",
+                    "dinner",
+                    "late"
+                  ]
+                }
+              },
+              "required": [
+                "date",
+                "open",
+                "slots"
+              ]
+            }
+          }
+        },
+        "required": [
+          "chefId",
+          "month",
+          "days"
+        ]
+      },
+      "SetDayAvailabilityBody": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date",
+          "open"
+        ]
+      },
       "PartnerMe": {
         "type": "object",
         "properties": {
@@ -2143,76 +2229,6 @@
         },
         "required": [
           "weekdays"
-        ]
-      },
-      "ChefMonthAvailability": {
-        "type": "object",
-        "properties": {
-          "chefId": {
-            "type": "string"
-          },
-          "month": {
-            "type": "string"
-          },
-          "days": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "date": {
-                  "type": "string",
-                  "format": "date"
-                },
-                "open": {
-                  "type": "boolean"
-                },
-                "slots": {
-                  "type": "object",
-                  "properties": {
-                    "lunch": {
-                      "type": "string",
-                      "enum": [
-                        "open",
-                        "booked",
-                        "off"
-                      ]
-                    },
-                    "dinner": {
-                      "type": "string",
-                      "enum": [
-                        "open",
-                        "booked",
-                        "off"
-                      ]
-                    },
-                    "late": {
-                      "type": "string",
-                      "enum": [
-                        "open",
-                        "booked",
-                        "off"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "lunch",
-                    "dinner",
-                    "late"
-                  ]
-                }
-              },
-              "required": [
-                "date",
-                "open",
-                "slots"
-              ]
-            }
-          }
-        },
-        "required": [
-          "chefId",
-          "month",
-          "days"
         ]
       },
       "ChefList": {
@@ -4264,6 +4280,137 @@
           },
           "423": {
             "description": "Locked after 5 wrong codes (OTP_LOCKED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/availability": {
+      "get": {
+        "operationId": "getMyAvailability",
+        "summary": "The chef's own month, shown as if live (C10)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": true,
+            "name": "month",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One entry per day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChefMonthAvailability"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setDayAvailability",
+        "summary": "Switch a day off or back on, up to 90 days ahead (C10)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDayAvailabilityBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One entry per day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChefMonthAvailability"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Past, or more than 90 days ahead",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A booking or checkout holds that day (SLOT_TAKEN)",
             "content": {
               "application/problem+json": {
                 "schema": {

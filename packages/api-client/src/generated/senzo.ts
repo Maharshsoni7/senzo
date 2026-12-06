@@ -934,6 +934,56 @@ export interface FinishJobBody {
   otp: string;
 }
 
+export type ChefMonthAvailabilityDaysItemSlotsLunch =
+  (typeof ChefMonthAvailabilityDaysItemSlotsLunch)[keyof typeof ChefMonthAvailabilityDaysItemSlotsLunch];
+
+export const ChefMonthAvailabilityDaysItemSlotsLunch = {
+  open: 'open',
+  booked: 'booked',
+  off: 'off',
+} as const;
+
+export type ChefMonthAvailabilityDaysItemSlotsDinner =
+  (typeof ChefMonthAvailabilityDaysItemSlotsDinner)[keyof typeof ChefMonthAvailabilityDaysItemSlotsDinner];
+
+export const ChefMonthAvailabilityDaysItemSlotsDinner = {
+  open: 'open',
+  booked: 'booked',
+  off: 'off',
+} as const;
+
+export type ChefMonthAvailabilityDaysItemSlotsLate =
+  (typeof ChefMonthAvailabilityDaysItemSlotsLate)[keyof typeof ChefMonthAvailabilityDaysItemSlotsLate];
+
+export const ChefMonthAvailabilityDaysItemSlotsLate = {
+  open: 'open',
+  booked: 'booked',
+  off: 'off',
+} as const;
+
+export type ChefMonthAvailabilityDaysItemSlots = {
+  lunch: ChefMonthAvailabilityDaysItemSlotsLunch;
+  dinner: ChefMonthAvailabilityDaysItemSlotsDinner;
+  late: ChefMonthAvailabilityDaysItemSlotsLate;
+};
+
+export type ChefMonthAvailabilityDaysItem = {
+  date: string;
+  open: boolean;
+  slots: ChefMonthAvailabilityDaysItemSlots;
+};
+
+export interface ChefMonthAvailability {
+  chefId: string;
+  month: string;
+  days: ChefMonthAvailabilityDaysItem[];
+}
+
+export interface SetDayAvailabilityBody {
+  date: string;
+  open: boolean;
+}
+
 export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
 
 export const PartnerMeStatus = {
@@ -1088,51 +1138,6 @@ export interface SaveCookingDaysBody {
    * @items.maximum 6
    */
   weekdays: number[];
-}
-
-export type ChefMonthAvailabilityDaysItemSlotsLunch =
-  (typeof ChefMonthAvailabilityDaysItemSlotsLunch)[keyof typeof ChefMonthAvailabilityDaysItemSlotsLunch];
-
-export const ChefMonthAvailabilityDaysItemSlotsLunch = {
-  open: 'open',
-  booked: 'booked',
-  off: 'off',
-} as const;
-
-export type ChefMonthAvailabilityDaysItemSlotsDinner =
-  (typeof ChefMonthAvailabilityDaysItemSlotsDinner)[keyof typeof ChefMonthAvailabilityDaysItemSlotsDinner];
-
-export const ChefMonthAvailabilityDaysItemSlotsDinner = {
-  open: 'open',
-  booked: 'booked',
-  off: 'off',
-} as const;
-
-export type ChefMonthAvailabilityDaysItemSlotsLate =
-  (typeof ChefMonthAvailabilityDaysItemSlotsLate)[keyof typeof ChefMonthAvailabilityDaysItemSlotsLate];
-
-export const ChefMonthAvailabilityDaysItemSlotsLate = {
-  open: 'open',
-  booked: 'booked',
-  off: 'off',
-} as const;
-
-export type ChefMonthAvailabilityDaysItemSlots = {
-  lunch: ChefMonthAvailabilityDaysItemSlotsLunch;
-  dinner: ChefMonthAvailabilityDaysItemSlotsDinner;
-  late: ChefMonthAvailabilityDaysItemSlotsLate;
-};
-
-export type ChefMonthAvailabilityDaysItem = {
-  date: string;
-  open: boolean;
-  slots: ChefMonthAvailabilityDaysItemSlots;
-};
-
-export interface ChefMonthAvailability {
-  chefId: string;
-  month: string;
-  days: ChefMonthAvailabilityDaysItem[];
 }
 
 export interface ChefCard {
@@ -1391,6 +1396,11 @@ export const ListPartnerBookingsOutcome = {
   cancelled: 'cancelled',
   no_show: 'no_show',
 } as const;
+
+export type GetMyAvailabilityParams = {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month: string;
+};
 
 export type GetChefAvailabilityParams = {
   /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
@@ -1978,6 +1988,54 @@ export const finishJob = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(finishJobBody),
+  });
+};
+
+export const getGetMyAvailabilityUrl = (params: GetMyAvailabilityParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/partner/availability?${stringifiedParams}`
+    : `/v1/partner/availability`;
+};
+
+/**
+ * @summary The chef's own month, shown as if live (C10)
+ */
+export const getMyAvailability = async (
+  params: GetMyAvailabilityParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<ChefMonthAvailability> => {
+  return senzoFetch<ChefMonthAvailability>(getGetMyAvailabilityUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSetDayAvailabilityUrl = () => {
+  return `/v1/partner/availability`;
+};
+
+/**
+ * @summary Switch a day off or back on, up to 90 days ahead (C10)
+ */
+export const setDayAvailability = async (
+  setDayAvailabilityBody: SetDayAvailabilityBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<ChefMonthAvailability> => {
+  return senzoFetch<ChefMonthAvailability>(getSetDayAvailabilityUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setDayAvailabilityBody),
   });
 };
 
