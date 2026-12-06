@@ -27,6 +27,8 @@ export const DishBody = z
     course: SignatureCourse,
     foodType: FoodType,
     description: z.string().trim().max(90).optional(),
+    /** From POST /uploads?kind=dish; null removes the photo. */
+    photoKey: z.string().max(200).nullable().optional(),
   })
   .meta({ id: 'DishBody' });
 export type DishBody = z.infer<typeof DishBody>;
@@ -39,6 +41,8 @@ export const SignatureDish = z
     foodType: FoodType,
     description: z.string().nullable(),
     reviewStatus: ReviewStatus,
+    /** Path under the API, e.g. /v1/media/dish/…; null without a photo. */
+    photoUrl: z.string().nullable(),
   })
   .meta({ id: 'SignatureDish' });
 export type SignatureDish = z.infer<typeof SignatureDish>;

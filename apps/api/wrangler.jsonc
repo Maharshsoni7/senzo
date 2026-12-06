@@ -14,6 +14,8 @@
       "migrations_dir": "migrations",
     },
   ],
+  // Photos (D22): KV until a card is on the account, then an R2 bucket bound as MEDIA.
+  "kv_namespaces": [{ "binding": "MEDIA_KV", "id": "8059b25220a047c78fc0036de354163e" }],
   "durable_objects": {
     "bindings": [{ "name": "SLOT_LOCK", "class_name": "SlotLock" }],
   },

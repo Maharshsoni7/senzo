@@ -26,6 +26,8 @@ export const ErrorCode = z.enum([
   'SLOT_UNAVAILABLE',
   'ONBOARDING_INCOMPLETE',
   'LIMIT_REACHED',
+  'UNSUPPORTED_MEDIA',
+  'PAYLOAD_TOO_LARGE',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

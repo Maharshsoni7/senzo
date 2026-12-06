@@ -62,7 +62,9 @@
               "STATE_CONFLICT",
               "SLOT_UNAVAILABLE",
               "ONBOARDING_INCOMPLETE",
-              "LIMIT_REACHED"
+              "LIMIT_REACHED",
+              "UNSUPPORTED_MEDIA",
+              "PAYLOAD_TOO_LARGE"
             ]
           },
           "detail": {
@@ -2119,6 +2121,12 @@
               "approved",
               "rejected"
             ]
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2127,7 +2135,8 @@
           "course",
           "foodType",
           "description",
-          "reviewStatus"
+          "reviewStatus",
+          "photoUrl"
         ]
       },
       "SaveProfileBody": {
@@ -2178,6 +2187,13 @@
           "description": {
             "type": "string",
             "maxLength": 90
+          },
+          "photoKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
           }
         },
         "required": [
@@ -2441,12 +2457,19 @@
                     "string",
                     "null"
                   ]
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "name",
                 "course",
-                "description"
+                "description",
+                "photoUrl"
               ]
             }
           },

@@ -234,7 +234,11 @@
     "needDishes": "Add at least 3 signature dishes",
     "needPrice": "Set your price per guest",
     "needDays": "Pick at least one day",
-    "goLive": "Go live"
+    "goLive": "Go live",
+    "addPhoto": "Add a photo of the dish",
+    "changePhoto": "Change the photo",
+    "removePhoto": "Remove photo",
+    "photoHint": "Use your own cooking · bright, top-down shots look best"
   },
   "calendar": {
     "hint": "Tap a day to switch it off or on",

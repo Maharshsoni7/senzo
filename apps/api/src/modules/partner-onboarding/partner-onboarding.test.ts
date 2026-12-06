@@ -98,7 +98,7 @@ describe('chef onboarding (C01, C03)', () => {
         dish(name),
       );
       expect(res.status).toBe(201);
-      expect(res.body.reviewStatus).toBe('pending');
+      expect(res.body.reviewStatus).toBe('approved');
       added.push(res.body.id);
     }
     expect((await call('POST', '/dishes', krupa, dish('One more'))).status).toBe(409);

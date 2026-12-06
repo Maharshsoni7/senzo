@@ -116,7 +116,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | C11 | Chef login | 3 | ✅ otp/* | ✅ |
 | C01 | Onboarding · profile | 3 | ✅ /partner/onboarding, /partner/profile | ✅ |
 | C02 | KYC & bank (bank 💳) | 3 | ⬜ /partner/kyc, bank | ⬜ |
-| C03 | Specialties & price | 3 | ✅ /partner/dishes, price, cooking-days, go-live (photos ⬜) | ✅ |
+| C03 | Specialties & price | 3 | ✅ /partner/dishes (+ photos), price, cooking-days, go-live | ✅ |
 | C04 | Chef home | 3 | ✅ /partner/bookings?scope= (earnings summary ⬜) | ✅ |
 | C05 | Booking request + allergy check | 3 | ✅ /partner/bookings/:id, accept, decline | ✅ |
 | C13 | I'm on my way (no map) | 3 | ✅ on-my-way | ✅ |
@@ -153,6 +153,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | P1 | Payouts: Route settlement vs RazorpayX ("Withdraw now", 11 AM daily) | ⏸ deferred: founder chose to build all payment work last (22 Nov 2026) |
 | P2 | Workers Paid plan ($5/mo) from staging on (10 ms CPU limit on free) | ⬜ open |
 | P3 | Admin panel design (no mockup) | ⬜ open |
+| P4 | **Photo storage: R2 is planned but not in use** (D22). Photos are in Workers KV until a card is added to the Cloudflare account. To switch: (1) add a card, enable R2; (2) `wrangler r2 bucket create senzo-media-dev`; (3) run a one-off copy of every KV key to R2 (same keys) **before** binding, or old photos go missing; (4) add `r2_buckets: [{ binding: "MEDIA", bucket_name: "senzo-media-dev" }]` and deploy; (5) remove `MEDIA_KV` once checked. Do it before KV nears 1 GB or 1k uploads a day, and before staging/production | ⏸ waiting on a card |
 
 ## Log
 
@@ -173,3 +174,5 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **6 Dec 2026** — Chef onboarding in Senzo Partner: C01 (name + ChefFig look; first save creates a `draft` chef) and C03 (up to 6 signature dishes, price per guest kept as a "Signature" set menu with one band, cooking days, Go live). A number with no chef profile now lands on C01 instead of "not a partner". Go-live needs a look, 3 dishes, a price and a day; it sends the chef to ops review (`in_review`), straight to `live` on the dev API. Steps read "1 of 2", "2 of 2" until C02 (KYC + bank) exists. Not yet: dish photos (uploads), C20 set-menu link, admin approval screen. Dish sheet is a plain Modal and forms use state + shared zod schemas (react-hook-form and bottom-sheet aren't installed in the chef app).
 - **6 Dec 2026** — G14 Account (name, phone, wallet, allergies & food rules, saved addresses, log out) with a food-profile editor, a saved-addresses list and G18 Add address (no map: Places search or one location read, then flat, floor, building, gate, landmark, label). API: `/me`, `/me/food-profile`, `/me/addresses`, `/places/*`. Flat/floor and gate notes are AES-GCM encrypted under `FIELD_ENC_KEY`; chefs see them decrypted only while the address is unlocked (C13 shows gate notes). Places runs on a fixed dev list until `GOOGLE_PLACES_KEY` is set. Outside the service area shows "not in <city> yet" with no Notify button (no waitlist yet).
 - **6 Dec 2026** — C10 availability calendar in Senzo Partner, opened from a calendar button on C04: month grid (this month + 2), tap a day to switch it off or on, booked and past days locked, this month's bookings listed below. API: `GET\/PUT \/partner\/availability`; switching a usual day off on opens lunch and dinner. Per-slot editing (e.g. only lunch off) isn't in the mockup and isn't built.
+- **6 Dec 2026** — Photo uploads: `POST /v1/uploads` streams a checked JPEG/PNG/WebP (≤ 2 MB) into R2 (`senzo-media-dev`, binding `MEDIA`) through the Worker, `GET /v1/media/…` serves public kinds. C03 dish sheet picks a photo, shrinks it to a 1600 px JPEG on the phone and uploads it; dish cards and G07 show it (DishArt as fallback). Replacing or removing a photo deletes the old file. On the dev API new and edited dishes are approved at once (no admin yet); production keeps them `pending`. R2 must be enabled on the Cloudflare account before deploy.
+- **6 Dec 2026** — R2 needs a card on the Cloudflare account, so photos now go to **Workers KV** (`MEDIA_KV`, namespace `senzo-media-dev`) behind `src/lib/media.ts`, which uses R2 instead as soon as a `MEDIA` bucket is bound (D22). Same upload API, limits and app code. KV free-plan limits: 1 GB, 100k reads and 1k writes (uploads + deletes) a day; a new photo can take up to ~60 s to appear in other regions. Switch plan: P4 under Open decisions.

@@ -70,7 +70,10 @@ export const partnerOnboardingRoutes = createRouter()
       },
     }),
     async (c) =>
-      c.json(await onboarding.addDish(c.get('db'), c.get('userId')!, c.req.valid('json')), 201),
+      c.json(
+        await onboarding.addDish(c.get('db'), c.env, c.get('userId')!, c.req.valid('json')),
+        201,
+      ),
   )
   .openapi(
     createRoute({
@@ -86,6 +89,7 @@ export const partnerOnboardingRoutes = createRouter()
       c.json(
         await onboarding.updateDish(
           c.get('db'),
+          c.env,
           c.get('userId')!,
           c.req.valid('param').dishId,
           c.req.valid('json'),
@@ -109,7 +113,12 @@ export const partnerOnboardingRoutes = createRouter()
       },
     }),
     async (c) => {
-      await onboarding.deleteDish(c.get('db'), c.get('userId')!, c.req.valid('param').dishId);
+      await onboarding.deleteDish(
+        c.get('db'),
+        c.env,
+        c.get('userId')!,
+        c.req.valid('param').dishId,
+      );
       return c.body(null, 204);
     },
   )

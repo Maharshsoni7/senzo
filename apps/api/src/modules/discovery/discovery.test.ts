@@ -104,6 +104,7 @@ describe('GET /v1/chefs/:slug', () => {
           name: 'Khandvi Tacos',
           course: 'Starter 1',
           description: expect.stringContaining('khandvi'),
+          photoUrl: null,
         },
       ]),
       reviews: { ratingAvg: 4.9, ratingCount: 126 },

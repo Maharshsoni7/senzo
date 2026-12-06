@@ -133,6 +133,6 @@ CREATE UNIQUE INDEX one_booking_per_slot
 
 ## Not in D1
 
-- Photos and documents → R2 (`public-media`, `private-kyc`, `documents` buckets); tables store only object keys.
+- Photos and documents → R2; tables store only object keys. Target: R2 bucket `senzo-media-<env>` bound as `MEDIA`. **Right now (D22): Workers KV `MEDIA_KV`** (namespace `senzo-media-dev`), same keys, served through `/v1/media`. Planned: a private KYC bucket and a documents bucket.
 - Live connections, soft locks, OTP attempt counters → Durable Objects.
 - Logs → Workers Logs + Logpush to R2 (180 days).

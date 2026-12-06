@@ -15,6 +15,7 @@ import type { ReactElement } from 'react';
 import Home from '../app/(tabs)/index';
 import ProfileStep from '../app/onboarding/profile';
 import SpecialtiesStep from '../app/onboarding/specialties';
+import { pickAndUploadDishPhoto } from '../features/onboarding/photo';
 
 jest.mock('@senzo/api-client', () => ({
   ...jest.requireActual('@senzo/api-client'),
@@ -28,6 +29,7 @@ jest.mock('@senzo/api-client', () => ({
   saveCookingDays: jest.fn(),
 }));
 jest.mock('../lib/useOnline', () => ({ useOnline: () => true }));
+jest.mock('../features/onboarding/photo', () => ({ pickAndUploadDishPhoto: jest.fn() }));
 jest.mock('../lib/session', () => ({ signOut: jest.fn() }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
@@ -41,6 +43,7 @@ const dish = (n: number) => ({
   foodType: 'veg' as const,
   description: null,
   reviewStatus: 'pending' as const,
+  photoUrl: null,
 });
 const state = (over: Partial<Onboarding> = {}): Onboarding => ({
   chef: { id: 'c1', displayName: 'Neha Patel', figure: null, status: 'draft' },
@@ -145,6 +148,30 @@ describe('C03 specialties', () => {
       course: 'Snack',
       foodType: 'jain',
       description: '',
+    });
+  });
+});
+
+describe('C03 dish photo', () => {
+  it('uploads the chosen photo and saves its key with the dish', async () => {
+    jest.mocked(getOnboarding).mockResolvedValue(state());
+    jest.mocked(addDish).mockResolvedValue(dish(9));
+    jest
+      .mocked(pickAndUploadDishPhoto)
+      .mockResolvedValue({ key: 'dish/u1/abc.jpg', previewUri: 'file:///tmp/abc.jpg' });
+    await renderWithQuery(<SpecialtiesStep />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: '+ Add a dish' }, wait));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a photo of the dish' }));
+    expect(await screen.findByRole('button', { name: 'Change the photo' })).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText('Dish name'), 'Handvo');
+    await fireEvent.press(screen.getByRole('button', { name: 'Snack' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to specialties' }));
+    await waitFor(() => expect(addDish).toHaveBeenCalled());
+    expect(jest.mocked(addDish).mock.calls[0]![0]).toMatchObject({
+      name: 'Handvo',
+      photoKey: 'dish/u1/abc.jpg',
     });
   });
 });

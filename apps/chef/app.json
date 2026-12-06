@@ -28,6 +28,14 @@
       "expo-localization",
       "expo-font",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Senzo Partner uses your photos only when you add a picture of a dish.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Senzo Partner checks your location once, when you enter the start code at the guest's door."
