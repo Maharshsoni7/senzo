@@ -114,9 +114,9 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | ID | Screen | Phase | API | UI |
 | --- | --- | --- | --- | --- |
 | C11 | Chef login | 3 | ✅ otp/* | ✅ |
-| C01 | Onboarding · profile | 3 | ⬜ /partner/profile, uploads | ⬜ |
+| C01 | Onboarding · profile | 3 | ✅ /partner/onboarding, /partner/profile | ✅ |
 | C02 | KYC & bank (bank 💳) | 3 | ⬜ /partner/kyc, bank | ⬜ |
-| C03 | Specialties & price | 3 | ⬜ /partner/dishes, go-live | ⬜ |
+| C03 | Specialties & price | 3 | ✅ /partner/dishes, price, cooking-days, go-live (photos ⬜) | ✅ |
 | C04 | Chef home | 3 | ✅ /partner/bookings?scope= (earnings summary ⬜) | ✅ |
 | C05 | Booking request + allergy check | 3 | ✅ /partner/bookings/:id, accept, decline | ✅ |
 | C13 | I'm on my way (no map) | 3 | ✅ on-my-way | ✅ |
@@ -170,3 +170,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **6 Dec 2026** — Cloud `senzo-dev`: migration 0002 (chef figure) applied and the DB re-seeded with ULID ids. Worker redeployed, so the API now returns chef `figure`.
 - **6 Dec 2026** — C16 Past jobs (Senzo Partner), opened from a "Past jobs" button on C04. API: list items gained `tipPaise`, `guestStars` and `outcome`; `outcome=` filter on past jobs; `earningsPaise` now follows the outcome (cancellation policy for guest cancels, 50% for a guest no-show, 0 for declines and chef cancels) via `chefEarningsPaise()`; new `GET /partner/me` for the chef's name, look and stats. Left out of the mockup notes: "waited 30 min" and "cancelled N days before" (need C14 and a cancel-lead field). 375 API and 12 chef tests pass.
 - **6 Dec 2026** — C04 header shows the chef's first name and own look from `GET /partner/me`; falls back to "Chef" and a generic look while it loads or fails. Calendar button, online toggle and earnings strip still wait for C10, C19 and C09.
+- **6 Dec 2026** — Chef onboarding in Senzo Partner: C01 (name + ChefFig look; first save creates a `draft` chef) and C03 (up to 6 signature dishes, price per guest kept as a "Signature" set menu with one band, cooking days, Go live). A number with no chef profile now lands on C01 instead of "not a partner". Go-live needs a look, 3 dishes, a price and a day; it sends the chef to ops review (`in_review`), straight to `live` on the dev API. Steps read "1 of 2", "2 of 2" until C02 (KYC + bank) exists. Not yet: dish photos (uploads), C20 set-menu link, admin approval screen. Dish sheet is a plain Modal and forms use state + shared zod schemas (react-hook-form and bottom-sheet aren't installed in the chef app).

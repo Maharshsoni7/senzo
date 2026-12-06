@@ -142,14 +142,6 @@ describe('Chef home (C04)', () => {
     await renderWithQuery(<Home />);
     expect(await screen.findByText('Chef', {}, wait)).toBeTruthy();
   });
-
-  it('tells a guest account it isn’t a partner', async () => {
-    jest.mocked(listPartnerBookings).mockRejectedValue(new ApiError(403, undefined));
-    await renderWithQuery(<Home />);
-    expect(
-      await screen.findByText("This number isn't a Senzo Partner account", {}, wait),
-    ).toBeTruthy();
-  });
 });
 
 describe('Booking request (C05)', () => {
