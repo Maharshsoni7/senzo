@@ -10,6 +10,8 @@ export const POLICY = {
   chefCancelCreditPaise: 25_000,
   /** Free reschedule, once, up to this long before the slot. */
   rescheduleBeforeMs: 48 * 3_600_000,
+  /** §5 (proposed): share of the chef's earnings kept when the guest doesn't show. */
+  guestNoShowFeeBps: 5000,
 } as const;
 
 /** Checkout soft lock on a chef's slot while the guest pays (§3). */

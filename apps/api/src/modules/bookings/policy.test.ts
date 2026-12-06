@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOUR, slotStartsAt } from '../../lib/time';
-import { canReschedule, cancellationOutcome, type BookingMoney } from './policy';
+import type { Actor, BookingState } from '@senzo/schemas';
+import { canReschedule, cancellationOutcome, chefEarningsPaise, type BookingMoney } from './policy';
 
 // SZ-1042: 6 × ₹1,800, Q2 split.
 const sz1042: BookingMoney = {
@@ -94,5 +95,49 @@ describe('canReschedule', () => {
     expect(canReschedule({ ...sz1042, rescheduledFrom: null }, hoursBefore(48))).toBe(true);
     expect(canReschedule({ ...sz1042, rescheduledFrom: null }, hoursBefore(48) + 1)).toBe(false);
     expect(canReschedule({ ...sz1042, rescheduledFrom: 'bk_old' }, hoursBefore(96))).toBe(false);
+  });
+});
+
+describe('chefEarningsPaise', () => {
+  const as = (state: BookingState, cancelledBy: Actor | null = null) => ({
+    ...sz1042,
+    state,
+    cancelledBy,
+  });
+
+  it('is the full share for a job that went ahead', () => {
+    for (const state of [
+      'confirmed',
+      'in_progress',
+      'completed',
+      'paid_out',
+      'disputed',
+    ] as const) {
+      expect(chefEarningsPaise(as(state), null)).toBe(888_840);
+    }
+  });
+
+  it('follows the guest cancellation window', () => {
+    const guest = as('cancelled', 'guest');
+    expect(chefEarningsPaise(guest, hoursBefore(48) - 1)).toBe(0);
+    expect(chefEarningsPaise(guest, hoursBefore(48))).toBe(444_420);
+    expect(chefEarningsPaise(guest, hoursBefore(24))).toBe(444_420);
+    expect(chefEarningsPaise(guest, hoursBefore(24) + 1)).toBe(888_840);
+  });
+
+  it('is nothing when the chef, system or admin cancelled', () => {
+    for (const by of ['chef', 'system', 'admin'] as const) {
+      expect(chefEarningsPaise(as('cancelled', by), hoursBefore(2))).toBe(0);
+    }
+  });
+
+  it('is half the share as a no-show fee', () => {
+    expect(chefEarningsPaise(as('no_show'), null)).toBe(444_420);
+  });
+
+  it('is nothing for declined, refunded or expired bookings', () => {
+    for (const state of ['declined', 'refunded', 'expired'] as const) {
+      expect(chefEarningsPaise(as(state), null)).toBe(0);
+    }
   });
 });

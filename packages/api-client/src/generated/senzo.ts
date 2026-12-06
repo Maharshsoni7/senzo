@@ -552,6 +552,18 @@ export const PartnerBookingSummaryFoodRule = {
   no_onion_garlic: 'no_onion_garlic',
 } as const;
 
+/**
+ * @nullable
+ */
+export type PartnerBookingSummaryOutcome =
+  (typeof PartnerBookingSummaryOutcome)[keyof typeof PartnerBookingSummaryOutcome] | null;
+
+export const PartnerBookingSummaryOutcome = {
+  completed: 'completed',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
+} as const;
+
 export interface PartnerBookingSummary {
   id: string;
   code: string;
@@ -573,6 +585,15 @@ export interface PartnerBookingSummary {
   menuTotalPaise: number;
   feesPaise: number;
   earningsPaise: number;
+  tipPaise: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   * @nullable
+   */
+  guestStars: number | null;
+  /** @nullable */
+  outcome: PartnerBookingSummaryOutcome;
 }
 
 export interface PartnerBookingList {
@@ -627,6 +648,18 @@ export const PartnerBookingDetailFoodRule = {
   regular: 'regular',
   jain: 'jain',
   no_onion_garlic: 'no_onion_garlic',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PartnerBookingDetailOutcome =
+  (typeof PartnerBookingDetailOutcome)[keyof typeof PartnerBookingDetailOutcome] | null;
+
+export const PartnerBookingDetailOutcome = {
+  completed: 'completed',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
 } as const;
 
 export type PartnerBookingDetailGroceriesBy =
@@ -697,6 +730,15 @@ export interface PartnerBookingDetail {
   menuTotalPaise: number;
   feesPaise: number;
   earningsPaise: number;
+  tipPaise: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   * @nullable
+   */
+  guestStars: number | null;
+  /** @nullable */
+  outcome: PartnerBookingDetailOutcome;
   groceriesBy: PartnerBookingDetailGroceriesBy;
   /** @nullable */
   etaMinutes: number | null;
@@ -747,6 +789,27 @@ export interface StartJobBody {
 export interface FinishJobBody {
   /** @pattern ^\d{4}$ */
   otp: string;
+}
+
+export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
+
+export const PartnerMeStatus = {
+  draft: 'draft',
+  in_review: 'in_review',
+  live: 'live',
+  paused: 'paused',
+  suspended: 'suspended',
+} as const;
+
+export interface PartnerMe {
+  id: string;
+  displayName: string;
+  figure: ChefFigure | null;
+  status: PartnerMeStatus;
+  /** @nullable */
+  ratingAvg: number | null;
+  ratingCount: number;
+  jobsDone: number;
 }
 
 export type ChefMonthAvailabilityDaysItemSlotsLunch =
@@ -988,6 +1051,7 @@ export const ListMyBookingsScope = {
 
 export type ListPartnerBookingsParams = {
   scope?: ListPartnerBookingsScope;
+  outcome?: ListPartnerBookingsOutcome;
   cursor?: string;
   /**
    * @minimum 1
@@ -1003,6 +1067,15 @@ export const ListPartnerBookingsScope = {
   requests: 'requests',
   upcoming: 'upcoming',
   past: 'past',
+} as const;
+
+export type ListPartnerBookingsOutcome =
+  (typeof ListPartnerBookingsOutcome)[keyof typeof ListPartnerBookingsOutcome];
+
+export const ListPartnerBookingsOutcome = {
+  completed: 'completed',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
 } as const;
 
 export type GetChefAvailabilityParams = {
@@ -1399,6 +1472,22 @@ export const finishJob = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(finishJobBody),
+  });
+};
+
+export const getGetPartnerMeUrl = () => {
+  return `/v1/partner/me`;
+};
+
+/**
+ * @summary The signed-in chef's name, look and stats (C04, C16)
+ */
+export const getPartnerMe = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMe> => {
+  return senzoFetch<PartnerMe>(getGetPartnerMeUrl(), {
+    ...options,
+    method: 'GET',
   });
 };
 

@@ -3,9 +3,10 @@ import { and, eq } from 'drizzle-orm';
 import { sign } from 'hono/jwt';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { seed, type SeedIds } from '../../../seed';
+import { buildData } from '../../../seed/data';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
-import { chefs, jobChecks, jobOtps } from '../../db/schema';
+import { bookingEvents, bookings, chefs, jobChecks, jobOtps } from '../../db/schema';
 import { addressUnlocked, partnerScopeOf } from './service';
 
 const db = createDb(env.DB);
@@ -253,5 +254,104 @@ describe('rules', () => {
     expect(partnerScopeOf('requested')).toBe('requests');
     expect(partnerScopeOf('in_progress')).toBe('upcoming');
     expect(partnerScopeOf('paid_out')).toBe('past');
+  });
+});
+
+describe('past jobs (C16)', () => {
+  type Past = Detail & { tipPaise: number; guestStars: number | null; outcome: string | null };
+  const past = async (query = '') =>
+    (
+      await call<{ items: Past[] }>(
+        'GET',
+        `/v1/partner/bookings?scope=past${query}`,
+        ids.users.ananya,
+      )
+    ).body.items;
+  const slotStart = Date.parse('2027-01-10T13:30:00Z');
+
+  beforeAll(async () => {
+    const template = buildData(ids).bookings.find((b) => b.code === 'SZ-1042')!;
+    const cancelled = [
+      ['SZ-C1', 'guest', 30],
+      ['SZ-C2', 'guest', 72],
+      ['SZ-C3', 'chef', 30],
+    ] as const;
+    for (const [code, by, hoursBefore] of cancelled) {
+      const [row] = await db
+        .insert(bookings)
+        .values({
+          ...template,
+          id: undefined,
+          code,
+          date: '2027-01-10',
+          slot: 'dinner',
+          state: 'cancelled',
+          cancelledBy: by,
+        })
+        .returning();
+      await db.insert(bookingEvents).values({
+        bookingId: row!.id,
+        fromState: 'confirmed',
+        toState: 'cancelled',
+        actor: by,
+        at: slotStart - hoursBefore * 3_600_000,
+      });
+    }
+  });
+
+  it('shows rating, tip and earnings for a finished job', async () => {
+    const sz1042 = (await past()).find((b) => b.code === 'SZ-1042')!;
+    expect(sz1042).toMatchObject({
+      outcome: 'completed',
+      guestStars: 5,
+      tipPaise: 20_000,
+      earningsPaise: 888_840,
+    });
+  });
+
+  it('pays the chef by the guest cancellation window, nothing when the chef cancels', async () => {
+    const byCode = new Map((await past()).map((b) => [b.code, b.earningsPaise]));
+    expect(byCode.get('SZ-C1')).toBe(444_420);
+    expect(byCode.get('SZ-C2')).toBe(0);
+    expect(byCode.get('SZ-C3')).toBe(0);
+  });
+
+  it('filters by outcome before paging', async () => {
+    const cancelled = await past('&outcome=cancelled');
+    expect(cancelled.every((b) => b.outcome === 'cancelled')).toBe(true);
+    expect(cancelled.map((b) => b.code)).toEqual(
+      expect.arrayContaining(['SZ-C1', 'SZ-C2', 'SZ-C3', 'SZ-1048']),
+    );
+    expect((await past('&outcome=completed')).map((b) => b.code)).toContain('SZ-1042');
+    expect(await past('&outcome=no_show')).toEqual([]);
+    expect((await past('&outcome=completed&limit=1')).length).toBe(1);
+  });
+
+  it('leaves outcome empty outside past jobs', async () => {
+    const { body } = await call<{ items: Past[] }>(
+      'GET',
+      '/v1/partner/bookings?scope=upcoming',
+      ids.users.ananya,
+    );
+    expect(body.items.every((b) => b.outcome === null)).toBe(true);
+  });
+});
+
+describe('GET /v1/partner/me', () => {
+  it("returns the chef's name, look and stats", async () => {
+    const { status, body } = await call('GET', '/v1/partner/me', ids.users.ananya);
+    expect(status).toBe(200);
+    expect(body).toMatchObject({
+      id: ids.chefs.ananya,
+      displayName: 'Ananya Mehta',
+      ratingAvg: 4.9,
+      jobsDone: 212,
+      figure: { apron: '#B8361F' },
+    });
+  });
+
+  it('is only for chefs', async () => {
+    expect((await call('GET', '/v1/partner/me')).status).toBe(401);
+    expect((await call('GET', '/v1/partner/me', ids.users.rahul)).status).toBe(403);
   });
 });
