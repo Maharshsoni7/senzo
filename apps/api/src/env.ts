@@ -13,6 +13,10 @@ export type Bindings = {
   TURNSTILE_SECRET: string;
   /** Non-production only: every OTP is this code and no SMS is sent. */
   DEV_FIXED_OTP?: string;
+  /** AES-GCM key (32 bytes, base64) for flat numbers, gate notes and bank details. */
+  FIELD_ENC_KEY: string;
+  /** Google Places + Geocoding; without it non-production uses a fixed list of places. */
+  GOOGLE_PLACES_KEY?: string;
 };
 
 export type AppEnv = {

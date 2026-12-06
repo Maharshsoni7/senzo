@@ -4,6 +4,7 @@ export * from './bookings';
 export * from './discovery';
 export * from './enums';
 export * from './errors';
+export * from './me';
 export * from './money';
 export * from './onboarding';
 export * from './partner';

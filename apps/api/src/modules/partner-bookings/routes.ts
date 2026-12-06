@@ -78,7 +78,12 @@ export const partnerBookingRoutes = createRouter()
     }),
     async (c) =>
       c.json(
-        await partner.getChefBooking(c.get('db'), c.get('chefId')!, c.req.valid('param').bookingId),
+        await partner.getChefBooking(
+          c.get('db'),
+          c.env,
+          c.get('chefId')!,
+          c.req.valid('param').bookingId,
+        ),
         200,
       ),
   )
@@ -117,6 +122,7 @@ export const partnerBookingRoutes = createRouter()
       c.json(
         await partner.declineBooking(
           c.get('db'),
+          c.env,
           c.get('chefId')!,
           c.req.valid('param').bookingId,
           c.req.valid('json').reason,
@@ -138,6 +144,7 @@ export const partnerBookingRoutes = createRouter()
       c.json(
         await partner.onMyWay(
           c.get('db'),
+          c.env,
           c.get('chefId')!,
           c.req.valid('param').bookingId,
           c.req.valid('json').etaMinutes,

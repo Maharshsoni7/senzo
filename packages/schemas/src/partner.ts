@@ -83,6 +83,9 @@ export const PartnerBookingDetail = PartnerBookingSummary.extend({
     pincode: z.string().nullable(),
     lat: z.number().nullable(),
     lng: z.number().nullable(),
+    /** Flat, floor and gate notes, decrypted only while unlocked. */
+    flat: z.string().nullable(),
+    gateNotes: z.string().nullable(),
   }),
 }).meta({ id: 'PartnerBookingDetail' });
 export type PartnerBookingDetail = z.infer<typeof PartnerBookingDetail>;
