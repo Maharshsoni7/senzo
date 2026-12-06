@@ -16,7 +16,10 @@ beforeAll(async () => {
 describe('seed', () => {
   it('re-seeding replaces the data instead of adding to it', async () => {
     const count = async () =>
-      (await db.select({ n: sql<number>`count(*)` }).from(schema.bookings).get())!.n;
+      (await db
+        .select({ n: sql<number>`count(*)` })
+        .from(schema.bookings)
+        .get())!.n;
     const before = await count();
     await db.insert(schema.bookings).values({
       ...buildData(ids).bookings[0]!,
