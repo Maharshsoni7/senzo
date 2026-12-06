@@ -15,7 +15,7 @@ const tokenFor = (userId: string) =>
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 1, 2, 3]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 9]);
 
-async function upload(userId: string | null, body: Uint8Array, type = 'image/jpeg') {
+async function upload(userId: string | null, body: Uint8Array<ArrayBuffer>, type = 'image/jpeg') {
   const headers: Record<string, string> = { 'Content-Type': type };
   if (userId) headers.Authorization = `Bearer ${await tokenFor(userId)}`;
   const res = await app.request('/v1/uploads?kind=dish', { method: 'POST', headers, body }, env);
