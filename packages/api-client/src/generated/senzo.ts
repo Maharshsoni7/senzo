@@ -37,6 +37,8 @@ export const ProblemCode = {
   SLOT_UNAVAILABLE: 'SLOT_UNAVAILABLE',
   ONBOARDING_INCOMPLETE: 'ONBOARDING_INCOMPLETE',
   LIMIT_REACHED: 'LIMIT_REACHED',
+  UNSUPPORTED_MEDIA: 'UNSUPPORTED_MEDIA',
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
 } as const;
 
 export type ProblemFields = { [key: string]: string[] };
@@ -1063,6 +1065,8 @@ export interface SignatureDish {
   /** @nullable */
   description: string | null;
   reviewStatus: SignatureDishReviewStatus;
+  /** @nullable */
+  photoUrl: string | null;
 }
 
 export interface Onboarding {
@@ -1116,6 +1120,11 @@ export interface DishBody {
   foodType: DishBodyFoodType;
   /** @maxLength 90 */
   description?: string;
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  photoKey?: string | null;
 }
 
 export interface PriceResult {
@@ -1198,6 +1207,8 @@ export type ChefProfileSpecialtiesItem = {
   course: string;
   /** @nullable */
   description: string | null;
+  /** @nullable */
+  photoUrl: string | null;
 };
 
 export type ChefProfileReviews = {

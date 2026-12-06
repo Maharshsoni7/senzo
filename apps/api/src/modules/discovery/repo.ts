@@ -107,7 +107,12 @@ export async function loadProfile(db: Db, slug: string) {
       .from(chefProofs)
       .where(and(eq(chefProofs.chefId, chef.id), eq(chefProofs.status, 'ok'))),
     db
-      .select({ name: dishes.name, course: dishes.course, description: dishes.description })
+      .select({
+        name: dishes.name,
+        course: dishes.course,
+        description: dishes.description,
+        photoKey: dishes.photoKey,
+      })
       .from(dishes)
       .where(
         and(

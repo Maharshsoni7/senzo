@@ -13,6 +13,7 @@ import type { Db } from '../../db';
 import { chefs, cookingDays, dishes, menuBands, setMenus } from '../../db/schema';
 import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
+import { mediaPath, ownsKey } from '../uploads/service';
 import * as repo from './repo';
 
 const DEFAULT_MAX_GUESTS = 12;
@@ -59,6 +60,7 @@ export async function getOnboarding(db: Db, userId: string) {
   return {
     chef: { id, displayName, figure, status },
     ...state,
+    dishes: state.dishes.map(toDish),
     earnPerGuestPaise:
       state.pricePerGuestPaise === null ? null : earnPerGuest(state.pricePerGuestPaise),
     missing,
@@ -89,11 +91,29 @@ export async function saveProfile(db: Db, userId: string, body: SaveProfileBody)
   return getOnboarding(db, userId);
 }
 
-export async function addDish(db: Db, userId: string, body: DishBody) {
+type DishEnv = Pick<Bindings, 'ENVIRONMENT' | 'MEDIA'>;
+type DishRow = NonNullable<Awaited<ReturnType<typeof repo.ownDish>>>;
+
+const toDish = ({ photoKey, ...d }: DishRow) => ({ ...d, photoUrl: mediaPath(photoKey) });
+
+/** Ops reviews new and edited dishes; the dev API has no reviewer yet. */
+const reviewStatusFor = (env: DishEnv) =>
+  env.ENVIRONMENT === 'development' ? ('approved' as const) : ('pending' as const);
+
+async function checkPhoto(env: DishEnv, userId: string, key: string) {
+  if (!ownsKey(key, 'dish', userId) || !(await env.MEDIA.head(key))) {
+    throw new AppError('VALIDATION_FAILED', 400, 'Upload the photo first', {
+      photoKey: ['Unknown photo'],
+    });
+  }
+}
+
+export async function addDish(db: Db, env: DishEnv, userId: string, body: DishBody) {
   const chef = await requireOwnChef(db, userId);
   if ((await repo.signatureCount(db, chef.id)) >= MAX_SIGNATURE_DISHES) {
     throw new AppError('LIMIT_REACHED', 409, `Up to ${MAX_SIGNATURE_DISHES} signature dishes`);
   }
+  if (body.photoKey) await checkPhoto(env, userId, body.photoKey);
   const [row] = await db
     .insert(dishes)
     .values({
@@ -102,17 +122,27 @@ export async function addDish(db: Db, userId: string, body: DishBody) {
       course: body.course,
       foodType: body.foodType,
       description: body.description || null,
+      photoKey: body.photoKey ?? null,
       isSignature: true,
+      reviewStatus: reviewStatusFor(env),
     })
     .returning(repo.dishColumns);
-  return row!;
+  return toDish(row!);
 }
 
-export async function updateDish(db: Db, userId: string, dishId: string, body: DishBody) {
+/** `photoKey` left out keeps the photo; null removes it. A replaced photo is deleted from R2. */
+export async function updateDish(
+  db: Db,
+  env: DishEnv,
+  userId: string,
+  dishId: string,
+  body: DishBody,
+) {
   const chef = await requireOwnChef(db, userId);
-  if (!(await repo.ownDish(db, chef.id, dishId))) {
-    throw new AppError('NOT_FOUND', 404, 'Dish not found');
-  }
+  const current = await repo.ownDish(db, chef.id, dishId);
+  if (!current) throw new AppError('NOT_FOUND', 404, 'Dish not found');
+  const photoChanged = body.photoKey !== undefined && body.photoKey !== current.photoKey;
+  if (photoChanged && body.photoKey) await checkPhoto(env, userId, body.photoKey);
   const [row] = await db
     .update(dishes)
     .set({
@@ -120,22 +150,24 @@ export async function updateDish(db: Db, userId: string, dishId: string, body: D
       course: body.course,
       foodType: body.foodType,
       description: body.description || null,
-      reviewStatus: 'pending',
+      ...(photoChanged ? { photoKey: body.photoKey } : {}),
+      reviewStatus: reviewStatusFor(env),
     })
     .where(eq(dishes.id, dishId))
     .returning(repo.dishColumns);
-  return row!;
+  if (photoChanged && current.photoKey) await env.MEDIA.delete(current.photoKey);
+  return toDish(row!);
 }
 
-export async function deleteDish(db: Db, userId: string, dishId: string) {
+export async function deleteDish(db: Db, env: DishEnv, userId: string, dishId: string) {
   const chef = await requireOwnChef(db, userId);
-  if (!(await repo.ownDish(db, chef.id, dishId))) {
-    throw new AppError('NOT_FOUND', 404, 'Dish not found');
-  }
+  const current = await repo.ownDish(db, chef.id, dishId);
+  if (!current) throw new AppError('NOT_FOUND', 404, 'Dish not found');
   if ((await repo.dishInUse(db, dishId)) > 0) {
     throw new AppError('STATE_CONFLICT', 409, 'This dish is on a set menu; remove it there first');
   }
   await db.delete(dishes).where(eq(dishes.id, dishId));
+  if (current.photoKey) await env.MEDIA.delete(current.photoKey);
 }
 
 /** One signature menu with one band, like the seeded rail chefs; search and quotes read it as is. */

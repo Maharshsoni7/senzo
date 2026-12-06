@@ -5,6 +5,7 @@ import { distanceKm } from '../../lib/geo';
 import { slotStatus } from '../availability/rules';
 import { score } from './rank';
 import * as repo from './repo';
+import { mediaPath } from '../uploads/service';
 
 const encodeCursor = (s: string) => btoa(s).replace(/=+$/, '');
 const decodeCursor = (s: string) => {
@@ -145,7 +146,10 @@ export async function chefProfile(db: Db, slug: string) {
     foodRules: p.rules.map((r) => r.rule),
     occasions: p.occasions.map((o) => o.occasion),
     proofs: p.proofs.map(({ kind, title, detail }) => ({ kind, title, detail })),
-    specialties: p.specialties,
+    specialties: p.specialties.map(({ photoKey, ...d }) => ({
+      ...d,
+      photoUrl: mediaPath(photoKey),
+    })),
     reviews: { ratingAvg: chef.ratingAvg, ratingCount: chef.ratingCount },
   };
 }

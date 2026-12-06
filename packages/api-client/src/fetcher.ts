@@ -40,3 +40,15 @@ export async function senzoFetch<T>(url: string, init: RequestInit): Promise<T> 
   }
   return data as T;
 }
+
+/** `POST /v1/uploads` with the raw image; hidden from OpenAPI, so it isn't generated. */
+export async function uploadPhoto(kind: 'dish', body: Blob, contentType: string) {
+  return senzoFetch<{ key: string }>(`/v1/uploads?kind=${kind}`, {
+    method: 'POST',
+    headers: { 'Content-Type': contentType },
+    body,
+  });
+}
+
+/** Turns an API media path (`/v1/media/…`) into a full URL for `expo-image`. */
+export const mediaUrl = (path: string | null | undefined) => (path ? config.baseUrl + path : null);

@@ -86,7 +86,12 @@ export const ChefProfile = z
     ),
     /** Signature dishes that passed ops review. */
     specialties: z.array(
-      z.object({ name: z.string(), course: z.string(), description: z.string().nullable() }),
+      z.object({
+        name: z.string(),
+        course: z.string(),
+        description: z.string().nullable(),
+        photoUrl: z.string().nullable(),
+      }),
     ),
     reviews: z.object({
       ratingAvg: z.number().nullable(),

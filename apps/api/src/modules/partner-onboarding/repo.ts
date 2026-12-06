@@ -33,6 +33,7 @@ const dishColumns = {
   foodType: dishes.foodType,
   description: dishes.description,
   reviewStatus: dishes.reviewStatus,
+  photoKey: dishes.photoKey,
 };
 
 const signatureOf = (chefId: string) =>

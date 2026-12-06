@@ -4,6 +4,8 @@ import type { BookingTimerParams } from './workflows/booking-timers';
 
 export type Bindings = {
   DB: D1Database;
+  /** Photos (dishes now; proofs and reports later). Served through /v1/media. */
+  MEDIA: R2Bucket;
   SLOT_LOCK: DurableObjectNamespace<SlotLock>;
   BOOKING_TIMERS: Workflow<BookingTimerParams>;
   ENVIRONMENT: 'development' | 'staging' | 'production';
