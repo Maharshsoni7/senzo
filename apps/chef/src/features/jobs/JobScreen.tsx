@@ -19,7 +19,11 @@ import { usePartnerBooking } from './queries';
 
 export const addressLine = (b: PartnerBookingDetail) =>
   b.address.unlocked && b.address.line1
-    ? [...new Set([b.address.line1, b.address.area, b.address.pincode].filter(Boolean))].join(', ')
+    ? [
+        ...new Set(
+          [b.address.flat, b.address.line1, b.address.area, b.address.pincode].filter(Boolean),
+        ),
+      ].join(', ')
     : `${b.address.area}, ${b.address.city}`;
 
 /**

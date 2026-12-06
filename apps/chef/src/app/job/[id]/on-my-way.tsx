@@ -34,6 +34,11 @@ function AddressCard({ b }: { b: PartnerBookingDetail }) {
       <Text variant="small" tone="secondary">
         {addressLine(b)}
       </Text>
+      {b.address.gateNotes ? (
+        <Text variant="small" tone="secondary">
+          {t('job.gateNotes', { notes: b.address.gateNotes })}
+        </Text>
+      ) : null}
       {!b.address.unlocked ? (
         <Text variant="small" tone="muted">
           {t('job.addressLocked')}

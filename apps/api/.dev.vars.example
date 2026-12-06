@@ -5,3 +5,7 @@ OTP_PEPPER=dev-only-change-me-too
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 # Every login code is this in dev; no SMS is sent. Ignored when ENVIRONMENT=production.
 DEV_FIXED_OTP=123456
+# AES-GCM key for flat numbers and gate notes (32 bytes, base64). Dev-only value; generate a real one per environment.
+FIELD_ENC_KEY=ZGV2LW9ubHktZmllbGQta2V5LTMyLWJ5dGVzLWxvbmc=
+# Optional. Without it, non-production uses a fixed list of Ahmedabad places.
+# GOOGLE_PLACES_KEY=

@@ -41,8 +41,6 @@
     "home.reachBy_other",
     "home.nothing",
     "home.nothingBody",
-    "home.notPartner",
-    "home.notPartnerBody",
     "home.pastJobs",
     "home.inReview",
     "home.inReviewBody",
@@ -117,6 +115,7 @@
     "job.fees",
     "job.youGet",
     "job.home",
+    "job.gateNotes",
     "past.title",
     "past.stats",
     "past.statsNoRating",
@@ -335,7 +334,8 @@
     "booking": "Booking",
     "fees": "Platform fee and GST",
     "youGet": "You get",
-    "home": "Back to home"
+    "home": "Back to home",
+    "gateNotes": "Entry: {{notes}}"
   },
   "past": {
     "title": "Past jobs",

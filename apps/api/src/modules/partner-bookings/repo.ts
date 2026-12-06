@@ -59,6 +59,8 @@ export async function chefBooking(db: Db, chefId: string, bookingId: string) {
         pincode: addresses.pincode,
         lat: addresses.lat,
         lng: addresses.lng,
+        flatEnc: addresses.flatEnc,
+        gateNotesEnc: addresses.gateNotesEnc,
       })
       .from(addresses)
       .where(eq(addresses.id, row.booking.addressId)),

@@ -506,6 +506,143 @@ export interface BookingDetail {
   price: BookingDetailPrice;
 }
 
+export interface FoodProfile {
+  /**
+   * @maxItems 10
+   * @items.minLength 2
+   * @items.maxLength 30
+   */
+  allergies: string[];
+  /**
+   * @minimum 0
+   * @maximum 50
+   */
+  jainCount: number;
+  noOnionGarlic: boolean;
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  notes: string | null;
+}
+
+export interface Me {
+  id: string;
+  /** @nullable */
+  name: string | null;
+  phone: string;
+  walletPaise: number;
+  addressCount: number;
+  foodProfile: FoodProfile;
+}
+
+export interface UpdateMeBody {
+  /**
+   * @minLength 2
+   * @maxLength 60
+   */
+  name: string;
+}
+
+export type AddressLabel = (typeof AddressLabel)[keyof typeof AddressLabel];
+
+export const AddressLabel = {
+  home: 'home',
+  work: 'work',
+  other: 'other',
+} as const;
+
+export interface Address {
+  id: string;
+  label: AddressLabel;
+  line1: string;
+  area: string;
+  city: string;
+  pincode: string;
+  /** @nullable */
+  flat: string | null;
+  /** @nullable */
+  gateNotes: string | null;
+  isDefault: boolean;
+  /** @nullable */
+  serviceArea: string | null;
+}
+
+export interface AddressList {
+  items: Address[];
+}
+
+export type AddAddressBodyLabel = (typeof AddAddressBodyLabel)[keyof typeof AddAddressBodyLabel];
+
+export const AddAddressBodyLabel = {
+  home: 'home',
+  work: 'work',
+  other: 'other',
+} as const;
+
+export interface AddAddressBody {
+  /** @minLength 1 */
+  placeId?: string;
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  lat?: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  lng?: number;
+  /**
+   * @minLength 8
+   * @maxLength 64
+   */
+  session?: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  flat: string;
+  /** @maxLength 40 */
+  floor?: string;
+  /**
+   * @minLength 2
+   * @maxLength 80
+   */
+  building: string;
+  /** @maxLength 120 */
+  gate?: string;
+  /** @maxLength 80 */
+  landmark?: string;
+  label: AddAddressBodyLabel;
+}
+
+export interface PlaceSuggestion {
+  placeId: string;
+  primary: string;
+  secondary: string;
+}
+
+/**
+ * @nullable
+ */
+export type PlaceDetailsServiceArea = {
+  id: string;
+  name: string;
+} | null;
+
+export interface PlaceDetails {
+  /** @nullable */
+  placeId: string | null;
+  area: string;
+  city: string;
+  pincode: string;
+  lat: number;
+  lng: number;
+  /** @nullable */
+  serviceArea: PlaceDetailsServiceArea;
+}
+
 export type PartnerBookingSummaryState =
   (typeof PartnerBookingSummaryState)[keyof typeof PartnerBookingSummaryState];
 
@@ -709,6 +846,10 @@ export type PartnerBookingDetailAddress = {
   lat: number | null;
   /** @nullable */
   lng: number | null;
+  /** @nullable */
+  flat: string | null;
+  /** @nullable */
+  gateNotes: string | null;
 };
 
 export interface PartnerBookingDetail {
@@ -1186,6 +1327,42 @@ export const ListMyBookingsScope = {
   past: 'past',
 } as const;
 
+export type PlacesAutocompleteParams = {
+  /**
+   * @minLength 2
+   * @maxLength 80
+   */
+  q: string;
+  /**
+   * @minLength 8
+   * @maxLength 64
+   */
+  session: string;
+};
+
+export type PlaceReverseParams = {
+  /**
+   * @minimum -90
+   * @maximum 90
+   * @nullable
+   */
+  lat?: number | null;
+  /**
+   * @minimum -180
+   * @maximum 180
+   * @nullable
+   */
+  lng?: number | null;
+};
+
+export type PlaceDetailsParams = {
+  /**
+   * @minLength 8
+   * @maxLength 64
+   */
+  session: string;
+};
+
 export type ListPartnerBookingsParams = {
   scope?: ListPartnerBookingsScope;
   outcome?: ListPartnerBookingsOutcome;
@@ -1444,6 +1621,198 @@ export const getMyBooking = async (
   options?: Parameters<typeof senzoFetch>[1],
 ): Promise<BookingDetail> => {
   return senzoFetch<BookingDetail>(getGetMyBookingUrl(bookingId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMeUrl = () => {
+  return `/v1/me`;
+};
+
+/**
+ * @summary Name, phone, wallet, address count and food profile (G14)
+ */
+export const getMe = async (options?: Parameters<typeof senzoFetch>[1]): Promise<Me> => {
+  return senzoFetch<Me>(getGetMeUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getUpdateMeUrl = () => {
+  return `/v1/me`;
+};
+
+/**
+ * @summary Change name
+ */
+export const updateMe = async (
+  updateMeBody: UpdateMeBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<Me> => {
+  return senzoFetch<Me>(getUpdateMeUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateMeBody),
+  });
+};
+
+export const getSaveFoodProfileUrl = () => {
+  return `/v1/me/food-profile`;
+};
+
+/**
+ * @summary Allergies and food rules, shown to every chef booked (G14)
+ */
+export const saveFoodProfile = async (
+  foodProfile: FoodProfile,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<FoodProfile> => {
+  return senzoFetch<FoodProfile>(getSaveFoodProfileUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(foodProfile),
+  });
+};
+
+export const getListAddressesUrl = () => {
+  return `/v1/me/addresses`;
+};
+
+/**
+ * @summary Saved addresses with flat and gate notes (owner only)
+ */
+export const listAddresses = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<AddressList> => {
+  return senzoFetch<AddressList>(getListAddressesUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAddAddressUrl = () => {
+  return `/v1/me/addresses`;
+};
+
+/**
+ * @summary Add an address from a place or a location (G18); must be in a live service area
+ */
+export const addAddress = async (
+  addAddressBody: AddAddressBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<AddressList> => {
+  return senzoFetch<AddressList>(getAddAddressUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(addAddressBody),
+  });
+};
+
+export const getDeleteAddressUrl = (addressId: string) => {
+  return `/v1/me/addresses/${addressId}`;
+};
+
+/**
+ * @summary Remove an address no open booking uses
+ */
+export const deleteAddress = async (
+  addressId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<void> => {
+  return senzoFetch<void>(getDeleteAddressUrl(addressId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getPlacesAutocompleteUrl = (params: PlacesAutocompleteParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/places/autocomplete?${stringifiedParams}`
+    : `/v1/places/autocomplete`;
+};
+
+/**
+ * @summary Up to 5 place suggestions (G18)
+ */
+export const placesAutocomplete = async (
+  params: PlacesAutocompleteParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PlaceSuggestion[]> => {
+  return senzoFetch<PlaceSuggestion[]>(getPlacesAutocompleteUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getPlaceReverseUrl = (params?: PlaceReverseParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/places/reverse?${stringifiedParams}`
+    : `/v1/places/reverse`;
+};
+
+/**
+ * @summary Address at a location, for "use my current location" (G18)
+ */
+export const placeReverse = async (
+  params?: PlaceReverseParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PlaceDetails> => {
+  return senzoFetch<PlaceDetails>(getPlaceReverseUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getPlaceDetailsUrl = (placeId: string, params: PlaceDetailsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/places/${placeId}?${stringifiedParams}`
+    : `/v1/places/${placeId}`;
+};
+
+/**
+ * @summary Area, city, pincode and whether we cook there (G18)
+ */
+export const placeDetails = async (
+  placeId: string,
+  params: PlaceDetailsParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PlaceDetails> => {
+  return senzoFetch<PlaceDetails>(getPlaceDetailsUrl(placeId, params), {
     ...options,
     method: 'GET',
   });

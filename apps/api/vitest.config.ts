@@ -14,6 +14,7 @@ export default defineConfig(async () => {
             OTP_PEPPER: 'test-otp-pepper',
             TURNSTILE_SECRET: 'test-turnstile-secret',
             DEV_FIXED_OTP: '123456',
+            FIELD_ENC_KEY: 'dGVzdC1vbmx5LWZpZWxkLWtleS0zMi1ieXRlcy1sb24=',
           },
         },
       }),

@@ -9,6 +9,7 @@ import type { Db } from '../../db';
 import { jobChecks } from '../../db/schema';
 import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
+import { decryptField } from '../../lib/crypto';
 import { distanceKm } from '../../lib/geo';
 import { log } from '../../lib/log';
 import { slotStartsAt } from '../../lib/time';
@@ -123,7 +124,18 @@ async function load(db: Db, chefId: string, bookingId: string) {
   return row;
 }
 
-export async function getChefBooking(db: Db, chefId: string, bookingId: string, now = Date.now()) {
+type FieldKey = Pick<Bindings, 'FIELD_ENC_KEY'>;
+
+const reveal = (env: FieldKey, sealed: string | null, show: boolean) =>
+  show && sealed !== null ? decryptField(env.FIELD_ENC_KEY, sealed) : null;
+
+export async function getChefBooking(
+  db: Db,
+  env: FieldKey,
+  chefId: string,
+  bookingId: string,
+  now = Date.now(),
+) {
   const row = await load(db, chefId, bookingId);
   const b = row.booking;
   const unlocked = addressUnlocked(b, now);
@@ -152,6 +164,8 @@ export async function getChefBooking(db: Db, chefId: string, bookingId: string, 
       pincode: unlocked ? a.pincode : null,
       lat: unlocked ? a.lat : null,
       lng: unlocked ? a.lng : null,
+      flat: await reveal(env, a.flatEnc, unlocked),
+      gateNotes: await reveal(env, a.gateNotesEnc, unlocked),
     },
   };
 }
@@ -173,19 +187,31 @@ export async function acceptBooking(db: Db, env: Bindings, chefId: string, booki
   await transition(db, bookingId, { type: 'chef_accepted', allergiesAck: true }, chef(chefId), {
     with: [startCode.query],
   });
-  return getChefBooking(db, chefId, bookingId);
+  return getChefBooking(db, env, chefId, bookingId);
 }
 
-export async function declineBooking(db: Db, chefId: string, bookingId: string, reason?: string) {
+export async function declineBooking(
+  db: Db,
+  env: FieldKey,
+  chefId: string,
+  bookingId: string,
+  reason?: string,
+) {
   await load(db, chefId, bookingId);
   await transition(db, bookingId, { type: 'chef_declined', reason }, chef(chefId));
-  return getChefBooking(db, chefId, bookingId);
+  return getChefBooking(db, env, chefId, bookingId);
 }
 
-export async function onMyWay(db: Db, chefId: string, bookingId: string, etaMinutes: 15 | 30 | 45) {
+export async function onMyWay(
+  db: Db,
+  env: FieldKey,
+  chefId: string,
+  bookingId: string,
+  etaMinutes: 15 | 30 | 45,
+) {
   await load(db, chefId, bookingId);
   await transition(db, bookingId, { type: 'on_my_way', etaMinutes }, chef(chefId));
-  return getChefBooking(db, chefId, bookingId);
+  return getChefBooking(db, env, chefId, bookingId);
 }
 
 export async function startJob(
@@ -227,7 +253,7 @@ export async function startJob(
       }),
     ],
   });
-  return getChefBooking(db, chefId, bookingId, now);
+  return getChefBooking(db, env, chefId, bookingId, now);
 }
 
 export async function markDone(
@@ -244,7 +270,7 @@ export async function markDone(
     with: [finishCode.query],
   });
   await signalBooking(env, bookingId, JOB_DONE);
-  return getChefBooking(db, chefId, bookingId, now);
+  return getChefBooking(db, env, chefId, bookingId, now);
 }
 
 export async function finishJob(
@@ -272,5 +298,5 @@ export async function finishJob(
     now,
     with: [markUsed.query],
   });
-  return getChefBooking(db, chefId, bookingId, now);
+  return getChefBooking(db, env, chefId, bookingId, now);
 }
