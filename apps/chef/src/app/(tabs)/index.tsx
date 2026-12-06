@@ -3,6 +3,7 @@ import { formatINR } from '@senzo/schemas';
 import {
   Button,
   ChefFig,
+  IconButton,
   KitchenBg,
   lookFor,
   lookOf,
@@ -134,6 +135,11 @@ export default function Home() {
           {me?.displayName.split(' ')[0] || t('home.chef')}
         </Text>
       </View>
+      <IconButton
+        icon="calendar"
+        accessibilityLabel={t('home.calendar')}
+        onPress={() => router.push('/calendar')}
+      />
     </View>
   );
 

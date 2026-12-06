@@ -3,11 +3,14 @@ import {
   declineBooking,
   finishJob,
   getPartnerBooking,
+  getMyAvailability,
   getPartnerMe,
   listPartnerBookings,
   markJobDone,
   markOnMyWay,
+  setDayAvailability,
   startJob,
+  type ChefMonthAvailability,
   type PartnerBookingDetail,
 } from '@senzo/api-client';
 import type { PartnerBookingScope, PartnerJobOutcome } from '@senzo/schemas';
@@ -64,3 +67,33 @@ export const useStart = (id: string) =>
   useJobAction(id, (body: { otp: string; lat: number; lng: number }) => startJob(id, body));
 export const useMarkDone = (id: string) => useJobAction(id, () => markJobDone(id));
 export const useFinish = (id: string) => useJobAction(id, (otp: string) => finishJob(id, { otp }));
+
+export const useMyAvailability = (month: string) =>
+  useQuery({
+    queryKey: ['my-availability', month],
+    queryFn: () => getMyAvailability({ month }),
+  });
+
+/** Shows the change at once and rolls back if the server refuses (e.g. a booking that day). */
+export function useSetDay(month: string) {
+  const client = useQueryClient();
+  const key = ['my-availability', month];
+  return useMutation({
+    mutationFn: (body: { date: string; open: boolean }) => setDayAvailability(body),
+    onMutate: async ({ date, open }) => {
+      await client.cancelQueries({ queryKey: key });
+      const before = client.getQueryData<ChefMonthAvailability>(key);
+      if (before) {
+        client.setQueryData<ChefMonthAvailability>(key, {
+          ...before,
+          days: before.days.map((d) => (d.date === date ? { ...d, open } : d)),
+        });
+      }
+      return { before };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.before) client.setQueryData(key, ctx.before);
+    },
+    onSuccess: (month) => client.setQueryData(key, month),
+  });
+}

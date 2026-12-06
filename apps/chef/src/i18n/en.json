@@ -51,7 +51,8 @@
     "nothingBody": "New requests show here. Keep your calendar up to date so guests can book you.",
     "pastJobs": "Past jobs",
     "inReview": "We’re checking your profile",
-    "inReviewBody": "Our team reviews every new chef. You’ll get requests once you’re live."
+    "inReviewBody": "Our team reviews every new chef. You’ll get requests once you’re live.",
+    "calendar": "My calendar"
   },
   "action": {
     "onMyWay": "On my way",
@@ -234,5 +235,21 @@
     "needPrice": "Set your price per guest",
     "needDays": "Pick at least one day",
     "goLive": "Go live"
+  },
+  "calendar": {
+    "hint": "Tap a day to switch it off or on",
+    "prev": "Previous month",
+    "next": "Next month",
+    "weekdays": ["S", "M", "T", "W", "T", "F", "S"],
+    "booked": "Booked",
+    "open": "Open",
+    "off": "Off",
+    "past": "past",
+    "dayLabel": "{{day}} {{month}}, {{status}}",
+    "bookedList": "BOOKED",
+    "noBookings": "No bookings this month",
+    "job": "{{day}} · {{name}} · {{slot}}",
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests"
   }
 }

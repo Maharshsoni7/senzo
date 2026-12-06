@@ -104,7 +104,7 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | GET / POST / PATCH | `/partner/menus[/:id]` | bands, courses, options, add-ons, minimum, grocery saving, Jain toggle, live (C20) |
 | PUT | `/partner/experience` | years, kitchens, certificates, rules, occasions, max guests, helper (C22) |
 | POST | `/partner/proofs` | upload proof → review |
-| GET / PUT | `/partner/availability?month=` | C10 |
+| GET / PUT | `/partner/availability?month=` | C10. GET: the chef's own month, shown as if live. PUT `{ date, open }`: off = every slot off that date; on = back to the weekly pattern, or lunch + dinner on a usual day off. Today to 90 days ahead; a day with a booking or checkout is `SLOT_TAKEN` 409. **Built** |
 | POST | `/partner/go-live` | Needs a look, 3+ signature dishes, a price and a cooking day (422 `ONBOARDING_INCOMPLETE`, `fields.missing`); `draft` → `in_review`, or `live` on the dev API. **Built** |
 | POST | `/partner/pause` | `1w` / `2w` / `until_resumed` (C19) |
 | GET | `/partner/me` | name, look, status, rating, jobs done (C04, C16) |

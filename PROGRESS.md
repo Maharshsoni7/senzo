@@ -124,7 +124,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | C07 | Cooking in progress | 3 | ✅ done | ✅ |
 | C08 | Finish OTP · payout | 3 | ✅ finish (payout release: timers) | ✅ |
 | C09 | Earnings & withdraw 💳 | last | 🟡 ledger built | ⬜ |
-| C10 | Availability calendar | 4 | 🟡 read built; PUT /partner/availability ⬜ | ⬜ |
+| C10 | Availability calendar | 4 | ✅ GET / PUT /partner/availability | ✅ |
 | C12 | Edit profile + bank (bank 💳) | 4 | ⬜ | ⬜ |
 | C14 | Guest not responding | 4 | 🟡 state machine built; routes ⬜ | ⬜ |
 | C15 | Rate the guest | 4 | ⬜ | ⬜ |
@@ -172,3 +172,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **6 Dec 2026** — C04 header shows the chef's first name and own look from `GET /partner/me`; falls back to "Chef" and a generic look while it loads or fails. Calendar button, online toggle and earnings strip still wait for C10, C19 and C09.
 - **6 Dec 2026** — Chef onboarding in Senzo Partner: C01 (name + ChefFig look; first save creates a `draft` chef) and C03 (up to 6 signature dishes, price per guest kept as a "Signature" set menu with one band, cooking days, Go live). A number with no chef profile now lands on C01 instead of "not a partner". Go-live needs a look, 3 dishes, a price and a day; it sends the chef to ops review (`in_review`), straight to `live` on the dev API. Steps read "1 of 2", "2 of 2" until C02 (KYC + bank) exists. Not yet: dish photos (uploads), C20 set-menu link, admin approval screen. Dish sheet is a plain Modal and forms use state + shared zod schemas (react-hook-form and bottom-sheet aren't installed in the chef app).
 - **6 Dec 2026** — G14 Account (name, phone, wallet, allergies & food rules, saved addresses, log out) with a food-profile editor, a saved-addresses list and G18 Add address (no map: Places search or one location read, then flat, floor, building, gate, landmark, label). API: `/me`, `/me/food-profile`, `/me/addresses`, `/places/*`. Flat/floor and gate notes are AES-GCM encrypted under `FIELD_ENC_KEY`; chefs see them decrypted only while the address is unlocked (C13 shows gate notes). Places runs on a fixed dev list until `GOOGLE_PLACES_KEY` is set. Outside the service area shows "not in <city> yet" with no Notify button (no waitlist yet).
+- **6 Dec 2026** — C10 availability calendar in Senzo Partner, opened from a calendar button on C04: month grid (this month + 2), tap a day to switch it off or on, booked and past days locked, this month's bookings listed below. API: `GET\/PUT \/partner\/availability`; switching a usual day off on opens lunch and dinner. Per-slot editing (e.g. only lunch off) isn't in the mockup and isn't built.
