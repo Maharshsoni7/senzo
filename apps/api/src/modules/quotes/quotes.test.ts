@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { seed } from '../../../seed';
+import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
 import { chefs } from '../../db/schema';
@@ -14,13 +14,15 @@ const post = (body: unknown) =>
     env,
   );
 
+let ids: SeedIds;
+
 beforeAll(async () => {
-  await seed(createDb(env.DB));
+  ({ ids } = await seed(createDb(env.DB)));
 });
 
 describe('POST /v1/quotes', () => {
   it('prices Gujarati Classic from the database', async () => {
-    const res = await post({ menuId: 'menu_gujarati_classic', guests: 6 });
+    const res = await post({ menuId: ids.menus.gujaratiClassic, guests: 6 });
     expect(res.status).toBe(200);
     const q = (await res.json()) as Record<string, unknown>;
     expect(q).toMatchObject({ menuTotalPaise: 1_080_000, totalPaise: 1_097_600, bookable: true });
@@ -28,7 +30,7 @@ describe('POST /v1/quotes', () => {
   });
 
   it('applies a live promo, case-insensitively', async () => {
-    const res = await post({ menuId: 'menu_gujarati_classic', guests: 6, promo: 'firstfeast' });
+    const res = await post({ menuId: ids.menus.gujaratiClassic, guests: 6, promo: 'firstfeast' });
     expect(await res.json()).toMatchObject({
       promo: { code: 'FIRSTFEAST', discountPaise: 50_000 },
       totalPaise: 1_047_600,
@@ -36,7 +38,7 @@ describe('POST /v1/quotes', () => {
   });
 
   it('rejects an unknown promo', async () => {
-    const res = await post({ menuId: 'menu_gujarati_classic', guests: 6, promo: 'NOPE' });
+    const res = await post({ menuId: ids.menus.gujaratiClassic, guests: 6, promo: 'NOPE' });
     expect(res.status).toBe(422);
     expect(await res.json()).toMatchObject({ code: 'PROMO_INVALID' });
   });
@@ -47,12 +49,12 @@ describe('POST /v1/quotes', () => {
 
   it('404s when the chef is paused', async () => {
     const db = createDb(env.DB);
-    await db.update(chefs).set({ status: 'paused' }).where(eq(chefs.id, 'chef_meera'));
-    expect((await post({ menuId: 'menu_meera_signature', guests: 4 })).status).toBe(404);
+    await db.update(chefs).set({ status: 'paused' }).where(eq(chefs.id, ids.chefs.meera));
+    expect((await post({ menuId: ids.signatureMenus.meera, guests: 4 })).status).toBe(404);
   });
 
   it('validates the body', async () => {
-    const res = await post({ menuId: 'menu_gujarati_classic', guests: 0 });
+    const res = await post({ menuId: ids.menus.gujaratiClassic, guests: 0 });
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code: 'VALIDATION_FAILED' });
   });

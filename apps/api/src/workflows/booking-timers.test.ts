@@ -2,8 +2,8 @@ import { introspectWorkflowInstance } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { seed } from '../../seed';
-import * as data from '../../seed/data';
+import { seed, type SeedIds } from '../../seed';
+import { buildData } from '../../seed/data';
 import { createDb } from '../db';
 import { bookingEvents, bookings, outboxEvents } from '../db/schema';
 import { slotLock } from '../durable/slot-lock';
@@ -11,7 +11,7 @@ import { sendReminder } from '../modules/bookings/timers';
 import { JOB_DONE, PAYMENT_CAPTURED, startBookingTimers } from './booking-timers';
 
 const db = createDb(env.DB);
-const template = data.bookings.find((x) => x.code === 'SZ-1048')!;
+let template: ReturnType<typeof buildData>['bookings'][number];
 let n = 0;
 
 async function booking(state: 'payment_pending' | 'requested' | 'in_progress', extra = {}) {
@@ -49,8 +49,11 @@ const stateOf = async (id: string) =>
   (await db.select({ state: bookings.state }).from(bookings).where(eq(bookings.id, id)).get())
     ?.state;
 
+let ids: SeedIds;
+
 beforeAll(async () => {
-  await seed(db);
+  ({ ids } = await seed(db));
+  template = buildData(ids).bookings.find((x) => x.code === 'SZ-1048')!;
 });
 
 describe('BookingTimers workflow', () => {

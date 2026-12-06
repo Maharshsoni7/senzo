@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import * as seed from '../../../seed/data';
+import { buildData } from '../../../seed/data';
+import { makeIds } from '../../../seed/ids';
 import { priceQuote, type MenuForQuote, type QuoteInput } from './engine';
+
+const ids = makeIds();
+const seed = buildData(ids);
 
 // Gujarati Classic from the seed (G22 mockup).
 const menu: MenuForQuote = {
-  id: 'menu_gujarati_classic',
-  chefId: 'chef_ananya',
+  id: ids.menus.gujaratiClassic,
+  chefId: ids.chefs.ananya,
   bookable: true,
   chefMaxGuests: 40,
   minBookingPaise: 400_000,
   grocerySavingPaise: 25_000,
   offersJain: true,
   offersNog: true,
-  bands: seed.menuBands.filter((b) => b.menuId === 'menu_gujarati_classic'),
+  bands: seed.menuBands.filter((b) => b.menuId === ids.menus.gujaratiClassic),
   courses: seed.menuCourses.map((c) => ({
     id: c.id!,
     name: c.name,
@@ -101,8 +105,8 @@ describe('priceQuote', () => {
 
   it('adds dish upgrades and add-ons per guest', () => {
     const q = quote({
-      optionIds: ['opt_gc_paneer_tikka', 'opt_gc_mango_rasmalai'],
-      addonIds: ['addon_gc_live_jalebi', 'addon_gc_live_jalebi'],
+      optionIds: [ids.options.paneer_tikka, ids.options.mango_rasmalai],
+      addonIds: [ids.addons.live_jalebi, ids.addons.live_jalebi],
     });
     expect(q.perGuestPaise).toBe(180_000 + 15_000 + 10_000 + 12_000);
     expect(q.addons).toHaveLength(1);
@@ -123,7 +127,7 @@ describe('priceQuote', () => {
   });
 
   it('swaps not-Jain dishes for the first Jain-safe option in Jain mode', () => {
-    const q = quote({ foodRule: 'jain', optionIds: ['opt_gc_batata_vada'] });
+    const q = quote({ foodRule: 'jain', optionIds: [ids.options.batata_vada] });
     const starter2 = q.items.find((i) => i.course === 'Starter 2')!;
     expect(starter2).toMatchObject({ dishName: 'Patra', swappedFrom: 'Batata Vada' });
     expect(q.warnings.map((w) => w.code)).toEqual(['JAIN_SWAPPED']);
@@ -131,7 +135,7 @@ describe('priceQuote', () => {
   });
 
   it('keeps not-Jain dishes outside Jain mode and marks Jain versions', () => {
-    expect(quote({ optionIds: ['opt_gc_batata_vada'] }).items[1]!.dishName).toBe('Batata Vada');
+    expect(quote({ optionIds: [ids.options.batata_vada] }).items[1]!.dishName).toBe('Batata Vada');
     const undhiyu = quote({ foodRule: 'jain' }).items.find((i) => i.course === 'Main 1')!;
     expect(undhiyu.jainVersion).toBe(true);
   });
@@ -160,7 +164,7 @@ describe('priceQuote', () => {
     expect(() => quote({ optionIds: ['opt_other'] })).toThrow(
       expect.objectContaining({ code: 'VALIDATION_FAILED' }),
     );
-    expect(() => quote({ optionIds: ['opt_gc_dhokla', 'opt_gc_khandvi_tacos'] })).toThrow(
+    expect(() => quote({ optionIds: [ids.options.dhokla, ids.options.khandvi_tacos] })).toThrow(
       expect.objectContaining({ code: 'VALIDATION_FAILED' }),
     );
   });

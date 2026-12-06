@@ -1,19 +1,34 @@
 import { env } from 'cloudflare:workers';
 import { eq, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { seed } from '.';
+import { seed, type SeedIds } from '.';
 import { createDb, schema, type Db } from '../src/db';
+import { buildData } from './data';
 
 let db: Db;
+let ids: SeedIds;
 
 beforeAll(async () => {
   db = createDb(env.DB);
-  await seed(db);
+  ({ ids } = await seed(db));
 });
 
 describe('seed', () => {
-  it('can run twice', async () => {
-    await expect(seed(db)).resolves.toBeGreaterThan(0);
+  it('re-seeding replaces the data instead of adding to it', async () => {
+    const count = async () =>
+      (await db.select({ n: sql<number>`count(*)` }).from(schema.bookings).get())!.n;
+    const before = await count();
+    await db.insert(schema.bookings).values({
+      ...buildData(ids).bookings[0]!,
+      id: undefined,
+      code: 'SZ-EXTRA',
+      date: '2027-02-01',
+    });
+    const { ids: next } = await seed(db);
+    expect(await count()).toBe(before);
+    expect(next.chefs.ananya).not.toBe(ids.chefs.ananya);
+    expect(next.chefs.ananya).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+    ids = next;
   });
 
   it('matches the SZ-1042 numbers in the mockup (C08, G10)', async () => {
