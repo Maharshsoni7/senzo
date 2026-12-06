@@ -98,11 +98,11 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | G11 | My bookings | 3 | ✅ GET /bookings | ✅ (chat, change, report, invoice links wait for those screens) |
 | G12 | Live booking + finish OTP | 3 | ✅ GET /bookings/:id · WS ⬜ (polls 30 s) | ✅ (report, chat, call, rate & tip links wait) |
 | G13 | Rate & tip (tip 💳) | 4 | ⬜ review, tip | ⬜ |
-| G14 | Account + allergies | 4 | ⬜ /me, food-profile, wallet | 🟡 placeholder + sign out |
+| G14 | Account + allergies | 4 | ✅ /me, food-profile (wallet entries ⬜) | ✅ (payments, favourites, invoices, help, chef mode wait) |
 | G15 | Chat + proposed menu | 4 | ⬜ threads, WS | ⬜ |
 | G16 | Cancel / reschedule (refund 💳) | 4 | 🟡 policy built; routes ⬜ | ⬜ |
 | G17 | Chef declined · refunded | 4 | 🟡 timer built; routes ⬜ | ⬜ |
-| G18 | Add address (no map) | 4 | ⬜ /places, /me/addresses | ⬜ |
+| G18 | Add address (no map) | 4 | ✅ /places, /me/addresses (dev stand-in until a Places key) | ✅ |
 | G19 | Report a problem + SOS | 4 | ⬜ reports, sos | ⬜ |
 | G20 | Notifications | 4 | ⬜ /me/notifications | ⬜ |
 | G21 | Invoice 💳 | last | ⬜ | ⬜ |
@@ -171,3 +171,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **6 Dec 2026** — C16 Past jobs (Senzo Partner), opened from a "Past jobs" button on C04. API: list items gained `tipPaise`, `guestStars` and `outcome`; `outcome=` filter on past jobs; `earningsPaise` now follows the outcome (cancellation policy for guest cancels, 50% for a guest no-show, 0 for declines and chef cancels) via `chefEarningsPaise()`; new `GET /partner/me` for the chef's name, look and stats. Left out of the mockup notes: "waited 30 min" and "cancelled N days before" (need C14 and a cancel-lead field). 375 API and 12 chef tests pass.
 - **6 Dec 2026** — C04 header shows the chef's first name and own look from `GET /partner/me`; falls back to "Chef" and a generic look while it loads or fails. Calendar button, online toggle and earnings strip still wait for C10, C19 and C09.
 - **6 Dec 2026** — Chef onboarding in Senzo Partner: C01 (name + ChefFig look; first save creates a `draft` chef) and C03 (up to 6 signature dishes, price per guest kept as a "Signature" set menu with one band, cooking days, Go live). A number with no chef profile now lands on C01 instead of "not a partner". Go-live needs a look, 3 dishes, a price and a day; it sends the chef to ops review (`in_review`), straight to `live` on the dev API. Steps read "1 of 2", "2 of 2" until C02 (KYC + bank) exists. Not yet: dish photos (uploads), C20 set-menu link, admin approval screen. Dish sheet is a plain Modal and forms use state + shared zod schemas (react-hook-form and bottom-sheet aren't installed in the chef app).
+- **6 Dec 2026** — G14 Account (name, phone, wallet, allergies & food rules, saved addresses, log out) with a food-profile editor, a saved-addresses list and G18 Add address (no map: Places search or one location read, then flat, floor, building, gate, landmark, label). API: `/me`, `/me/food-profile`, `/me/addresses`, `/places/*`. Flat/floor and gate notes are AES-GCM encrypted under `FIELD_ENC_KEY`; chefs see them decrypted only while the address is unlocked (C13 shows gate notes). Places runs on a fixed dev list until `GOOGLE_PLACES_KEY` is set. Outside the service area shows "not in <city> yet" with no Notify button (no waitlist yet).

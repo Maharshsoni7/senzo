@@ -26,7 +26,13 @@
       ],
       "expo-secure-store",
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Senzo reads your location once, only when you tap 'Use my current location' to add an address."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

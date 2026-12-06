@@ -87,7 +87,11 @@
     "reviewMeta": "{{date}} · {{guests}} guests",
     "moreReviews": "Show more reviews",
     "notFound": "This chef isn't taking bookings right now.",
-    "level": { "good": "Good", "great": "Great", "expert": "Expert" },
+    "level": {
+      "good": "Good",
+      "great": "Great",
+      "expert": "Expert"
+    },
     "rule": {
       "jain": "Jain",
       "no_onion_garlic": "No onion-garlic",
@@ -149,8 +153,40 @@
   },
   "account": {
     "title": "Account",
-    "signOut": "Sign out",
-    "soon": "More here soon: addresses, allergies and wallet."
+    "signOut": "Log out",
+    "wallet": "wallet",
+    "noName": "Add your name",
+    "food": "Allergies & food rules",
+    "edit": "Edit",
+    "foodNone": "None added yet",
+    "foodNote": "Shared with every chef you book — they must confirm before accepting.",
+    "jain_one": "Jain for {{count}} family member",
+    "jain_other": "Jain for {{count}} family members",
+    "noOnionGarlic": "No onion-garlic",
+    "allergy": "{{name}} allergy",
+    "addresses": "Saved addresses",
+    "foodTitle": "Allergies & food rules",
+    "allergies": "Allergies",
+    "common": {
+      "peanut": "Peanut",
+      "tree_nuts": "Tree nuts",
+      "dairy": "Dairy",
+      "gluten": "Gluten",
+      "shellfish": "Shellfish",
+      "egg": "Egg",
+      "soy": "Soy",
+      "sesame": "Sesame"
+    },
+    "otherAllergy": "Another allergy",
+    "add": "Add",
+    "jainCount": "Jain family members",
+    "fewer": "Fewer",
+    "more": "More",
+    "nog": "No onion-garlic for everyone",
+    "notes": "Anything else the chef should know",
+    "notesPlaceholder": "e.g. No mushrooms, mild spice for kids",
+    "save": "Save",
+    "saved": "Saved"
   },
   "bookings": {
     "title": "My bookings",
@@ -250,5 +286,35 @@
     "OTP_LOCKED": "Too many wrong tries. Request a new code.",
     "RATE_LIMITED": "Too many codes sent. Try again in a little while.",
     "TURNSTILE_FAILED": "We couldn't verify this device. Please try again."
+  },
+  "addresses": {
+    "title": "Saved addresses",
+    "empty": "No addresses yet",
+    "emptyBody": "Add one to book a chef at home.",
+    "add": "Add address",
+    "remove": "Remove",
+    "default": "Default",
+    "labels": {
+      "home": "Home",
+      "work": "Work",
+      "other": "Other"
+    },
+    "newTitle": "Add address",
+    "search": "Search your area or society",
+    "searchPlaceholder": "e.g. Bodakdev",
+    "useLocation": "Use my current location",
+    "locationDenied": "Location is off. Search for your area instead.",
+    "inArea": "Great — we cook in {{area}}",
+    "outside": "We’re not in {{place}} yet",
+    "outsideBody": "We cook across Ahmedabad today. Try an address there.",
+    "change": "Change",
+    "flat": "Flat / house no.",
+    "floor": "Floor",
+    "building": "Building / society",
+    "gate": "Gate & entry instructions",
+    "landmark": "Landmark",
+    "privacy": "Your full address is shared with the chef only after they accept.",
+    "save": "Save address",
+    "outsideButton": "Outside service area"
   }
 }
