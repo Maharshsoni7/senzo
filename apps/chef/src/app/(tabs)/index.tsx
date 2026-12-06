@@ -228,6 +228,12 @@ export default function Home() {
         ) : null}
 
         <Button
+          title={t('home.pastJobs')}
+          variant="secondary"
+          onPress={() => router.push('/jobs/past')}
+          style={styles.pastJobs}
+        />
+        <Button
           title={t('common.signOut')}
           variant="secondary"
           onPress={() => void signOut()}
@@ -267,5 +273,6 @@ const styles = StyleSheet.create({
   jobAction: { color: '#9FE0B4' },
   flex: { flex: 1 },
   pressed: { opacity: 0.85 },
-  signOut: { marginTop: 24 },
+  pastJobs: { marginTop: 24 },
+  signOut: { marginTop: 10 },
 });

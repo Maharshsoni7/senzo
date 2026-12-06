@@ -3,14 +3,15 @@ import {
   declineBooking,
   finishJob,
   getPartnerBooking,
+  getPartnerMe,
   listPartnerBookings,
   markJobDone,
   markOnMyWay,
   startJob,
   type PartnerBookingDetail,
 } from '@senzo/api-client';
-import type { PartnerBookingScope } from '@senzo/schemas';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PartnerBookingScope, PartnerJobOutcome } from '@senzo/schemas';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 // Until a partner socket exists; requests expire in 2 h, so the home list stays fresh.
 const POLL_MS = 30_000;
@@ -21,6 +22,17 @@ export const usePartnerBookings = (scope: PartnerBookingScope) =>
     queryFn: () => listPartnerBookings({ scope, limit: 50 }),
     refetchInterval: scope === 'past' ? false : POLL_MS,
   });
+
+export const usePastJobs = (outcome?: PartnerJobOutcome) =>
+  useInfiniteQuery({
+    queryKey: ['partner-bookings', 'past', outcome ?? 'all'],
+    queryFn: ({ pageParam }) =>
+      listPartnerBookings({ scope: 'past', outcome, cursor: pageParam, limit: 20 }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+
+export const usePartnerMe = () => useQuery({ queryKey: ['partner-me'], queryFn: getPartnerMe });
 
 export const usePartnerBooking = (id: string) =>
   useQuery({

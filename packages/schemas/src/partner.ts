@@ -1,12 +1,19 @@
 import { z } from 'zod';
-import { BookingState, BookingSubStatus, FoodRule, GroceriesBy, Slot } from './enums';
+import { ChefFigure } from './discovery';
+import { BookingState, BookingSubStatus, ChefStatus, FoodRule, GroceriesBy, Slot } from './enums';
 import { Paise } from './money';
 
 export const PartnerBookingScope = z.enum(['requests', 'upcoming', 'past']);
 export type PartnerBookingScope = z.infer<typeof PartnerBookingScope>;
 
+/** How a past job ended, as C16 groups it. */
+export const PartnerJobOutcome = z.enum(['completed', 'cancelled', 'no_show']);
+export type PartnerJobOutcome = z.infer<typeof PartnerJobOutcome>;
+
 export const PartnerBookingListQuery = z.object({
   scope: PartnerBookingScope.default('upcoming'),
+  /** Only with scope=past. */
+  outcome: PartnerJobOutcome.optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -35,8 +42,13 @@ export const PartnerBookingSummary = z
     menuTotalPaise: Paise,
     /** Platform fee plus the GST on it. */
     feesPaise: Paise,
-    /** Menu total minus fees. */
+    /** Chef share, reduced for cancellations and no-shows. Tips not included. */
     earningsPaise: Paise,
+    tipPaise: Paise,
+    /** The guest's rating of the chef, once given. */
+    guestStars: z.number().int().min(1).max(5).nullable(),
+    /** Set for past jobs only. */
+    outcome: PartnerJobOutcome.nullable(),
   })
   .meta({ id: 'PartnerBookingSummary' });
 export type PartnerBookingSummary = z.infer<typeof PartnerBookingSummary>;
@@ -98,3 +110,16 @@ export const StartJobBody = z
   .meta({ id: 'StartJobBody' });
 
 export const FinishJobBody = z.object({ otp: JobCode }).meta({ id: 'FinishJobBody' });
+
+export const PartnerMe = z
+  .object({
+    id: z.string(),
+    displayName: z.string(),
+    figure: ChefFigure.nullable(),
+    status: ChefStatus,
+    ratingAvg: z.number().nullable(),
+    ratingCount: z.number().int(),
+    jobsDone: z.number().int(),
+  })
+  .meta({ id: 'PartnerMe' });
+export type PartnerMe = z.infer<typeof PartnerMe>;

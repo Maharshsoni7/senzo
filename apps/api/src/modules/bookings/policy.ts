@@ -1,4 +1,4 @@
-import { percentOf, type Slot } from '@senzo/schemas';
+import { percentOf, type Actor, type BookingState, type Slot } from '@senzo/schemas';
 import { POLICY } from '../../config/policy';
 import { AppError } from '../../lib/errors';
 import { slotStartsAt } from '../../lib/time';
@@ -72,6 +72,28 @@ export function cancellationOutcome(
     creditPaise: reason === 'chef_cancelled' ? POLICY.chefCancelCreditPaise : 0,
     chefPayoutPaise,
   };
+}
+
+/** What the chef ends up with for this booking; `cancelledAt` is when it moved to `cancelled`. */
+export function chefEarningsPaise(
+  b: BookingMoney & { state: BookingState; cancelledBy: Actor | null },
+  cancelledAt: number | null,
+) {
+  switch (b.state) {
+    case 'cancelled':
+      if (b.cancelledBy !== 'guest' || cancelledAt === null) return 0;
+      if (cancelledAt >= slotStartsAt(b.date, b.slot)) return b.chefSharePaise;
+      return cancellationOutcome(b, 'guest', cancelledAt).chefPayoutPaise;
+    case 'no_show':
+      return percentOf(b.chefSharePaise, POLICY.guestNoShowFeeBps);
+    case 'declined':
+    case 'refunded':
+    case 'expired':
+    case 'payment_pending':
+      return 0;
+    default:
+      return b.chefSharePaise;
+  }
 }
 
 export function canReschedule(

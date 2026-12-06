@@ -103,7 +103,8 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | GET / PUT | `/partner/availability?month=` | C10 |
 | POST | `/partner/go-live` | Checks onboarding is complete |
 | POST | `/partner/pause` | `1w` / `2w` / `until_resumed` (C19) |
-| GET | `/partner/bookings?scope=requests\|upcoming\|past` | C04, C16 |
+| GET | `/partner/me` | name, look, status, rating, jobs done (C04, C16) |
+| GET | `/partner/bookings?scope=requests\|upcoming\|past[&outcome=completed\|cancelled\|no_show]` | C04, C16 |
 | GET | `/partner/bookings/:id` | Address unlocked only after accept |
 | POST | `/partner/bookings/:id/accept` | `{ allergiesAck: true }` (C05) |
 | POST | `/partner/bookings/:id/decline` | reason |
@@ -123,6 +124,8 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | DELETE | `/partner/account` | only with no upcoming jobs or pending payout (C19) |
 
 `/partner/bookings` list, detail, `accept`, `decline`, `on-my-way`, `start`, `done` and `finish` are built (`modules/partner-bookings`). They need a signed-in user with a chef row (`requireChef`; 403 otherwise); another chef's booking is 404. Accepting also needs the chef to be `live`, but a paused chef can still run jobs already accepted. Scopes: `requests` (by answer deadline, `acceptBy` = requested + 2 h), `upcoming` (`confirmed`, `in_progress`), `past` (the rest; checkouts hidden). Every action returns the updated detail. Before accepting, the chef sees the area, city, dishes, the guest's food profile and kitchen check. After accepting, and until 24 h after the job (`completedAt`, or serving time if it never completed), the chef also sees street, pincode and coordinates, so C13 can open the phone's Maps app. Flat and gate notes wait for field encryption. Accept creates the start-code row; `done` creates the finish-code row and signals the timer Workflow. `start`/`finish` check the code against its stored hash: a wrong code counts at once and the 5th locks it (`OTP_LOCKED` 423); an early or expired code is `OTP_INVALID` without using a try. `start` stores one `job_checks` arrival row with the distance; over 300 m is logged for ops, not blocked. No-show and door log (C14) aren't built yet.
+
+Each list item also carries `tipPaise`, `guestStars` (the guest's review, if any) and, for past jobs, `outcome`: `completed` (completed, paid_out, disputed), `cancelled` (cancelled, declined, refunded) or `no_show`. `outcome=` filters past jobs before paging. `earningsPaise` is what the chef keeps: the share while the job goes ahead or after it ran; for a guest cancellation, the payout from the cancellation policy at the time of the `cancelled` event; half the share for a guest no-show (business rules §5, proposed); 0 when the chef or system cancelled, or the booking was declined or refunded. Tips are separate. `GET /partner/me` is built (`modules/partner-profile`).
 
 ## Webhooks (`/webhooks`, no auth, signature-checked)
 

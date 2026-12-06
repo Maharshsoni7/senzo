@@ -1,4 +1,4 @@
-import { and, eq, notInArray } from 'drizzle-orm';
+import { and, eq, inArray, max, notInArray, sum } from 'drizzle-orm';
 import type { Db } from '../../db';
 import {
   addresses,
@@ -8,7 +8,9 @@ import {
   chefs,
   foodProfiles,
   kitchenChecks,
+  reviews,
   setMenus,
+  tips,
   users,
 } from '../../db/schema';
 
@@ -88,5 +90,39 @@ export async function chefBooking(db: Db, chefId: string, bookingId: string) {
     items,
     profile: profile[0] ?? null,
     kitchen: kitchen[0] ?? null,
+  };
+}
+
+/** Guest rating, tips and cancel time for a page of bookings, in one batch. */
+export async function bookingExtras(db: Db, bookingIds: string[]) {
+  if (bookingIds.length === 0) {
+    return {
+      stars: new Map<string, number>(),
+      tips: new Map<string, number>(),
+      cancelledAt: new Map<string, number | null>(),
+    };
+  }
+  const [stars, tipRows, cancels] = await db.batch([
+    db
+      .select({ bookingId: reviews.bookingId, stars: reviews.stars })
+      .from(reviews)
+      .where(and(inArray(reviews.bookingId, bookingIds), eq(reviews.authorSide, 'guest'))),
+    db
+      .select({ bookingId: tips.bookingId, amountPaise: sum(tips.amountPaise).mapWith(Number) })
+      .from(tips)
+      .where(inArray(tips.bookingId, bookingIds))
+      .groupBy(tips.bookingId),
+    db
+      .select({ bookingId: bookingEvents.bookingId, at: max(bookingEvents.at) })
+      .from(bookingEvents)
+      .where(
+        and(inArray(bookingEvents.bookingId, bookingIds), eq(bookingEvents.toState, 'cancelled')),
+      )
+      .groupBy(bookingEvents.bookingId),
+  ]);
+  return {
+    stars: new Map(stars.map((r) => [r.bookingId, r.stars])),
+    tips: new Map(tipRows.map((r) => [r.bookingId, r.amountPaise])),
+    cancelledAt: new Map(cancels.map((r) => [r.bookingId, r.at])),
   };
 }

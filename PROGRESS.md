@@ -63,7 +63,7 @@ Last updated: 22 Nov 2026
 ## Phase 3 · Guest app (API first)
 
 - ✅ Discovery API: `GET /v1/chefs` (rail + search: area radius, text + synonyms, Jain/NOG, cuisine, group size, date+slot; ranked by distance, rating, acceptance, reply time), `/v1/chefs/:slug` (verified proofs only), `/:id/menus`, `/:id/reviews` (paged, "Rahul D.")
-- ⬜ FTS5 search index, `addressId` filter, ChefFig look from the API
+- ⬜ FTS5 search index, `addressId` filter (ChefFig look from the API: done, ef736b5)
 - ✅ Guest app slice 1–4: UI kit (`packages/ui`: theme + Archivo/Plex Mono, Text, Button, Chip, Card, states, icons, ChefFig), session in SecureStore with shared refresh, TanStack Query cache (MMKV; memory in Expo Go), i18n en (+ gu/hi copies listed in `_todo`), screens G01–G08 + G22 on the live API, booking draft shared G22 → G08; Android bundle builds; 14 jest-expo tests
 - ✅ G11 + G12: `GET /v1/bookings?scope=upcoming|past` and `GET /v1/bookings/:id` (`modules/bookings/{routes,service,repo,otp}.ts`), guest-only; start/finish codes derived from `OTP_PEPPER` so they can be shown while `job_otps` keeps only a hash. App: My bookings (FlashList, coming up + past) and Live booking (progress, ETA, OTP, details, price), polling every 30 s while live. Seed: Rahul gets SZ-1051 (confirmed, 19 Dec) and SZ-1050 (declined, 13 Dec)
 - ⬜ `/ws/bookings/:id` live socket (replaces polling)
@@ -128,7 +128,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | C12 | Edit profile + bank (bank 💳) | 4 | ⬜ | ⬜ |
 | C14 | Guest not responding | 4 | 🟡 state machine built; routes ⬜ | ⬜ |
 | C15 | Rate the guest | 4 | ⬜ | ⬜ |
-| C16 | Past jobs | 4 | ✅ /partner/bookings?scope=past | ⬜ |
+| C16 | Past jobs | 4 | ✅ /partner/bookings?scope=past&outcome=, /partner/me | ✅ |
 | C17 | Payout failed 💳 | last | ⬜ | ⬜ |
 | C18 | Tax statements 💳 | last | ⬜ | ⬜ |
 | C19 | Pause / delete account | 4 | ⬜ | ⬜ |
@@ -168,3 +168,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **22 Nov 2026** — Design pass against the rendered mockups (the `.dc.html` runtime isn't in the repo, so they were rendered with a throwaway script): kitchen backdrop and dish art ported, G04/G07/G12 staged on the mockup's coordinates (chefs stand on the counter line), header strips on list and job screens, G22 dish cards. Still off-mockup: chef looks (need `figure` from the API), G04 notifications badge and booking pill, G07 favourites and bottom "Check availability" bar.
 - **5 Dec 2026** — Seed ids are fresh ULIDs on every run (`seed/ids.ts` `makeIds()`), no more name ids like `chef_ananya`. The seed now wipes every table first (FKs deferred), so `db:seed:local` and the `db:seed:sql` file reset the database. Tests read ids from `seed()`'s result. 364 API tests pass.
 - **6 Dec 2026** — Cloud `senzo-dev`: migration 0002 (chef figure) applied and the DB re-seeded with ULID ids. Worker redeployed, so the API now returns chef `figure`.
+- **6 Dec 2026** — C16 Past jobs (Senzo Partner), opened from a "Past jobs" button on C04. API: list items gained `tipPaise`, `guestStars` and `outcome`; `outcome=` filter on past jobs; `earningsPaise` now follows the outcome (cancellation policy for guest cancels, 50% for a guest no-show, 0 for declines and chef cancels) via `chefEarningsPaise()`; new `GET /partner/me` for the chef's name, look and stats. Left out of the mockup notes: "waited 30 min" and "cancelled N days before" (need C14 and a cancel-lead field). 375 API and 12 chef tests pass.

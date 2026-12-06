@@ -1,4 +1,9 @@
-import type { BookingState, PartnerBookingListQuery, PartnerBookingScope } from '@senzo/schemas';
+import type {
+  BookingState,
+  PartnerBookingListQuery,
+  PartnerBookingScope,
+  PartnerJobOutcome,
+} from '@senzo/schemas';
 import { JOB_OTP } from '../../config/policy';
 import type { Db } from '../../db';
 import { jobChecks } from '../../db/schema';
@@ -8,6 +13,7 @@ import { distanceKm } from '../../lib/geo';
 import { log } from '../../lib/log';
 import { slotStartsAt } from '../../lib/time';
 import { arrivalAt } from '../bookings/machine';
+import { chefEarningsPaise } from '../bookings/policy';
 import { checkJobOtp, finishWindow, jobOtpInsert, startWindow } from '../bookings/otp';
 import { JOB_DONE, signalBooking } from '../bookings/signals';
 import { transition } from '../bookings/transition';
@@ -15,6 +21,7 @@ import { shortName } from '../discovery/service';
 import * as repo from './repo';
 
 type Row = Awaited<ReturnType<typeof repo.chefBookings>>[number];
+type Extras = Awaited<ReturnType<typeof repo.bookingExtras>>;
 
 const ACCEPT_WINDOW_MS = 2 * 3_600_000;
 const UPCOMING: BookingState[] = ['confirmed', 'in_progress'];
@@ -24,6 +31,12 @@ const ARRIVAL_FLAG_METRES = 300;
 export function partnerScopeOf(state: BookingState): PartnerBookingScope {
   if (state === 'requested') return 'requests';
   return UPCOMING.includes(state) ? 'upcoming' : 'past';
+}
+
+export function outcomeOf(state: BookingState): PartnerJobOutcome | null {
+  if (partnerScopeOf(state) !== 'past') return null;
+  if (state === 'no_show') return 'no_show';
+  return ['cancelled', 'declined', 'refunded'].includes(state) ? 'cancelled' : 'completed';
 }
 
 /** Street and coordinates once accepted, until 24 h after the job. */
@@ -38,7 +51,7 @@ export function addressUnlocked(
 
 const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
 
-function toSummary(row: Row) {
+function toSummary(row: Row, extras: Extras) {
   const b = row.booking;
   return {
     id: b.id,
@@ -60,7 +73,10 @@ function toSummary(row: Row) {
     foodRule: b.foodRule,
     menuTotalPaise: b.menuTotalPaise,
     feesPaise: b.platformFeePaise + b.platformFeeGstPaise,
-    earningsPaise: b.chefSharePaise,
+    earningsPaise: chefEarningsPaise(b, extras.cancelledAt.get(b.id) ?? null),
+    tipPaise: extras.tips.get(b.id) ?? 0,
+    guestStars: extras.stars.get(b.id) ?? null,
+    outcome: outcomeOf(b.state),
   };
 }
 
@@ -80,18 +96,24 @@ function decodeCursor(cursor: string) {
 
 /** Requests by answer deadline, upcoming soonest first, past most recent first. */
 export async function listChefBookings(db: Db, chefId: string, q: PartnerBookingListQuery) {
-  const items = (await repo.chefBookings(db, chefId))
-    .filter((row) => partnerScopeOf(row.booking.state) === q.scope)
-    .map(toSummary)
+  const startsAt = (r: Row) => slotStartsAt(r.booking.date, r.booking.slot);
+  const rows = (await repo.chefBookings(db, chefId))
+    .filter((r) => partnerScopeOf(r.booking.state) === q.scope)
+    .filter((r) => !q.outcome || outcomeOf(r.booking.state) === q.outcome)
     .sort((a, b) => {
-      if (q.scope === 'requests') return (a.acceptBy ?? '').localeCompare(b.acceptBy ?? '');
-      const byTime = a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id);
+      if (q.scope === 'requests') return (a.requestedAt ?? 0) - (b.requestedAt ?? 0);
+      const byTime = startsAt(a) - startsAt(b) || a.booking.id.localeCompare(b.booking.id);
       return q.scope === 'past' ? -byTime : byTime;
     });
   const offset = q.cursor ? decodeCursor(q.cursor) : 0;
+  const page = rows.slice(offset, offset + q.limit);
+  const extras = await repo.bookingExtras(
+    db,
+    page.map((r) => r.booking.id),
+  );
   return {
-    items: items.slice(offset, offset + q.limit),
-    nextCursor: offset + q.limit < items.length ? encodeCursor(offset + q.limit) : null,
+    items: page.map((r) => toSummary(r, extras)),
+    nextCursor: offset + q.limit < rows.length ? encodeCursor(offset + q.limit) : null,
   };
 }
 
@@ -107,7 +129,7 @@ export async function getChefBooking(db: Db, chefId: string, bookingId: string, 
   const unlocked = addressUnlocked(b, now);
   const { address: a, profile } = row;
   return {
-    ...toSummary(row),
+    ...toSummary(row, await repo.bookingExtras(db, [b.id])),
     groceriesBy: b.groceriesBy,
     etaMinutes: b.subStatus === 'on_the_way' ? b.etaMinutes : null,
     allergiesAckAt: iso(b.allergiesAckAt),
