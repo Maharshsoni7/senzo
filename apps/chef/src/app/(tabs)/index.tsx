@@ -15,6 +15,7 @@ import {
   TicketRule,
 } from '@senzo/ui';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -136,19 +137,22 @@ export default function Home() {
     </View>
   );
 
-  const notPartner = [requests.error, upcoming.error].some(
+  const noChef = [requests.error, upcoming.error, partner.error].some(
     (e) => e instanceof ApiError && e.status === 403,
   );
-  if (notPartner) {
+  const onboarding = noChef
+    ? '/onboarding/profile'
+    : me?.status === 'draft'
+      ? '/onboarding/specialties'
+      : null;
+  useEffect(() => {
+    if (onboarding) router.replace(onboarding);
+  }, [onboarding]);
+
+  if (onboarding) {
     return (
       <SafeAreaView style={styles.screen}>
         <KitchenBg variant="header" strip={108} />
-        <StateMessage
-          title={t('home.notPartner')}
-          body={t('home.notPartnerBody')}
-          actionLabel={t('common.signOut')}
-          onAction={() => void signOut()}
-        />
       </SafeAreaView>
     );
   }
@@ -196,6 +200,14 @@ export default function Home() {
         }
       >
         {header}
+        {me?.status === 'in_review' ? (
+          <View style={styles.review} accessibilityRole="alert">
+            <Text weight="bold">{t('home.inReview')}</Text>
+            <Text variant="small" tone="secondary">
+              {t('home.inReviewBody')}
+            </Text>
+          </View>
+        ) : null}
 
         {asks.length > 0 ? (
           <>
@@ -279,4 +291,11 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   pastJobs: { marginTop: 24 },
   signOut: { marginTop: 10 },
+  review: {
+    backgroundColor: theme.color.warningSoft,
+    borderRadius: 14,
+    padding: 14,
+    gap: 4,
+    marginBottom: 8,
+  },
 });

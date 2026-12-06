@@ -93,15 +93,18 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET / PUT | `/partner/profile` | C01, C12: name, photo key, bio, cuisines, languages, base location, radius, capacity |
+| GET | `/partner/onboarding` | C01, C03: chef (null before C01), signature dishes, price, earn per guest, cooking days, `missing` steps. **Built** |
+| PUT | `/partner/profile` | C01: `{ displayName, figure }`; first save creates the `draft` chef. **Built** (C12 fields later) |
 | POST | `/partner/kyc/:kind` | `aadhaar` → provider session URL (DigiLocker), `pan`, `liveness`, `background` (C02) |
 | POST | `/partner/bank` | holder, IFSC, account → penny-drop; pauses payouts 24 h on change (C12) |
-| GET / POST / PATCH / DELETE | `/partner/dishes[/:id]` | C03 |
+| POST / PATCH / DELETE | `/partner/dishes[/:id]` | C03 signature dishes: up to 6, `pending` review. **Built** |
+| PUT | `/partner/price` | C03 price per guest → the chef's "Signature" set menu, one band 2..max guests; returns `earnPerGuestPaise`. **Built** |
+| PUT | `/partner/cooking-days` | C03 `{ weekdays }` (0 = Sunday), lunch + dinner. **Built** |
 | GET / POST / PATCH | `/partner/menus[/:id]` | bands, courses, options, add-ons, minimum, grocery saving, Jain toggle, live (C20) |
 | PUT | `/partner/experience` | years, kitchens, certificates, rules, occasions, max guests, helper (C22) |
 | POST | `/partner/proofs` | upload proof → review |
 | GET / PUT | `/partner/availability?month=` | C10 |
-| POST | `/partner/go-live` | Checks onboarding is complete |
+| POST | `/partner/go-live` | Needs a look, 3+ signature dishes, a price and a cooking day (422 `ONBOARDING_INCOMPLETE`, `fields.missing`); `draft` → `in_review`, or `live` on the dev API. **Built** |
 | POST | `/partner/pause` | `1w` / `2w` / `until_resumed` (C19) |
 | GET | `/partner/me` | name, look, status, rating, jobs done (C04, C16) |
 | GET | `/partner/bookings?scope=requests\|upcoming\|past[&outcome=completed\|cancelled\|no_show]` | C04, C16 |
