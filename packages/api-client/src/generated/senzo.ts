@@ -35,6 +35,8 @@ export const ProblemCode = {
   INVALID_TRANSITION: 'INVALID_TRANSITION',
   STATE_CONFLICT: 'STATE_CONFLICT',
   SLOT_UNAVAILABLE: 'SLOT_UNAVAILABLE',
+  ONBOARDING_INCOMPLETE: 'ONBOARDING_INCOMPLETE',
+  LIMIT_REACHED: 'LIMIT_REACHED',
 } as const;
 
 export type ProblemFields = { [key: string]: string[] };
@@ -812,6 +814,141 @@ export interface PartnerMe {
   jobsDone: number;
 }
 
+export type OnboardingChefStatus = (typeof OnboardingChefStatus)[keyof typeof OnboardingChefStatus];
+
+export const OnboardingChefStatus = {
+  draft: 'draft',
+  in_review: 'in_review',
+  live: 'live',
+  paused: 'paused',
+  suspended: 'suspended',
+} as const;
+
+/**
+ * @nullable
+ */
+export type OnboardingChef = {
+  id: string;
+  displayName: string;
+  figure: ChefFigure | null;
+  status: OnboardingChefStatus;
+} | null;
+
+export type OnboardingMissingItem =
+  (typeof OnboardingMissingItem)[keyof typeof OnboardingMissingItem];
+
+export const OnboardingMissingItem = {
+  profile: 'profile',
+  dishes: 'dishes',
+  price: 'price',
+  days: 'days',
+} as const;
+
+export type SignatureDishFoodType =
+  (typeof SignatureDishFoodType)[keyof typeof SignatureDishFoodType];
+
+export const SignatureDishFoodType = {
+  veg: 'veg',
+  jain: 'jain',
+  vegan: 'vegan',
+  egg: 'egg',
+  non_veg: 'non_veg',
+} as const;
+
+export type SignatureDishReviewStatus =
+  (typeof SignatureDishReviewStatus)[keyof typeof SignatureDishReviewStatus];
+
+export const SignatureDishReviewStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface SignatureDish {
+  id: string;
+  name: string;
+  course: string;
+  foodType: SignatureDishFoodType;
+  /** @nullable */
+  description: string | null;
+  reviewStatus: SignatureDishReviewStatus;
+}
+
+export interface Onboarding {
+  /** @nullable */
+  chef: OnboardingChef;
+  dishes: SignatureDish[];
+  /** @nullable */
+  pricePerGuestPaise: number | null;
+  /** @nullable */
+  earnPerGuestPaise: number | null;
+  cookingDays: number[];
+  missing: OnboardingMissingItem[];
+}
+
+export interface SaveProfileBody {
+  /**
+   * @minLength 2
+   * @maxLength 60
+   */
+  displayName: string;
+  figure: ChefFigure | null;
+}
+
+export type DishBodyCourse = (typeof DishBodyCourse)[keyof typeof DishBodyCourse];
+
+export const DishBodyCourse = {
+  Starter: 'Starter',
+  Main: 'Main',
+  Dessert: 'Dessert',
+  Snack: 'Snack',
+  Thali: 'Thali',
+} as const;
+
+export type DishBodyFoodType = (typeof DishBodyFoodType)[keyof typeof DishBodyFoodType];
+
+export const DishBodyFoodType = {
+  veg: 'veg',
+  jain: 'jain',
+  vegan: 'vegan',
+  egg: 'egg',
+  non_veg: 'non_veg',
+} as const;
+
+export interface DishBody {
+  /**
+   * @minLength 2
+   * @maxLength 60
+   */
+  name: string;
+  course: DishBodyCourse;
+  foodType: DishBodyFoodType;
+  /** @maxLength 90 */
+  description?: string;
+}
+
+export interface PriceResult {
+  pricePerGuestPaise: number;
+  earnPerGuestPaise: number;
+}
+
+export interface SavePriceBody {
+  /**
+   * @minimum 50000
+   * @maximum 1000000
+   */
+  pricePerGuestPaise: number;
+}
+
+export interface SaveCookingDaysBody {
+  /**
+   * @maxItems 7
+   * @items.minimum 0
+   * @items.maximum 6
+   */
+  weekdays: number[];
+}
+
 export type ChefMonthAvailabilityDaysItemSlotsLunch =
   (typeof ChefMonthAvailabilityDaysItemSlotsLunch)[keyof typeof ChefMonthAvailabilityDaysItemSlotsLunch];
 
@@ -1488,6 +1625,149 @@ export const getPartnerMe = async (
   return senzoFetch<PartnerMe>(getGetPartnerMeUrl(), {
     ...options,
     method: 'GET',
+  });
+};
+
+export const getGetOnboardingUrl = () => {
+  return `/v1/partner/onboarding`;
+};
+
+/**
+ * @summary Where the chef is in onboarding (C01, C03); chef is null before C01 is saved
+ */
+export const getOnboarding = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<Onboarding> => {
+  return senzoFetch<Onboarding>(getGetOnboardingUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSaveProfileUrl = () => {
+  return `/v1/partner/profile`;
+};
+
+/**
+ * @summary Name and look (C01); the first save creates a draft chef
+ */
+export const saveProfile = async (
+  saveProfileBody: SaveProfileBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<Onboarding> => {
+  return senzoFetch<Onboarding>(getSaveProfileUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(saveProfileBody),
+  });
+};
+
+export const getAddDishUrl = () => {
+  return `/v1/partner/dishes`;
+};
+
+/**
+ * @summary Add a signature dish (C03); up to 6, each reviewed by ops
+ */
+export const addDish = async (
+  dishBody: DishBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<SignatureDish> => {
+  return senzoFetch<SignatureDish>(getAddDishUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(dishBody),
+  });
+};
+
+export const getUpdateDishUrl = (dishId: string) => {
+  return `/v1/partner/dishes/${dishId}`;
+};
+
+/**
+ * @summary Edit a signature dish; it goes back to review
+ */
+export const updateDish = async (
+  dishId: string,
+  dishBody: DishBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<SignatureDish> => {
+  return senzoFetch<SignatureDish>(getUpdateDishUrl(dishId), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(dishBody),
+  });
+};
+
+export const getDeleteDishUrl = (dishId: string) => {
+  return `/v1/partner/dishes/${dishId}`;
+};
+
+/**
+ * @summary Remove a signature dish
+ */
+export const deleteDish = async (
+  dishId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<void> => {
+  return senzoFetch<void>(getDeleteDishUrl(dishId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getSavePriceUrl = () => {
+  return `/v1/partner/price`;
+};
+
+/**
+ * @summary Price per guest (C03), kept as the chef’s Signature menu
+ */
+export const savePrice = async (
+  savePriceBody: SavePriceBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PriceResult> => {
+  return senzoFetch<PriceResult>(getSavePriceUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(savePriceBody),
+  });
+};
+
+export const getSaveCookingDaysUrl = () => {
+  return `/v1/partner/cooking-days`;
+};
+
+/**
+ * @summary Weekdays the chef cooks, lunch and dinner (C03); 0 = Sunday
+ */
+export const saveCookingDays = async (
+  saveCookingDaysBody: SaveCookingDaysBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<SaveCookingDaysBody> => {
+  return senzoFetch<SaveCookingDaysBody>(getSaveCookingDaysUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(saveCookingDaysBody),
+  });
+};
+
+export const getGoLiveUrl = () => {
+  return `/v1/partner/go-live`;
+};
+
+/**
+ * @summary Send the profile for review (C03); dev goes straight to live
+ */
+export const goLive = async (options?: Parameters<typeof senzoFetch>[1]): Promise<Onboarding> => {
+  return senzoFetch<Onboarding>(getGoLiveUrl(), {
+    ...options,
+    method: 'POST',
   });
 };
 

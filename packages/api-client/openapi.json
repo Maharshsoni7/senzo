@@ -60,7 +60,9 @@
               "PROMO_INVALID",
               "INVALID_TRANSITION",
               "STATE_CONFLICT",
-              "SLOT_UNAVAILABLE"
+              "SLOT_UNAVAILABLE",
+              "ONBOARDING_INCOMPLETE",
+              "LIMIT_REACHED"
             ]
           },
           "detail": {
@@ -1610,6 +1612,235 @@
           "ratingAvg",
           "ratingCount",
           "jobsDone"
+        ]
+      },
+      "Onboarding": {
+        "type": "object",
+        "properties": {
+          "chef": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "figure": {
+                "$ref": "#/components/schemas/ChefFigure"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "in_review",
+                  "live",
+                  "paused",
+                  "suspended"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "displayName",
+              "figure",
+              "status"
+            ]
+          },
+          "dishes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureDish"
+            }
+          },
+          "pricePerGuestPaise": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "earnPerGuestPaise": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cookingDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "dishes",
+                "price",
+                "days"
+              ]
+            }
+          }
+        },
+        "required": [
+          "chef",
+          "dishes",
+          "pricePerGuestPaise",
+          "earnPerGuestPaise",
+          "cookingDays",
+          "missing"
+        ]
+      },
+      "SignatureDish": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "course": {
+            "type": "string"
+          },
+          "foodType": {
+            "type": "string",
+            "enum": [
+              "veg",
+              "jain",
+              "vegan",
+              "egg",
+              "non_veg"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "course",
+          "foodType",
+          "description",
+          "reviewStatus"
+        ]
+      },
+      "SaveProfileBody": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "figure": {
+            "$ref": "#/components/schemas/ChefFigure"
+          }
+        },
+        "required": [
+          "displayName",
+          "figure"
+        ]
+      },
+      "DishBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "course": {
+            "type": "string",
+            "enum": [
+              "Starter",
+              "Main",
+              "Dessert",
+              "Snack",
+              "Thali"
+            ]
+          },
+          "foodType": {
+            "type": "string",
+            "enum": [
+              "veg",
+              "jain",
+              "vegan",
+              "egg",
+              "non_veg"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 90
+          }
+        },
+        "required": [
+          "name",
+          "course",
+          "foodType"
+        ]
+      },
+      "PriceResult": {
+        "type": "object",
+        "properties": {
+          "pricePerGuestPaise": {
+            "type": "integer"
+          },
+          "earnPerGuestPaise": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pricePerGuestPaise",
+          "earnPerGuestPaise"
+        ]
+      },
+      "SavePriceBody": {
+        "type": "object",
+        "properties": {
+          "pricePerGuestPaise": {
+            "type": "integer",
+            "minimum": 50000,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "pricePerGuestPaise"
+        ]
+      },
+      "SaveCookingDaysBody": {
+        "type": "object",
+        "properties": {
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "maxItems": 7
+          }
+        },
+        "required": [
+          "weekdays"
         ]
       },
       "ChefMonthAvailability": {
@@ -3309,6 +3540,477 @@
           },
           "403": {
             "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/onboarding": {
+      "get": {
+        "operationId": "getOnboarding",
+        "summary": "Where the chef is in onboarding (C01, C03); chef is null before C01 is saved",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Onboarding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Onboarding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/profile": {
+      "put": {
+        "operationId": "saveProfile",
+        "summary": "Name and look (C01); the first save creates a draft chef",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveProfileBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Onboarding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Onboarding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/dishes": {
+      "post": {
+        "operationId": "addDish",
+        "summary": "Add a signature dish (C03); up to 6, each reviewed by ops",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DishBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dish",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureDish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Save your profile first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already 6 signature dishes (LIMIT_REACHED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/dishes/{dishId}": {
+      "patch": {
+        "operationId": "updateDish",
+        "summary": "Edit a signature dish; it goes back to review",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "dishId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DishBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dish",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureDish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Save your profile first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dish",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDish",
+        "summary": "Remove a signature dish",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "dishId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Save your profile first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dish",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Used on a set menu (STATE_CONFLICT)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/price": {
+      "put": {
+        "operationId": "savePrice",
+        "summary": "Price per guest (C03), kept as the chef’s Signature menu",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePriceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Price and what the chef earns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Save your profile first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/cooking-days": {
+      "put": {
+        "operationId": "saveCookingDays",
+        "summary": "Weekdays the chef cooks, lunch and dinner (C03); 0 = Sunday",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCookingDaysBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCookingDaysBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Save your profile first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/go-live": {
+      "post": {
+        "operationId": "goLive",
+        "summary": "Send the profile for review (C03); dev goes straight to live",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Onboarding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Onboarding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Save your profile first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already sent or live (STATE_CONFLICT)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Steps missing (ONBOARDING_INCOMPLETE); fields.missing lists them",
             "content": {
               "application/problem+json": {
                 "schema": {

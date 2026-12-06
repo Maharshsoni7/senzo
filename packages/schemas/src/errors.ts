@@ -24,6 +24,8 @@ export const ErrorCode = z.enum([
   'INVALID_TRANSITION',
   'STATE_CONFLICT',
   'SLOT_UNAVAILABLE',
+  'ONBOARDING_INCOMPLETE',
+  'LIMIT_REACHED',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
