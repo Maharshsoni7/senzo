@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router';
 
-// Earnings, calendar and profile tabs (C09, C10, C12) come later; until then there's no tab bar.
+// No tab bar until earnings and profile (C09, C12) exist; the calendar opens from home.
 export default function TabsLayout() {
   return (
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="calendar" />
     </Tabs>
   );
 }

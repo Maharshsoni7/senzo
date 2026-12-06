@@ -44,6 +44,7 @@
     "home.pastJobs",
     "home.inReview",
     "home.inReviewBody",
+    "home.calendar",
     "action.onMyWay",
     "action.enterStart",
     "action.cooking",
@@ -201,7 +202,27 @@
     "onboarding.needDishes",
     "onboarding.needPrice",
     "onboarding.needDays",
-    "onboarding.goLive"
+    "onboarding.goLive",
+    "calendar.hint",
+    "calendar.prev",
+    "calendar.next",
+    "calendar.weekdays.0",
+    "calendar.weekdays.1",
+    "calendar.weekdays.2",
+    "calendar.weekdays.3",
+    "calendar.weekdays.4",
+    "calendar.weekdays.5",
+    "calendar.weekdays.6",
+    "calendar.booked",
+    "calendar.open",
+    "calendar.off",
+    "calendar.past",
+    "calendar.dayLabel",
+    "calendar.bookedList",
+    "calendar.noBookings",
+    "calendar.job",
+    "calendar.guests_one",
+    "calendar.guests_other"
   ],
   "common": {
     "back": "Back",
@@ -255,7 +276,8 @@
     "nothingBody": "New requests show here. Keep your calendar up to date so guests can book you.",
     "pastJobs": "Past jobs",
     "inReview": "We’re checking your profile",
-    "inReviewBody": "Our team reviews every new chef. You’ll get requests once you’re live."
+    "inReviewBody": "Our team reviews every new chef. You’ll get requests once you’re live.",
+    "calendar": "My calendar"
   },
   "action": {
     "onMyWay": "On my way",
@@ -438,5 +460,29 @@
     "needPrice": "Set your price per guest",
     "needDays": "Pick at least one day",
     "goLive": "Go live"
+  },
+  "calendar": {
+    "hint": "Tap a day to switch it off or on",
+    "prev": "Previous month",
+    "next": "Next month",
+    "weekdays": {
+      "0": "S",
+      "1": "M",
+      "2": "T",
+      "3": "W",
+      "4": "T",
+      "5": "F",
+      "6": "S"
+    },
+    "booked": "Booked",
+    "open": "Open",
+    "off": "Off",
+    "past": "past",
+    "dayLabel": "{{day}} {{month}}, {{status}}",
+    "bookedList": "BOOKED",
+    "noBookings": "No bookings this month",
+    "job": "{{day}} · {{name}} · {{slot}}",
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests"
   }
 }

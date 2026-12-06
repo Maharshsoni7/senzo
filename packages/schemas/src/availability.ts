@@ -17,3 +17,12 @@ export const ChefMonthAvailability = z
   })
   .meta({ id: 'ChefMonthAvailability' });
 export type ChefMonthAvailability = z.infer<typeof ChefMonthAvailability>;
+
+export const MonthQuery = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM'),
+});
+
+/** C10: switch a whole day off, or back on. */
+export const SetDayAvailabilityBody = z
+  .object({ date: z.iso.date(), open: z.boolean() })
+  .meta({ id: 'SetDayAvailabilityBody' });
