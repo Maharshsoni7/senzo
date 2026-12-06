@@ -81,6 +81,8 @@ const detail = (over: Partial<PartnerBookingDetail> = {}): PartnerBookingDetail 
     pincode: null,
     lat: null,
     lng: null,
+    flat: null,
+    gateNotes: null,
   },
   ...over,
 });

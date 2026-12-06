@@ -130,7 +130,8 @@
     "booking": "Booking",
     "fees": "Platform fee and GST",
     "youGet": "You get",
-    "home": "Back to home"
+    "home": "Back to home",
+    "gateNotes": "Entry: {{notes}}"
   },
   "past": {
     "title": "Past jobs",
