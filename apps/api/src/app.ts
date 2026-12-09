@@ -6,6 +6,7 @@ import { log } from './lib/log';
 import { createRouter } from './lib/router';
 import { authRoutes } from './modules/auth/routes';
 import { availabilityRoutes } from './modules/availability/routes';
+import { chatRoutes } from './modules/chat/routes';
 import { bookingRoutes } from './modules/bookings/routes';
 import { meRoutes, placesRoutes } from './modules/me/routes';
 import { notificationRoutes } from './modules/notifications/routes';
@@ -87,6 +88,7 @@ export function createApp() {
   app.route('/v1/partner/menus', partnerMenuRoutes);
   app.route('/v1/partner/menu-requests', partnerMenuRequestRoutes);
   app.route('/v1/menu-requests', menuRequestRoutes);
+  app.route('/v1/threads', chatRoutes);
   app.route('/v1/partner', partnerProfileRoutes);
   app.route('/v1/partner', partnerOnboardingRoutes);
   app.route('/v1/chefs', availabilityRoutes);

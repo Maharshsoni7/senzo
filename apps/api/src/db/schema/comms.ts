@@ -38,6 +38,12 @@ export const threads = sqliteTable(
   },
   (t) => [
     index('threads_booking_idx').on(t.bookingId),
+    uniqueIndex('one_thread_per_booking')
+      .on(t.bookingId)
+      .where(sql`${t.bookingId} IS NOT NULL`),
+    uniqueIndex('one_thread_per_proposal')
+      .on(t.requestId, t.chefId)
+      .where(sql`${t.requestId} IS NOT NULL`),
     check('threads_subject', sql`${t.bookingId} IS NOT NULL OR ${t.requestId} IS NOT NULL`),
   ],
 );

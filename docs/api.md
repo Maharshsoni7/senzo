@@ -97,6 +97,8 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST | `/threads/:id/messages` | text / photo key; server scans for phone, UPI, "cash" |
 | POST | `/threads/:id/menu-cards/:msgId/accept` | Guest accepts a proposed menu → locks it on the booking |
 | WS | `/ws/threads/:id` · `/ws/bookings/:id` | Durable Object sockets (chat; live booking status, ETA) |
+
+`POST /threads` (open or reopen by `bookingId` or `proposalId`), `GET /threads/:id/messages[?after=]` and `POST /threads/:id/messages` are built (`modules/chat`; migration 0005 makes one thread per booking and per proposal). A booking chat opens once the chef has accepted and takes messages until 24 h after the job; a proposal chat until the requested slot. Only the guest and the chef can read it (404 otherwise). Phone numbers are masked before saving; UPI ids and cash talk are saved as is and returned as `warnings`. Messages page and poll in insert order (`rowid`, since ULIDs made in the same millisecond can sort out of order); reading marks the other side's messages read. The apps poll while a chat is open; the Durable Object socket, photos and menu cards (accept → lock the menu, which changes the price) come later.
 | POST | `/bookings/:id/calls` | Starts an Exotel masked call (24 h before → 24 h after) |
 
 ## Partner app — chefs (`/partner`, C01–C22)

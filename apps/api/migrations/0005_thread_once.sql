@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX `one_thread_per_booking` ON `threads` (`booking_id`) WHERE "threads"."booking_id" IS NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX `one_thread_per_proposal` ON `threads` (`request_id`,`chef_id`) WHERE "threads"."request_id" IS NOT NULL;

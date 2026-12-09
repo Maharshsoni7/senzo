@@ -1743,6 +1743,74 @@ export interface MenuRequest {
   proposals: Proposal[];
 }
 
+export interface OpenThreadBody {
+  /** @minLength 1 */
+  bookingId?: string;
+  /** @minLength 1 */
+  proposalId?: string;
+}
+
+export type ThreadSubject = (typeof ThreadSubject)[keyof typeof ThreadSubject];
+
+export const ThreadSubject = {
+  booking: 'booking',
+  proposal: 'proposal',
+} as const;
+
+export interface Thread {
+  id: string;
+  subject: ThreadSubject;
+  otherName: string;
+  title: string;
+  canSend: boolean;
+}
+
+export type ChatMessageKind = (typeof ChatMessageKind)[keyof typeof ChatMessageKind];
+
+export const ChatMessageKind = {
+  text: 'text',
+  photo: 'photo',
+  menu_card: 'menu_card',
+  system: 'system',
+} as const;
+
+export interface ChatMessage {
+  id: string;
+  mine: boolean;
+  kind: ChatMessageKind;
+  /** @nullable */
+  body: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface MessageList {
+  thread: Thread;
+  items: ChatMessage[];
+}
+
+export type SendMessageResultWarningsItem =
+  (typeof SendMessageResultWarningsItem)[keyof typeof SendMessageResultWarningsItem];
+
+export const SendMessageResultWarningsItem = {
+  phone: 'phone',
+  upi: 'upi',
+  cash: 'cash',
+} as const;
+
+export interface SendMessageResult {
+  message: ChatMessage;
+  warnings: SendMessageResultWarningsItem[];
+}
+
+export interface SendMessageBody {
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
+  body: string;
+}
+
 export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
 
 export const PartnerMeStatus = {
@@ -2185,6 +2253,14 @@ export type GetProposalEarningsParams = {
    * @nullable
    */
   pricePerGuestPaise?: number | null;
+};
+
+export type OpenThread200 = {
+  id: string;
+};
+
+export type ListMessagesParams = {
+  after?: string;
 };
 
 export type GetChefAvailabilityParams = {
@@ -3270,6 +3346,75 @@ export const getMyMenuRequest = async (
   return senzoFetch<MenuRequest>(getGetMyMenuRequestUrl(requestId), {
     ...options,
     method: 'GET',
+  });
+};
+
+export const getOpenThreadUrl = () => {
+  return `/v1/threads`;
+};
+
+/**
+ * @summary Open (or reopen) the chat for a booking or a menu proposal (G15)
+ */
+export const openThread = async (
+  openThreadBody: OpenThreadBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<OpenThread200> => {
+  return senzoFetch<OpenThread200>(getOpenThreadUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(openThreadBody),
+  });
+};
+
+export const getListMessagesUrl = (threadId: string, params?: ListMessagesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/threads/${threadId}/messages?${stringifiedParams}`
+    : `/v1/threads/${threadId}/messages`;
+};
+
+/**
+ * @summary Latest messages, or only newer ones with `after` (G15)
+ */
+export const listMessages = async (
+  threadId: string,
+  params?: ListMessagesParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<MessageList> => {
+  return senzoFetch<MessageList>(getListMessagesUrl(threadId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSendMessageUrl = (threadId: string) => {
+  return `/v1/threads/${threadId}/messages`;
+};
+
+/**
+ * @summary Send a text; phone numbers are masked, UPI and cash talk come back as warnings (G15)
+ */
+export const sendMessage = async (
+  threadId: string,
+  sendMessageBody: SendMessageBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<SendMessageResult> => {
+  return senzoFetch<SendMessageResult>(getSendMessageUrl(threadId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sendMessageBody),
   });
 };
 
