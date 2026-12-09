@@ -334,5 +334,15 @@
     "placeholder": "What did you love? (optional)",
     "submit": "Submit review",
     "pick": "Tap the stars to rate"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "readAll": "Mark all read",
+    "today": "TODAY",
+    "earlier": "EARLIER",
+    "emptyTitle": "Nothing yet",
+    "emptyBody": "Booking updates from your chef will show here.",
+    "unread_one": "Notifications, {{count}} unread",
+    "unread_other": "Notifications, {{count}} unread"
   }
 }

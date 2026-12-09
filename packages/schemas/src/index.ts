@@ -6,6 +6,7 @@ export * from './enums';
 export * from './errors';
 export * from './me';
 export * from './money';
+export * from './notifications';
 export * from './onboarding';
 export * from './partner';
 export * from './quotes';

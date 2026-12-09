@@ -534,6 +534,33 @@ export interface ReviewChefBody {
   text?: string;
 }
 
+export interface Notification {
+  id: string;
+  event: string;
+  title: string;
+  body: string;
+  /** @nullable */
+  deepLink: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface NotificationList {
+  items: Notification[];
+  /** @nullable */
+  nextCursor: string | null;
+  unread: number;
+}
+
+export interface UnreadCount {
+  unread: number;
+}
+
+export interface MarkNotificationsReadBody {
+  /** @maxItems 50 */
+  ids?: string[];
+}
+
 export interface FoodProfile {
   /**
    * @maxItems 10
@@ -1413,6 +1440,15 @@ export const ListMyBookingsScope = {
   past: 'past',
 } as const;
 
+export type ListMyNotificationsParams = {
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
+};
+
 export type PlacesAutocompleteParams = {
   /**
    * @minLength 2
@@ -1734,6 +1770,54 @@ export const reviewChef = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reviewChefBody),
+  });
+};
+
+export const getListMyNotificationsUrl = (params?: ListMyNotificationsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/me/notifications?${stringifiedParams}`
+    : `/v1/me/notifications`;
+};
+
+/**
+ * @summary In-app notifications, newest first, with the unread count (G20)
+ */
+export const listMyNotifications = async (
+  params?: ListMyNotificationsParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<NotificationList> => {
+  return senzoFetch<NotificationList>(getListMyNotificationsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getMarkNotificationsReadUrl = () => {
+  return `/v1/me/notifications/read`;
+};
+
+/**
+ * @summary Mark some notifications read, or all of them when no ids are sent (G20)
+ */
+export const markNotificationsRead = async (
+  markNotificationsReadBody: MarkNotificationsReadBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<UnreadCount> => {
+  return senzoFetch<UnreadCount>(getMarkNotificationsReadUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(markNotificationsReadBody),
   });
 };
 

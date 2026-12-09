@@ -16,6 +16,7 @@ const ICONS = {
   filter: 'M4 6h16M7 12h10M10 18h4',
   check: 'M5 12l5 5 9-10',
   pin: 'M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  bell: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0',
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -8,6 +8,7 @@ import { authRoutes } from './modules/auth/routes';
 import { availabilityRoutes } from './modules/availability/routes';
 import { bookingRoutes } from './modules/bookings/routes';
 import { meRoutes, placesRoutes } from './modules/me/routes';
+import { notificationRoutes } from './modules/notifications/routes';
 import { partnerAvailabilityRoutes } from './modules/availability/partner-routes';
 import { partnerBookingRoutes } from './modules/partner-bookings/routes';
 import { guestReviewRoutes, partnerReviewRoutes } from './modules/reviews/routes';
@@ -71,6 +72,7 @@ export function createApp() {
   app.route('/v1/quotes', quoteRoutes);
   app.route('/v1/bookings', bookingRoutes);
   app.route('/v1/bookings', guestReviewRoutes);
+  app.route('/v1/me/notifications', notificationRoutes);
   app.route('/v1/me', meRoutes);
   app.route('/v1/places', placesRoutes);
   app.route('/v1/uploads', uploadRoutes);

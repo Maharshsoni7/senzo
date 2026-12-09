@@ -39,6 +39,8 @@ Built (`apps/api/src/modules/auth`). Errors: `TURNSTILE_FAILED` 403 · `RATE_LIM
 | GET | `/me/notifications` · POST `/me/notifications/read` | G20 |
 | POST | `/me/data-export` · DELETE `/me` | DPDP access and erasure |
 
+`/me/notifications` is built (`modules/notifications`): newest first, cursor = last id, `limit` ≤ 50, and every page carries the `unread` count; `POST /me/notifications/read` with `ids` marks those (another user's ids are ignored), with no ids marks all, and returns `{ unread }`. Rows come from a cron trigger every minute (`scheduled` in `src/index.ts`) that reads up to 50 unpublished `outbox_events`, writes `in_app` notifications for the guest or chef (copy in `notifications/copy.ts`, English only for now, never containing a code) and marks the events published in the same batch. Push and SMS will go out through a Queue.
+
 ## Discovery (G04, G07, G08, G22)
 
 | Method | Path | Notes |

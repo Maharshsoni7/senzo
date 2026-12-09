@@ -20,6 +20,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LineUp } from '../../features/discovery/LineUp';
 import { useChefs, useDebounced } from '../../features/discovery/useChefs';
+import { useUnreadCount } from '../../features/notifications/queries';
 import { useOnline } from '../../lib/useOnline';
 
 const LOGO_RATIO = 2400 / 646;
@@ -28,6 +29,7 @@ const LOGO_RATIO = 2400 / 646;
 export default function Home() {
   const { t } = useTranslation();
   const online = useOnline();
+  const unread = useUnreadCount().data ?? 0;
   const [q, setQ] = useState('');
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -65,6 +67,16 @@ export default function Home() {
           onPress={() => router.push('/search')}
         />
         <View style={styles.spacer} />
+        <View>
+          <IconButton
+            icon="bell"
+            accessibilityLabel={
+              unread ? t('notifications.unread', { count: unread }) : t('notifications.title')
+            }
+            onPress={() => router.push('/notifications')}
+          />
+          {unread ? <View style={styles.unreadDot} pointerEvents="none" /> : null}
+        </View>
         <IconButton
           icon="user"
           accessibilityLabel={t('home.account')}
@@ -214,6 +226,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.backgroundKitchen },
   top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', gap: 8, zIndex: 5 },
   spacer: { flex: 1 },
+  unreadDot: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: theme.color.primary,
+    borderWidth: 2,
+    borderColor: theme.color.surface,
+  },
   signWrap: { position: 'absolute', alignSelf: 'center', alignItems: 'center', zIndex: 4 },
   wires: { width: 120, height: 20 },
   wire: { position: 'absolute', top: 0, width: 2, height: 22, backgroundColor: '#6F757B' },

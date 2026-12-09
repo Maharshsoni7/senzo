@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Outbox → notifications (G20); push will go through a Queue.
+  "triggers": { "crons": ["* * * * *"] },
   "vars": { "ENVIRONMENT": "development" },
   "d1_databases": [
     {
