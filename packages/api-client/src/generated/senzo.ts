@@ -922,6 +922,10 @@ export interface PartnerBookingDetail {
   doneAt: string | null;
   /** @nullable */
   completedAt: string | null;
+  /** @nullable */
+  atDoorAt: string | null;
+  /** @nullable */
+  noShowFrom: string | null;
   items: PartnerBookingDetailItemsItem[];
   foodProfile: PartnerBookingDetailFoodProfile;
   /** @nullable */
@@ -961,6 +965,19 @@ export interface StartJobBody {
 export interface FinishJobBody {
   /** @pattern ^\d{4}$ */
   otp: string;
+}
+
+export interface DoorLogBody {
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  lat: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  lng: number;
 }
 
 export type RateGuestBodyTagsItem =
@@ -2072,6 +2089,43 @@ export const finishJob = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(finishJobBody),
+  });
+};
+
+export const getLogAtDoorUrl = (bookingId: string) => {
+  return `/v1/partner/bookings/${bookingId}/door-log`;
+};
+
+/**
+ * @summary I'm at the door: starts the 30-minute no-show wait; location is read once (C14)
+ */
+export const logAtDoor = async (
+  bookingId: string,
+  doorLogBody: DoorLogBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerBookingDetail> => {
+  return senzoFetch<PartnerBookingDetail>(getLogAtDoorUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(doorLogBody),
+  });
+};
+
+export const getMarkGuestNoShowUrl = (bookingId: string) => {
+  return `/v1/partner/bookings/${bookingId}/no-show`;
+};
+
+/**
+ * @summary Guest never answered: allowed 30 min after the door log (C14)
+ */
+export const markGuestNoShow = async (
+  bookingId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerBookingDetail> => {
+  return senzoFetch<PartnerBookingDetail>(getMarkGuestNoShowUrl(bookingId), {
+    ...options,
+    method: 'POST',
   });
 };
 

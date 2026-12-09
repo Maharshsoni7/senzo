@@ -118,6 +118,7 @@
     "job.home",
     "job.gateNotes",
     "job.rateGuest",
+    "job.noAnswer",
     "past.title",
     "past.stats",
     "past.statsNoRating",
@@ -246,7 +247,18 @@
     "rateGuest.block",
     "rateGuest.blockBody",
     "rateGuest.submit",
-    "rateGuest.pick"
+    "rateGuest.pick",
+    "noShow.title",
+    "noShow.imAtDoor",
+    "noShow.doorHint",
+    "noShow.logFirst",
+    "noShow.atDoor",
+    "noShow.ofWait",
+    "noShow.after30",
+    "noShow.mark",
+    "noShow.recorded",
+    "noShow.fee",
+    "noShow.dispute"
   ],
   "common": {
     "back": "Back",
@@ -382,7 +394,8 @@
     "youGet": "You get",
     "home": "Back to home",
     "gateNotes": "Entry: {{notes}}",
-    "rateGuest": "Rate {{name}}"
+    "rateGuest": "Rate {{name}}",
+    "noAnswer": "Guest not answering?"
   },
   "past": {
     "title": "Past jobs",
@@ -536,5 +549,18 @@
     "blockBody": "They won’t be told",
     "submit": "Submit",
     "pick": "Tap the stars to rate"
+  },
+  "noShow": {
+    "title": "Guest not responding",
+    "imAtDoor": "I'm at the door",
+    "doorHint": "We log the time with one location read, so you can show you waited.",
+    "logFirst": "Tap the button when you reach the door. The 30-minute wait starts then (or at your arrival time, if you are early).",
+    "atDoor": "Arrived at the door",
+    "ofWait": "of 30:00 wait",
+    "after30": "Available after 30 min",
+    "mark": "Mark guest as no-show",
+    "recorded": "NO-SHOW RECORDED",
+    "fee": "No-show fee (50% of your earnings) comes with your next payout. You are free to leave.",
+    "dispute": "The guest can dispute within 24 hrs. Your door log is the evidence."
   }
 }

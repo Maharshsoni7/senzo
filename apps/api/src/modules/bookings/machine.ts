@@ -39,7 +39,7 @@ type Rule = {
 };
 
 const ARRIVAL_BEFORE_SLOT = 2 * HOUR;
-const NO_SHOW_WAIT = 30 * 60_000;
+export const NO_SHOW_WAIT = 30 * 60_000;
 const ON_MY_WAY_WINDOW = 4 * HOUR;
 
 export const arrivalAt = (b: Pick<BookingForMachine, 'date' | 'slot'>) =>

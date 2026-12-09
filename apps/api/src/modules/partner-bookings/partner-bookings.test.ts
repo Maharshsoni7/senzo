@@ -7,7 +7,7 @@ import { buildData } from '../../../seed/data';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
 import { bookingEvents, bookings, chefs, jobChecks, jobOtps } from '../../db/schema';
-import { addressUnlocked, partnerScopeOf } from './service';
+import { addressUnlocked, noShowFrom, partnerScopeOf } from './service';
 
 const db = createDb(env.DB);
 const app = createApp();
@@ -233,7 +233,87 @@ describe('start code lock (SZ-1052, lunch 20 Dec)', () => {
   });
 });
 
+describe('guest not responding (C14) on SZ-1052, arrive by 10:30 AM IST', () => {
+  type Door = Detail & { atDoorAt: string | null; noShowFrom: string | null };
+  const door = (body?: unknown) =>
+    call<Door>(
+      'POST',
+      `/v1/partner/bookings/${ids.bookings.sz1052}/door-log`,
+      ids.users.ananya,
+      body,
+    );
+  const noShow = () =>
+    call<Door>('POST', `/v1/partner/bookings/${ids.bookings.sz1052}/no-show`, ids.users.ananya);
+  let shareBefore: number;
+
+  it('needs the door logged before a no-show', async () => {
+    at('2026-12-20T05:40:00Z');
+    shareBefore = (await ananya('GET', `/${ids.bookings.sz1052}`)).body.earningsPaise;
+    const res = await noShow();
+    expect(res.status).toBe(409);
+    expect(res.body.detail).toMatch(/at the door/);
+  });
+
+  it('logs the door only in the job window, with a location, and only once', async () => {
+    at('2026-12-20T03:00:00Z');
+    expect((await door({ lat: 23.03, lng: 72.52 })).status).toBe(409);
+    at('2026-12-20T04:30:00Z');
+    expect((await door({})).status).toBe(400);
+    expect(
+      (
+        await call(
+          'POST',
+          `/v1/partner/bookings/${ids.bookings.sz1052}/door-log`,
+          ids.users.rohan,
+          {
+            lat: 23.03,
+            lng: 72.52,
+          },
+        )
+      ).status,
+    ).toBe(404);
+
+    const first = await door({ lat: 23.03, lng: 72.52 });
+    expect(first.status).toBe(200);
+    expect(first.body.atDoorAt).toBe('2026-12-20T04:30:00.000Z');
+    // Early at the door: the wait counts from the 5:00 UTC arrival time.
+    expect(first.body.noShowFrom).toBe('2026-12-20T05:30:00.000Z');
+
+    at('2026-12-20T04:45:00Z');
+    expect((await door({ lat: 23.03, lng: 72.52 })).body.atDoorAt).toBe('2026-12-20T04:30:00.000Z');
+  });
+
+  it('marks the no-show after 30 minutes; the chef keeps half their earnings', async () => {
+    at('2026-12-20T05:29:59Z');
+    expect((await noShow()).status).toBe(409);
+
+    at('2026-12-20T05:30:00Z');
+    const res = await noShow();
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ state: 'no_show', noShowFrom: null });
+    expect(res.body.earningsPaise).toBe(shareBefore / 2);
+    expect(
+      (await call<GuestBooking>('GET', `/v1/bookings/${ids.bookings.sz1052}`, ids.users.krupa)).body
+        .state,
+    ).toBe('no_show');
+  });
+
+  it('refuses a second no-show or door log', async () => {
+    expect((await noShow()).status).toBe(409);
+    expect((await door({ lat: 23.03, lng: 72.52 })).status).toBe(409);
+  });
+});
+
 describe('rules', () => {
+  it('counts the no-show wait from the arrival time or a later door log', () => {
+    const job = { date: '2026-12-20', slot: 'lunch' as const };
+    const arrival = Date.parse('2026-12-20T05:00:00Z');
+    const half = 30 * 60_000;
+    expect(noShowFrom(job, null)).toBeNull();
+    expect(noShowFrom(job, arrival - 600_000)).toBe(arrival + half);
+    expect(noShowFrom(job, arrival + 600_000)).toBe(arrival + 600_000 + half);
+  });
+
   const base = { acceptedAt: 1, completedAt: null, date: '2026-12-19', slot: 'dinner' as const };
   const serving = Date.parse('2026-12-19T14:00:00Z');
   const day = 86_400_000;
@@ -323,7 +403,7 @@ describe('past jobs (C16)', () => {
       expect.arrayContaining(['SZ-C1', 'SZ-C2', 'SZ-C3', 'SZ-1048']),
     );
     expect((await past('&outcome=completed')).map((b) => b.code)).toContain('SZ-1042');
-    expect(await past('&outcome=no_show')).toEqual([]);
+    expect((await past('&outcome=no_show')).map((b) => b.code)).toEqual(['SZ-1052']);
     expect((await past('&outcome=completed&limit=1')).length).toBe(1);
   });
 

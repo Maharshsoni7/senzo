@@ -4,6 +4,8 @@ import {
   getPartnerBooking,
   getPartnerMe,
   listPartnerBookings,
+  logAtDoor,
+  markGuestNoShow,
   startJob,
   type PartnerBookingDetail,
   type PartnerBookingSummary,
@@ -16,6 +18,7 @@ import type { ReactElement } from 'react';
 import Home from '../app/(tabs)/index';
 import StartScreen from '../app/job/[id]/start';
 import Finish from '../app/job/[id]/finish';
+import NoShow from '../app/job/[id]/no-show';
 import Request from '../app/request/[id]';
 import { screenFor, timeLeft } from '../features/jobs/format';
 
@@ -26,6 +29,8 @@ jest.mock('@senzo/api-client', () => ({
   getPartnerMe: jest.fn(),
   acceptBooking: jest.fn(),
   startJob: jest.fn(),
+  logAtDoor: jest.fn(),
+  markGuestNoShow: jest.fn(),
 }));
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(),
@@ -71,6 +76,8 @@ const detail = (over: Partial<PartnerBookingDetail> = {}): PartnerBookingDetail 
   startedAt: null,
   doneAt: null,
   completedAt: null,
+  atDoorAt: null,
+  noShowFrom: null,
   items: [],
   foodProfile: { allergies: ['peanut'], jainCount: 4, noOnionGarlic: false, notes: null },
   kitchen: null,
@@ -240,6 +247,60 @@ describe('Finish (C08)', () => {
   });
 });
 
+describe('Guest not responding (C14)', () => {
+  const minutes = (n: number) => new Date(Date.now() + n * 60_000).toISOString();
+
+  it('logs the door with one location read', async () => {
+    jest.mocked(getPartnerBooking).mockResolvedValue(detail({ state: 'confirmed' }));
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValue({
+      granted: true,
+    } as never);
+    jest.mocked(Location.getCurrentPositionAsync).mockResolvedValue({
+      coords: { latitude: 23.03, longitude: 72.52 },
+    } as never);
+    jest
+      .mocked(logAtDoor)
+      .mockResolvedValue(
+        detail({ state: 'confirmed', atDoorAt: minutes(0), noShowFrom: minutes(30) }),
+      );
+    await renderWithQuery(<NoShow />);
+    await fireEvent.press(await screen.findByRole('button', { name: "I'm at the door" }, wait));
+    expect(await screen.findByText('Arrived at the door', {}, wait)).toBeTruthy();
+    expect(logAtDoor).toHaveBeenCalledWith('bk_sz1052', { lat: 23.03, lng: 72.52 });
+  });
+
+  it('keeps the no-show button off until the 30 minutes are up', async () => {
+    jest
+      .mocked(getPartnerBooking)
+      .mockResolvedValue(
+        detail({ state: 'confirmed', atDoorAt: minutes(-10), noShowFrom: minutes(20) }),
+      );
+    await renderWithQuery(<NoShow />);
+    const button = await screen.findByRole('button', { name: 'Available after 30 min' }, wait);
+    await fireEvent.press(button);
+    expect(markGuestNoShow).not.toHaveBeenCalled();
+    expect(screen.getByText('10:00')).toBeTruthy();
+  });
+
+  it('marks the no-show and shows the fee', async () => {
+    jest
+      .mocked(getPartnerBooking)
+      .mockResolvedValue(
+        detail({ state: 'confirmed', atDoorAt: minutes(-31), noShowFrom: minutes(-1) }),
+      );
+    jest
+      .mocked(markGuestNoShow)
+      .mockResolvedValue(detail({ state: 'no_show', earningsPaise: 592_560 }));
+    await renderWithQuery(<NoShow />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: 'Mark guest as no-show' }, wait),
+    );
+    expect(await screen.findByText('NO-SHOW RECORDED', {}, wait)).toBeTruthy();
+    expect(screen.getByText('₹5,925.60')).toBeTruthy();
+    expect(markGuestNoShow).toHaveBeenCalledWith('bk_sz1052');
+  });
+});
+
 describe('format', () => {
   it('opens each booking on the screen for its stage', () => {
     const at = (
@@ -251,6 +312,7 @@ describe('format', () => {
     expect(at('confirmed', 'on_the_way')).toBe('/job/[id]/start');
     expect(at('in_progress')).toBe('/job/[id]/cooking');
     expect(at('in_progress', 'awaiting_finish')).toBe('/job/[id]/finish');
+    expect(at('no_show')).toBe('/job/[id]/no-show');
   });
 
   it('counts down to the answer deadline', () => {

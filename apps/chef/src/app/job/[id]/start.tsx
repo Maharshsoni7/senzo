@@ -1,22 +1,14 @@
 import type { PartnerBookingDetail } from '@senzo/api-client';
 import { Text } from '@senzo/ui';
-import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { CodeEntry } from '../../../features/jobs/CodeEntry';
 import { jobErrorMessage } from '../../../features/jobs/format';
 import { JobScreen, jobStyles } from '../../../features/jobs/JobScreen';
+import { readLocationOnce } from '../../../features/jobs/location';
 import { useStart } from '../../../features/jobs/queries';
-
-/** The one location read per job (business rules §3): foreground, at the door, never stored on the phone. */
-async function readLocationOnce() {
-  const { granted } = await Location.requestForegroundPermissionsAsync();
-  if (!granted) return null;
-  const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-  return { lat: pos.coords.latitude, lng: pos.coords.longitude };
-}
 
 function Start({ b }: { b: PartnerBookingDetail }) {
   const { t } = useTranslation();
@@ -82,6 +74,16 @@ function Start({ b }: { b: PartnerBookingDetail }) {
       >
         {message}
       </Text>
+      <Pressable
+        accessibilityRole="link"
+        hitSlop={12}
+        onPress={() => router.push({ pathname: '/job/[id]/no-show', params: { id: b.id } })}
+        style={styles.noAnswer}
+      >
+        <Text variant="small" weight="bold" tone="secondary" style={jobStyles.center}>
+          {t('job.noAnswer')}
+        </Text>
+      </Pressable>
     </>
   );
 }
@@ -93,4 +95,5 @@ export default function StartScreen() {
 
 const styles = StyleSheet.create({
   head: { marginTop: 44, gap: 6 },
+  noAnswer: { alignSelf: 'center', paddingVertical: 8 },
 });

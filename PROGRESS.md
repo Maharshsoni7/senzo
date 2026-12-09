@@ -69,7 +69,8 @@ Last updated: 9 Dec 2026
 - ⬜ `/ws/bookings/:id` live socket (replaces polling)
 - ✅ Chef job API (`modules/partner-bookings`, `requireChef`): requests / upcoming / past, detail with address unlock window, accept (allergy tick, live chef), decline, on my way, start (code + one location read, distance stored), done (finish code + Workflow signal), finish. Wrong codes count immediately, 5th locks. Start-code window provisional (1 h before arrival → 1 h after serving). Seed: SZ-1052 request from Krupa to Ananya (20 Dec lunch)
 - ✅ Chef app (Senzo Partner) slice 1: same setup as guest (session, query cache, API client, i18n, jest), screens C11 login, C04 home, C05 request + allergy tick, C13 on my way (ETA, Open in Maps, no map), C06 start code keypad + one location read (`expo-location`), C07 cooking timer, C08 finish code + receipt; job screens open from cache offline; 9 jest tests. G11/G12 restyled to their mockups; `Ticket` added to `packages/ui`
-- ⬜ Door log + no-show (C14), chef earnings summary on C04
+- ✅ Door log + no-show (C14)
+- ⬜ Chef earnings summary on C04
 - ⬜ Turnstile widget in the app (dev API accepts any token)
 - ✅ KitchenBg (full + header strip) and DishArt ported from the mockups into `packages/ui` (`useKitchenScale()` maps mockup y-coordinates to the screen); applied to G02, G03, G04, G07, G11, G12, G22 and C04–C08. `dishArtFor()` picks plate + colour from the dish name until the API has artwork
 - ✅ Chef look: `chefs.figure` (migration 0002, expand only), seeded from the mockups with a back-fill for existing rows, returned on cards, profile and guest bookings; apps use `lookOf()`
@@ -126,7 +127,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | C09 | Earnings & withdraw 💳 | last | 🟡 ledger built | ⬜ |
 | C10 | Availability calendar | 4 | ✅ GET / PUT /partner/availability | ✅ |
 | C12 | Edit profile + bank (bank 💳) | 4 | ⬜ | ⬜ |
-| C14 | Guest not responding | 4 | 🟡 state machine built; routes ⬜ | ⬜ |
+| C14 | Guest not responding | 4 | ✅ door-log, no-show (refund 💳) | ✅ (calls wait for Exotel) |
 | C15 | Rate the guest | 4 | ✅ rate-guest | ✅ |
 | C16 | Past jobs | 4 | ✅ /partner/bookings?scope=past&outcome=, /partner/me | ✅ |
 | C17 | Payout failed 💳 | last | ⬜ | ⬜ |
@@ -178,3 +179,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **6 Dec 2026** — R2 needs a card on the Cloudflare account, so photos now go to **Workers KV** (`MEDIA_KV`, namespace `senzo-media-dev`) behind `src/lib/media.ts`, which uses R2 instead as soon as a `MEDIA` bucket is bound (D22). Same upload API, limits and app code. KV free-plan limits: 1 GB, 100k reads and 1k writes (uploads + deletes) a day; a new photo can take up to ~60 s to appear in other regions. Switch plan: P4 under Open decisions.
 - **6 Dec 2026** — Rate & review: G13 (guest rates the chef from G12 once the job is finished; review shows on G07 and moves the chef's average) and C15 (chef rates the guest privately from C08: stars, 7 tags, private note, "don't match me again"). Migration 0003 adds a unique index so each booking gets one review per side. Shared `StarRating` in `packages/ui`. Not yet: the G13 tip row (payments), a "Rate" chip on G11 past items (summary has no review flag), and enforcing `doNotMatch` (needs G23 matching and checkout).
 - **9 Dec 2026** — G11 past bookings show "Rate" instead of "Book again" until the guest rates the job; booking summaries gained `reviewed` (the guest's own review only). The detail query aliases the flag because D1 keys `db.batch()` columns by name and a bare `reviews.id` shifted the address fields. Senzo Partner login/verify use a fixed `partnerLook` instead of hashing the old `chef_ananya` id.
+- **9 Dec 2026** — C14 Guest not responding (Senzo Partner), opened from "Guest not answering?" on C06. API: `POST /partner/bookings/:id/door-log` records the first "I'm at the door" with one location read (start-code window only; repeats keep the first time); `POST /…/no-show` needs that log and 30 min since the later of the arrival time and the door log, then goes through `transition()`. The detail carries `atDoorAt` and `noShowFrom` so the countdown matches the server. Chef sees the 50% no-show fee via `chefEarningsPaise()`. Not yet: the guest refund and ledger lines (payments), calls and "Call support" (Exotel), the system no-show flag opening C14, and guest disputes within 24 h.

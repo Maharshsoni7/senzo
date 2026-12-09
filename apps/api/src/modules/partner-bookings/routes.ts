@@ -2,6 +2,7 @@ import { createRoute, z } from '@hono/zod-openapi';
 import {
   AcceptBookingBody,
   DeclineBookingBody,
+  DoorLogBody,
   FinishJobBody,
   OnMyWayBody,
   PartnerBookingDetail,
@@ -213,6 +214,49 @@ export const partnerBookingRoutes = createRouter()
           c.get('chefId')!,
           c.req.valid('param').bookingId,
           c.req.valid('json').otp,
+        ),
+        200,
+      ),
+  )
+  .openapi(
+    createRoute({
+      method: 'post',
+      path: '/{bookingId}/door-log',
+      operationId: 'logAtDoor',
+      summary: "I'm at the door: starts the 30-minute no-show wait; location is read once (C14)",
+      ...guarded,
+      request: { params, ...body(DoorLogBody) },
+      responses: action,
+    }),
+    async (c) =>
+      c.json(
+        await partner.logAtDoor(
+          c.get('db'),
+          c.env,
+          c.get('chefId')!,
+          c.req.valid('param').bookingId,
+          c.req.valid('json'),
+        ),
+        200,
+      ),
+  )
+  .openapi(
+    createRoute({
+      method: 'post',
+      path: '/{bookingId}/no-show',
+      operationId: 'markGuestNoShow',
+      summary: 'Guest never answered: allowed 30 min after the door log (C14)',
+      ...guarded,
+      request: { params },
+      responses: action,
+    }),
+    async (c) =>
+      c.json(
+        await partner.markNoShow(
+          c.get('db'),
+          c.env,
+          c.get('chefId')!,
+          c.req.valid('param').bookingId,
         ),
         200,
       ),

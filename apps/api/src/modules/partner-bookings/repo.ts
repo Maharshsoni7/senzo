@@ -1,4 +1,4 @@
-import { and, eq, inArray, max, notInArray, sum } from 'drizzle-orm';
+import { and, eq, inArray, max, min, notInArray, sum } from 'drizzle-orm';
 import type { Db } from '../../db';
 import {
   addresses,
@@ -7,6 +7,7 @@ import {
   bookings,
   chefs,
   foodProfiles,
+  jobChecks,
   kitchenChecks,
   reviews,
   setMenus,
@@ -50,7 +51,7 @@ export async function chefBooking(db: Db, chefId: string, bookingId: string) {
   const row = rows[0];
   if (!row) return null;
 
-  const [address, items, profile, kitchen] = await db.batch([
+  const [address, items, profile, kitchen, door] = await db.batch([
     db
       .select({
         area: addresses.area,
@@ -85,6 +86,10 @@ export async function chefBooking(db: Db, chefId: string, bookingId: string) {
       })
       .from(kitchenChecks)
       .where(eq(kitchenChecks.bookingId, bookingId)),
+    db
+      .select({ at: min(jobChecks.at) })
+      .from(jobChecks)
+      .where(and(eq(jobChecks.bookingId, bookingId), eq(jobChecks.kind, 'door_wait'))),
   ]);
   return {
     ...row,
@@ -92,6 +97,7 @@ export async function chefBooking(db: Db, chefId: string, bookingId: string) {
     items,
     profile: profile[0] ?? null,
     kitchen: kitchen[0] ?? null,
+    atDoorAt: door[0]?.at ?? null,
   };
 }
 

@@ -66,6 +66,10 @@ export const PartnerBookingDetail = PartnerBookingSummary.extend({
   startedAt: z.iso.datetime().nullable(),
   doneAt: z.iso.datetime().nullable(),
   completedAt: z.iso.datetime().nullable(),
+  /** First "I'm at the door" log (C14). */
+  atDoorAt: z.iso.datetime().nullable(),
+  /** When the chef may mark a guest no-show; null until the door is logged. */
+  noShowFrom: z.iso.datetime().nullable(),
   items: z.array(z.object({ course: z.string().nullable(), dishName: z.string() })),
   foodProfile: z.object({
     allergies: z.array(z.string()),
@@ -115,6 +119,10 @@ export const StartJobBody = z
   .meta({ id: 'StartJobBody' });
 
 export const FinishJobBody = z.object({ otp: JobCode }).meta({ id: 'FinishJobBody' });
+
+export const DoorLogBody = z
+  .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
+  .meta({ id: 'DoorLogBody' });
 
 export const PartnerMe = z
   .object({

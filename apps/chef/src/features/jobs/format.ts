@@ -35,6 +35,7 @@ export function screenFor(b: Pick<PartnerBookingSummary, 'id' | 'state' | 'subSt
   if (b.state === 'completed' || b.state === 'paid_out') {
     return { pathname: '/job/[id]/finish', params };
   }
+  if (b.state === 'no_show') return { pathname: '/job/[id]/no-show', params };
   return { pathname: '/request/[id]', params };
 }
 

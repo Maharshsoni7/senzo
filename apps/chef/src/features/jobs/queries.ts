@@ -6,6 +6,8 @@ import {
   getMyAvailability,
   getPartnerMe,
   listPartnerBookings,
+  logAtDoor,
+  markGuestNoShow,
   markJobDone,
   markOnMyWay,
   rateGuest,
@@ -68,6 +70,9 @@ export const useStart = (id: string) =>
   useJobAction(id, (body: { otp: string; lat: number; lng: number }) => startJob(id, body));
 export const useMarkDone = (id: string) => useJobAction(id, () => markJobDone(id));
 export const useFinish = (id: string) => useJobAction(id, (otp: string) => finishJob(id, { otp }));
+export const useAtDoor = (id: string) =>
+  useJobAction(id, (at: { lat: number; lng: number }) => logAtDoor(id, at));
+export const useNoShow = (id: string) => useJobAction(id, () => markGuestNoShow(id));
 
 export const useMyAvailability = (month: string) =>
   useQuery({

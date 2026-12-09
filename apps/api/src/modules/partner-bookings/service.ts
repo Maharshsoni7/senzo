@@ -3,6 +3,7 @@ import type {
   PartnerBookingListQuery,
   PartnerBookingScope,
   PartnerJobOutcome,
+  Slot,
 } from '@senzo/schemas';
 import { JOB_OTP } from '../../config/policy';
 import type { Db } from '../../db';
@@ -14,7 +15,7 @@ import { decryptField } from '../../lib/crypto';
 import { distanceKm } from '../../lib/geo';
 import { log } from '../../lib/log';
 import { slotStartsAt } from '../../lib/time';
-import { arrivalAt } from '../bookings/machine';
+import { arrivalAt, NO_SHOW_WAIT } from '../bookings/machine';
 import { chefEarningsPaise } from '../bookings/policy';
 import { checkJobOtp, finishWindow, jobOtpInsert, startWindow } from '../bookings/otp';
 import { JOB_DONE, signalBooking } from '../bookings/signals';
@@ -150,6 +151,8 @@ export async function getChefBooking(
     startedAt: iso(b.startedAt),
     doneAt: iso(b.doneAt),
     completedAt: iso(b.completedAt),
+    atDoorAt: iso(row.atDoorAt),
+    noShowFrom: b.state === 'confirmed' ? iso(noShowFrom(b, row.atDoorAt)) : null,
     items: row.items,
     foodProfile: {
       allergies: profile?.allergies ?? [],
@@ -255,6 +258,60 @@ export async function startJob(
       }),
     ],
   });
+  return getChefBooking(db, env, chefId, bookingId, now);
+}
+
+/** 30 min at the door, counted from the arrival time if the chef got there early. */
+export const noShowFrom = (b: { date: string; slot: Slot }, atDoorAt: number | null) =>
+  atDoorAt === null ? null : Math.max(arrivalAt(b), atDoorAt) + NO_SHOW_WAIT;
+
+/** C14. Repeat taps keep the first time, which is what the wait counts from. */
+export async function logAtDoor(
+  db: Db,
+  env: FieldKey,
+  chefId: string,
+  bookingId: string,
+  at: { lat: number; lng: number },
+  now = Date.now(),
+) {
+  const { booking, atDoorAt } = await load(db, chefId, bookingId);
+  if (booking.state !== 'confirmed') {
+    throw new AppError(
+      'INVALID_TRANSITION',
+      409,
+      `Can't wait at the door of a ${booking.state} booking`,
+    );
+  }
+  const { validFrom, validTo } = startWindow(booking);
+  if (now < validFrom || now > validTo) {
+    throw new AppError('INVALID_TRANSITION', 409, 'Not the time of this job');
+  }
+  if (atDoorAt === null) {
+    await db
+      .insert(jobChecks)
+      .values({ bookingId, kind: 'door_wait', lat: at.lat, lng: at.lng, at: now });
+  }
+  return getChefBooking(db, env, chefId, bookingId, now);
+}
+
+/** C14. Refund and the chef's 50% fee follow from the outbox once payments exist. */
+export async function markNoShow(
+  db: Db,
+  env: FieldKey,
+  chefId: string,
+  bookingId: string,
+  now = Date.now(),
+) {
+  const { booking, atDoorAt } = await load(db, chefId, bookingId);
+  const from = noShowFrom(booking, atDoorAt);
+  if (booking.state === 'confirmed') {
+    if (from === null) {
+      throw new AppError('INVALID_TRANSITION', 409, 'Tap "I\'m at the door" first');
+    }
+    if (now < from)
+      throw new AppError('INVALID_TRANSITION', 409, 'Wait 30 minutes at the door first');
+  }
+  await transition(db, bookingId, { type: 'no_show_marked' }, chef(chefId), { now });
   return getChefBooking(db, env, chefId, bookingId, now);
 }
 
