@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBooking } from '../../../features/bookings/queries';
+import { SosButton } from '../../../features/bookings/SosButton';
 import {
   dayLabel,
   stageOf,
@@ -199,6 +200,26 @@ export default function LiveBooking() {
               title={t('rate.cta', { name: b.chef.displayName.split(' ')[0] })}
               onPress={() => router.push({ pathname: '/booking/[id]/rate', params: { id: b.id } })}
             />
+          ) : null}
+          {stage === 'on_the_way' || stage === 'cooking' || stage === 'done' ? (
+            <SosButton bookingId={b.id} />
+          ) : null}
+          {stage === 'cooking' ||
+          stage === 'done' ||
+          stage === 'finished' ||
+          stage === 'no_show' ? (
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={12}
+              style={styles.changeLink}
+              onPress={() =>
+                router.push({ pathname: '/booking/[id]/report', params: { id: b.id } })
+              }
+            >
+              <Text variant="small" weight="bold" tone="secondary" style={styles.center}>
+                {t('report.link')}
+              </Text>
+            </Pressable>
           ) : null}
           {stage === 'waiting' || stage === 'booked' ? (
             <Pressable

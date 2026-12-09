@@ -130,6 +130,15 @@ export function messagesFor(
         { to: 'chef', title: `Job ${soon}: ${b.guestName}`, body: at, deepLink: job },
       ];
     }
+    case 'booking.disputed':
+      return [
+        {
+          to: 'chef',
+          title: `${b.guestName} reported a problem on ${b.code}`,
+          body: 'Your payment is on hold until support decides. Support may call you.',
+          deepLink: request,
+        },
+      ];
     case 'booking.reschedule_requested': {
       const to = extra.date && extra.slot ? when.format(slotStartsAt(extra.date, extra.slot)) : '';
       return [

@@ -394,5 +394,37 @@
     "alreadyMoved": "This booking has already been moved once.",
     "lastDeclined": "{{name}} couldn’t do the time you asked for. You can ask for another.",
     "lastExpired": "{{name}} didn’t answer in 2 hours, so your booking kept its time. You can ask again."
+  },
+  "report": {
+    "link": "Report a problem",
+    "title": "Report a problem",
+    "holdWarning": "Don’t share your finish OTP yet. Your payment stays on hold until this is sorted.",
+    "unsafe": "Feel unsafe?",
+    "what": "What went wrong?",
+    "more": "Tell us more",
+    "placeholder": "What happened? (optional)",
+    "category": {
+      "food": "Food quality",
+      "hygiene": "Hygiene",
+      "damage": "Kitchen damage",
+      "cash_request": "Asked to pay in cash",
+      "safety": "Behaviour / safety",
+      "other": "Other"
+    },
+    "send": "Send report",
+    "ticket": "TICKET {{code}}",
+    "onIt": "We’re on it",
+    "callBack": "A support person will call you within 15 minutes. {{name}}’s payment is on hold until it’s resolved.",
+    "payment": "Payment",
+    "onHold": "On hold · {{amount}}",
+    "tooLate": "Reports close 24 hours after the job."
+  },
+  "sos": {
+    "button": "SOS",
+    "title": "Get help now",
+    "call112": "Call 112",
+    "alertSupport": "Alert Senzo support",
+    "sent": "Support has been alerted and will call you.",
+    "failed": "Couldn’t reach Senzo. Call 112 if you are in danger."
   }
 }

@@ -10,4 +10,5 @@ export * from './notifications';
 export * from './onboarding';
 export * from './partner';
 export * from './quotes';
+export * from './reports';
 export * from './reviews';

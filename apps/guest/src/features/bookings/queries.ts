@@ -2,11 +2,13 @@ import {
   cancelMyBooking,
   getCancellationQuote,
   getMyBooking,
+  raiseSos,
+  reportProblem,
   listMyBookings,
   rescheduleMyBooking,
   reviewChef,
 } from '@senzo/api-client';
-import type { BookingScope } from '@senzo/schemas';
+import type { BookingScope, ReportBody } from '@senzo/schemas';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isLive, stageOf } from './stage';
 
@@ -72,3 +74,17 @@ export function useRescheduleBooking(id: string) {
     onSuccess: (booking) => client.setQueryData(['booking', id], booking),
   });
 }
+
+export function useReportProblem(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ReportBody) => reportProblem(id, body),
+    onSuccess: ({ booking }) => {
+      client.setQueryData(['booking', id], booking);
+      void client.invalidateQueries({ queryKey: ['bookings'] });
+    },
+  });
+}
+
+export const useSos = (id: string) =>
+  useMutation({ mutationFn: (at: { lat?: number; lng?: number }) => raiseSos(id, at) });

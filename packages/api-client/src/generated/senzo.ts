@@ -615,6 +615,45 @@ export interface ReviewChefBody {
   text?: string;
 }
 
+export interface ReportResult {
+  code: string;
+  booking: BookingDetail;
+}
+
+export type ReportBodyCategory = (typeof ReportBodyCategory)[keyof typeof ReportBodyCategory];
+
+export const ReportBodyCategory = {
+  food: 'food',
+  hygiene: 'hygiene',
+  damage: 'damage',
+  cash_request: 'cash_request',
+  safety: 'safety',
+  other: 'other',
+} as const;
+
+export interface ReportBody {
+  category: ReportBodyCategory;
+  /** @maxLength 1000 */
+  details?: string;
+}
+
+export interface SosResult {
+  at: string;
+}
+
+export interface SosBody {
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  lat?: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  lng?: number;
+}
+
 export interface Notification {
   id: string;
   event: string;
@@ -1911,6 +1950,46 @@ export const reviewChef = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reviewChefBody),
+  });
+};
+
+export const getReportProblemUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/reports`;
+};
+
+/**
+ * @summary Report a problem; the payout stays on hold until support decides (G19)
+ */
+export const reportProblem = async (
+  bookingId: string,
+  reportBody: ReportBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<ReportResult> => {
+  return senzoFetch<ReportResult>(getReportProblemUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reportBody),
+  });
+};
+
+export const getRaiseSosUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/sos`;
+};
+
+/**
+ * @summary Alert Senzo support during a job, with location if the guest allows it (G19)
+ */
+export const raiseSos = async (
+  bookingId: string,
+  sosBody: SosBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<SosResult> => {
+  return senzoFetch<SosResult>(getRaiseSosUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sosBody),
   });
 };
 
