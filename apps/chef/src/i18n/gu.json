@@ -376,7 +376,18 @@
     "requests.proposal.expired",
     "requests.proposal.withdrawn",
     "requests.proposal.chosen",
-    "requests.proposal.sent"
+    "requests.proposal.sent",
+    "chat.title",
+    "chat.notice",
+    "chat.placeholder",
+    "chat.send",
+    "chat.closed",
+    "chat.withChef",
+    "chat.withGuest",
+    "chat.warning.phone",
+    "chat.warning.upi",
+    "chat.warning.cash",
+    "chat.warning.failed"
   ],
   "common": {
     "back": "Back",
@@ -817,6 +828,21 @@
       "withdrawn": "Withdrawn",
       "chosen": "The guest chose your menu",
       "sent": ""
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "notice": "Numbers are hidden · keep payments in the app",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "closed": "This chat has closed.",
+    "withChef": "Chat with {{name}}",
+    "withGuest": "Chat with guest",
+    "warning": {
+      "phone": "Phone numbers are hidden in chat. Use the in-app call instead.",
+      "upi": "Please don’t pay outside Senzo. Payments in the app are protected.",
+      "cash": "Please don’t pay in cash. Payments in the app are protected.",
+      "failed": "Couldn’t send. Check your connection and try again."
     }
   }
 }

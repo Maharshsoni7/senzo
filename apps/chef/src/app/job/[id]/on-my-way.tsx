@@ -8,6 +8,7 @@ import { jobErrorMessage, timeLabel } from '../../../features/jobs/format';
 import { addressLine, JobScreen, jobStyles } from '../../../features/jobs/JobScreen';
 import { useOnMyWay } from '../../../features/jobs/queries';
 import { RescheduleCard } from '../../../features/jobs/RescheduleCard';
+import { ChatButton } from '../../../features/chat/ChatButton';
 
 const ETAS = [15, 30, 45] as const;
 
@@ -106,6 +107,7 @@ export default function OnMyWay() {
       {(b) => (
         <>
           <RescheduleCard b={b} />
+          <ChatButton subject={{ bookingId: b.id }} />
           {b.subStatus === 'on_the_way' ? (
             <View style={styles.notice} accessibilityLiveRegion="polite">
               <Text variant="small" style={styles.noticeText}>

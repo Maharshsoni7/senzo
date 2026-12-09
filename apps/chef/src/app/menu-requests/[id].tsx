@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dayLabel, timeLeft } from '../../features/jobs/format';
+import { ChatButton } from '../../features/chat/ChatButton';
 import { Stepper } from '../../features/menus/Stepper';
 import { useMyMenus } from '../../features/menus/queries';
 import { useOnboarding } from '../../features/onboarding/queries';
@@ -250,6 +251,7 @@ function Sent({ r }: { r: PartnerMenuRequest }) {
       <Text variant="small" tone="muted">
         {p.status === 'sent' ? t('requests.held') : t(`requests.proposal.${p.status}`)}
       </Text>
+      <ChatButton subject={{ proposalId: p.id }} />
     </Card>
   );
 }

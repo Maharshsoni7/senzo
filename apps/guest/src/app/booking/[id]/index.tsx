@@ -22,6 +22,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBooking } from '../../../features/bookings/queries';
 import { SosButton } from '../../../features/bookings/SosButton';
+import { useOpenChat } from '../../../features/chat/queries';
 import {
   dayLabel,
   stageOf,
@@ -77,12 +78,13 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
   );
 }
 
-// G12. Report (G19), chat, calls and tips (G13, needs payments) aren't built yet.
+// G12. Calls (Exotel) and tips (G13, needs payments) aren't built yet.
 export default function LiveBooking() {
   const { t } = useTranslation();
   const online = useOnline();
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useBooking(id);
+  const openChat = useOpenChat();
   const k = useKitchenScale();
   const insets = useSafeAreaInsets();
   const b = query.data;
@@ -199,6 +201,14 @@ export default function LiveBooking() {
             <Button
               title={t('rate.cta', { name: b.chef.displayName.split(' ')[0] })}
               onPress={() => router.push({ pathname: '/booking/[id]/rate', params: { id: b.id } })}
+            />
+          ) : null}
+          {['booked', 'on_the_way', 'cooking', 'done', 'finished'].includes(stage) ? (
+            <Button
+              title={t('chat.withChef', { name: b.chef.displayName.split(' ')[0] })}
+              variant="light"
+              loading={openChat.isPending}
+              onPress={() => openChat.mutate({ bookingId: b.id })}
             />
           ) : null}
           {stage === 'on_the_way' || stage === 'cooking' || stage === 'done' ? (

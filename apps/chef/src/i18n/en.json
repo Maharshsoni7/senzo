@@ -431,5 +431,20 @@
       "chosen": "The guest chose your menu",
       "sent": ""
     }
+  },
+  "chat": {
+    "title": "Chat",
+    "notice": "Numbers are hidden · keep payments in the app",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "closed": "This chat has closed.",
+    "withChef": "Chat with {{name}}",
+    "withGuest": "Chat with guest",
+    "warning": {
+      "phone": "Phone numbers are hidden in chat. Use the in-app call instead.",
+      "upi": "Please don’t pay outside Senzo. Payments in the app are protected.",
+      "cash": "Please don’t pay in cash. Payments in the app are protected.",
+      "failed": "Couldn’t send. Check your connection and try again."
+    }
   }
 }

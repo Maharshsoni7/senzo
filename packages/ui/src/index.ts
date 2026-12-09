@@ -1,6 +1,7 @@
 export * from './Button';
 export * from './Card';
 export * from './ChefFig';
+export * from './ChatView';
 export * from './Chip';
 export * from './DishArt';
 export * from './FloorShadow';

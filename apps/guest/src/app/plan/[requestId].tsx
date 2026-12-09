@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dayLabel, timeLabel } from '../../features/bookings/stage';
+import { useOpenChat } from '../../features/chat/queries';
 import { useMenuRequest } from '../../features/plan/queries';
 import { useMockupY } from '../../lib/layout';
 import { useOnline } from '../../lib/useOnline';
@@ -28,6 +29,7 @@ type Proposal = MenuRequest['proposals'][number];
 function ProposalCard({ p, guests }: { p: Proposal; guests: number }) {
   const { t } = useTranslation();
   const held = p.status === 'sent';
+  const openChat = useOpenChat();
   return (
     <Card style={[styles.gap, !held && styles.faded]}>
       <View style={styles.row}>
@@ -73,6 +75,12 @@ function ProposalCard({ p, guests }: { p: Proposal; guests: number }) {
             : t(`proposals.status.${p.status}`)}
         </Text>
       </View>
+      <Button
+        title={t('chat.withChef', { name: p.chef.displayName.split(' ')[0] })}
+        variant="light"
+        loading={openChat.isPending}
+        onPress={() => openChat.mutate({ proposalId: p.id })}
+      />
       <Button
         title={t('proposals.book')}
         variant="secondary"
