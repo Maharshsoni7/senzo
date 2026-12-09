@@ -1369,6 +1369,63 @@ export interface MenuBody {
   addons: MenuBodyAddonsItem[];
 }
 
+export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
+
+export const PartnerMeStatus = {
+  draft: 'draft',
+  in_review: 'in_review',
+  live: 'live',
+  paused: 'paused',
+  suspended: 'suspended',
+} as const;
+
+export interface PartnerMe {
+  id: string;
+  displayName: string;
+  figure: ChefFigure | null;
+  status: PartnerMeStatus;
+  /** @nullable */
+  pausedUntil: string | null;
+  /** @nullable */
+  ratingAvg: number | null;
+  ratingCount: number;
+  jobsDone: number;
+}
+
+export type PauseBodyDuration = (typeof PauseBodyDuration)[keyof typeof PauseBodyDuration];
+
+export const PauseBodyDuration = {
+  '1w': '1w',
+  '2w': '2w',
+  until_resumed: 'until_resumed',
+} as const;
+
+export interface PauseBody {
+  duration: PauseBodyDuration;
+}
+
+export type DeletionCheckUpcomingItem = {
+  code: string;
+  date: string;
+};
+
+export interface DeletionCheck {
+  canDelete: boolean;
+  upcoming: DeletionCheckUpcomingItem[];
+  pendingPayoutPaise: number;
+}
+
+export type DeleteAccountBodyConfirm =
+  (typeof DeleteAccountBodyConfirm)[keyof typeof DeleteAccountBodyConfirm];
+
+export const DeleteAccountBodyConfirm = {
+  DELETE: 'DELETE',
+} as const;
+
+export interface DeleteAccountBody {
+  confirm: DeleteAccountBodyConfirm;
+}
+
 export type PartnerMenuRequestSlot =
   (typeof PartnerMenuRequestSlot)[keyof typeof PartnerMenuRequestSlot];
 
@@ -1809,27 +1866,6 @@ export interface SendMessageBody {
    * @maxLength 1000
    */
   body: string;
-}
-
-export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
-
-export const PartnerMeStatus = {
-  draft: 'draft',
-  in_review: 'in_review',
-  live: 'live',
-  paused: 'paused',
-  suspended: 'suspended',
-} as const;
-
-export interface PartnerMe {
-  id: string;
-  displayName: string;
-  figure: ChefFigure | null;
-  status: PartnerMeStatus;
-  /** @nullable */
-  ratingAvg: number | null;
-  ratingCount: number;
-  jobsDone: number;
 }
 
 export type OnboardingChefStatus = (typeof OnboardingChefStatus)[keyof typeof OnboardingChefStatus];
@@ -3208,6 +3244,76 @@ export const updateMenu = async (
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(menuBody),
+  });
+};
+
+export const getPauseProfileUrl = () => {
+  return `/v1/partner/pause`;
+};
+
+/**
+ * @summary Take a break: hidden from guests; accepted jobs stay (C19)
+ */
+export const pauseProfile = async (
+  pauseBody: PauseBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMe> => {
+  return senzoFetch<PartnerMe>(getPauseProfileUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(pauseBody),
+  });
+};
+
+export const getResumeProfileUrl = () => {
+  return `/v1/partner/resume`;
+};
+
+/**
+ * @summary End a break and show the profile again (C19)
+ */
+export const resumeProfile = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMe> => {
+  return senzoFetch<PartnerMe>(getResumeProfileUrl(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getGetDeletionCheckUrl = () => {
+  return `/v1/partner/account/deletion`;
+};
+
+/**
+ * @summary What still blocks deleting the account (C19)
+ */
+export const getDeletionCheck = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<DeletionCheck> => {
+  return senzoFetch<DeletionCheck>(getGetDeletionCheckUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getDeletePartnerAccountUrl = () => {
+  return `/v1/partner/account`;
+};
+
+/**
+ * @summary Delete the chef account; needs "DELETE" and no open jobs or payouts (C19)
+ */
+export const deletePartnerAccount = async (
+  deleteAccountBody: DeleteAccountBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<void> => {
+  return senzoFetch<void>(getDeletePartnerAccountUrl(), {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(deleteAccountBody),
   });
 };
 

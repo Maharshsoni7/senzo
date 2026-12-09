@@ -9,6 +9,7 @@ export const chefProfile = (db: Db, chefId: string) =>
       displayName: chefs.displayName,
       figure: chefs.figure,
       status: chefs.status,
+      pausedUntil: chefs.pausedUntil,
       ratingAvg: chefs.ratingAvg,
       ratingCount: chefs.ratingCount,
       jobsDone: chefs.jobsDone,

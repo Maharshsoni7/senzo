@@ -134,9 +134,28 @@ export const PartnerMe = z
     displayName: z.string(),
     figure: ChefFigure.nullable(),
     status: ChefStatus,
+    /** Set while paused for 1 or 2 weeks; null when paused until resumed. */
+    pausedUntil: z.iso.datetime().nullable(),
     ratingAvg: z.number().nullable(),
     ratingCount: z.number().int(),
     jobsDone: z.number().int(),
   })
   .meta({ id: 'PartnerMe' });
 export type PartnerMe = z.infer<typeof PartnerMe>;
+
+export const PauseBody = z
+  .object({ duration: z.enum(['1w', '2w', 'until_resumed']) })
+  .meta({ id: 'PauseBody' });
+
+/** C19: what stops the chef from deleting the account right now. */
+export const DeletionCheck = z
+  .object({
+    canDelete: z.boolean(),
+    upcoming: z.array(z.object({ code: z.string(), date: z.iso.date() })),
+    pendingPayoutPaise: Paise,
+  })
+  .meta({ id: 'DeletionCheck' });
+
+export const DeleteAccountBody = z
+  .object({ confirm: z.literal('DELETE', { error: 'Type DELETE to confirm' }) })
+  .meta({ id: 'DeleteAccountBody' });
