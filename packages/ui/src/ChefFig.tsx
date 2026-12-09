@@ -20,6 +20,9 @@ const LOOKS: ChefLook[] = [
   { skin: '#B87D52', hair: '#20150F', apron: '#A23E6B', longHair: true, beard: false },
 ];
 
+/** Senzo Partner login hero. */
+export const partnerLook = LOOKS[3]!;
+
 /** The chef's own look (API `figure`), or a stable one derived from the id until they pick one. */
 export const lookOf = (chef: { id: string; figure?: ChefLook | null }): ChefLook =>
   chef.figure ?? lookFor(chef.id);

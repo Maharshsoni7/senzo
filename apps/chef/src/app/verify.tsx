@@ -1,5 +1,5 @@
 import { requestOtp, verifyOtp } from '@senzo/api-client';
-import { ChefFig, lookFor, Text, noWebOutline, theme } from '@senzo/ui';
+import { ChefFig, partnerLook, Text, noWebOutline, theme } from '@senzo/ui';
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -66,7 +66,7 @@ export default function Verify() {
   return (
     <SafeAreaView style={[darkAuth.screen, { paddingTop: y(120) }]}>
       <View style={styles.fig}>
-        <ChefFig look={lookFor('chef_ananya')} initials="" width={96} bust />
+        <ChefFig look={partnerLook} initials="" width={96} bust />
       </View>
       <View style={styles.head}>
         <Text variant="titleLarge" tone="onDark" accessibilityRole="header" style={styles.center}>

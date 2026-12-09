@@ -1,6 +1,6 @@
 import { requestOtp } from '@senzo/api-client';
 import { PhoneIN } from '@senzo/schemas';
-import { Button, ChefFig, lookFor, Text, noWebOutline, theme } from '@senzo/ui';
+import { Button, ChefFig, partnerLook, Text, noWebOutline, theme } from '@senzo/ui';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -44,7 +44,7 @@ export default function Login() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.fig}>
-          <ChefFig look={lookFor('chef_ananya')} initials="" width={96} bust />
+          <ChefFig look={partnerLook} initials="" width={96} bust />
         </View>
         <View style={styles.head}>
           <Text variant="label" tone="onDarkMuted" style={styles.center}>
