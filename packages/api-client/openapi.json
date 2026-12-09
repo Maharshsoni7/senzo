@@ -2511,9 +2511,7 @@
                         "type": "string"
                       },
                       "extraPaise": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "default": 0
+                        "type": "integer"
                       },
                       "jainFlag": {
                         "type": "string",
@@ -2521,12 +2519,10 @@
                           "ok",
                           "jain_version",
                           "not_jain"
-                        ],
-                        "default": "ok"
+                        ]
                       },
                       "needsOven": {
-                        "type": "boolean",
-                        "default": false
+                        "type": "boolean"
                       },
                       "ovenAltText": {
                         "type": [
@@ -2541,6 +2537,9 @@
                     "required": [
                       "id",
                       "dishId",
+                      "extraPaise",
+                      "jainFlag",
+                      "needsOven",
                       "ovenAltText",
                       "dishName"
                     ]

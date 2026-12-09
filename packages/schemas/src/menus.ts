@@ -105,6 +105,9 @@ export const PartnerMenu = z
           Option.extend({
             id: z.string(),
             dishName: z.string(),
+            extraPaise: Paise,
+            jainFlag: JainFlag,
+            needsOven: z.boolean(),
             ovenAltText: z.string().nullable(),
           }),
         ),

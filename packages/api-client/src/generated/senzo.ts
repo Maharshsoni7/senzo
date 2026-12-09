@@ -1228,10 +1228,9 @@ export type PartnerMenuBandsItem = {
 export type PartnerMenuCoursesItemOptionsItem = {
   id: string;
   dishId: string;
-  /** @minimum 0 */
-  extraPaise?: number;
-  jainFlag?: PartnerMenuCoursesItemOptionsItemJainFlag;
-  needsOven?: boolean;
+  extraPaise: number;
+  jainFlag: PartnerMenuCoursesItemOptionsItemJainFlag;
+  needsOven: boolean;
   /** @nullable */
   ovenAltText: string | null;
   dishName: string;

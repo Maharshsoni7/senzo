@@ -108,7 +108,9 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST / PATCH / DELETE | `/partner/dishes[/:id]` | C03 signature dishes: up to 6, `pending` review. **Built** |
 | PUT | `/partner/price` | C03 price per guest → the chef's "Signature" set menu, one band 2..max guests; returns `earnPerGuestPaise`. **Built** |
 | PUT | `/partner/cooking-days` | C03 `{ weekdays }` (0 = Sunday), lunch + dinner. **Built** |
-| GET / POST / PATCH | `/partner/menus[/:id]` | bands, courses, options, add-ons, minimum, grocery saving, Jain toggle, live (C20) |
+| GET / POST / PUT | `/partner/menus[/:id]` | bands, courses, options, add-ons, minimum, grocery saving, Jain toggle, live (C20) · **built** |
+
+`/partner/menus` is built (`modules/partner-menus`, event menus only). `PUT` takes the whole menu (`MenuBody` in `packages/schemas/src/menus.ts`): bands, courses with options (dish from the chef's own list, `extraPaise`, `jainFlag`, oven need), add-ons, minimum (₹500 steps), grocery saving, Jain/NOG, live. It replaces the children in one batch but keeps every id the menu already had, so option and add-on ids a guest picked on G22 still match. Rules from business rules §1: bands follow on and never get dearer per guest, the grocery saving is below the cheapest band, a live menu needs dishes, and a Jain menu needs a Jain-safe dish in every course. Each band returns `earnPerGuestPaise` (price − 15% fee − 18% GST on it) from the fee config.
 | PUT | `/partner/experience` | years, kitchens, certificates, rules, occasions, max guests, helper (C22) |
 | POST | `/partner/proofs` | upload proof → review |
 | GET / PUT | `/partner/availability?month=` | C10. GET: the chef's own month, shown as if live. PUT `{ date, open }`: off = every slot off that date; on = back to the weekly pattern, or lunch + dinner on a usual day off. Today to 90 days ahead; a day with a booking or checkout is `SLOT_TAKEN` 409. **Built** |

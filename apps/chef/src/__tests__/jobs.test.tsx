@@ -342,18 +342,16 @@ describe('Guest asks for a new time (G16, chef side)', () => {
   });
 
   it('shows nothing once the request is answered or expired', async () => {
-    jest
-      .mocked(getPartnerBooking)
-      .mockResolvedValue(
-        asked({
-          reschedule: {
-            date: '2026-12-26',
-            slot: 'dinner',
-            status: 'expired',
-            expiresAt: '2026-11-22T08:00:00.000Z',
-          },
-        }),
-      );
+    jest.mocked(getPartnerBooking).mockResolvedValue(
+      asked({
+        reschedule: {
+          date: '2026-12-26',
+          slot: 'dinner',
+          status: 'expired',
+          expiresAt: '2026-11-22T08:00:00.000Z',
+        },
+      }),
+    );
     await renderWithQuery(<OnMyWay />);
     expect(await screen.findAllByText(/Krupa S\./, {}, wait)).not.toHaveLength(0);
     expect(screen.queryByRole('button', { name: 'Accept new time' })).toBeNull();
