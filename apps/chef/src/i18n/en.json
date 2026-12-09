@@ -54,7 +54,8 @@
     "inReviewBody": "Our team reviews every new chef. You’ll get requests once you’re live.",
     "calendar": "My calendar",
     "menus": "Set menus",
-    "menuRequests": "Menu requests"
+    "menuRequests": "Menu requests",
+    "settings": "Settings"
   },
   "action": {
     "onMyWay": "On my way",
@@ -446,5 +447,28 @@
       "cash": "Please don’t pay in cash. Payments in the app are protected.",
       "failed": "Couldn’t send. Check your connection and try again."
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "breakLabel": "TAKE A BREAK",
+    "pauseTitle": "Pause new bookings",
+    "pausedUntil": "Paused until {{date}}",
+    "pausedOpen": "Paused until you turn it back on",
+    "pauseNote": "You’ll be hidden from guests. Accepted bookings stay as they are.",
+    "duration": {
+      "1w": "1 week",
+      "2w": "2 weeks",
+      "until_resumed": "Until I turn it on"
+    },
+    "resume": "Show my profile again",
+    "notLive": "You can take a break once your profile is live.",
+    "deleteLabel": "DELETE ACCOUNT",
+    "before": "Before you can delete:",
+    "blockBooking": "{{code}} on {{date}}: complete, decline or cancel it",
+    "blockPayout": "{{amount}} payout still on its way",
+    "deleteNote": "Your profile and photos are removed. Invoices and tax records are kept only as long as the law requires.",
+    "typeDelete": "Type DELETE to confirm",
+    "delete": "Delete my account",
+    "finishFirst": "Finish the items above first"
   }
 }

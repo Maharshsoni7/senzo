@@ -48,6 +48,7 @@ const me: PartnerMe = {
   displayName: 'Ananya Mehta',
   figure: null,
   status: 'live',
+  pausedUntil: null,
   ratingAvg: 4.9,
   ratingCount: 126,
   jobsDone: 212,

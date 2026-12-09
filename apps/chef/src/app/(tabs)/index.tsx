@@ -270,6 +270,12 @@ export default function Home() {
           style={styles.pastJobs}
         />
         <Button
+          title={t('home.settings')}
+          variant="secondary"
+          onPress={() => router.push('/settings')}
+          style={styles.pastJobs}
+        />
+        <Button
           title={t('common.signOut')}
           variant="secondary"
           onPress={() => void signOut()}
