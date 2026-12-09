@@ -11,6 +11,7 @@ import { meRoutes, placesRoutes } from './modules/me/routes';
 import { notificationRoutes } from './modules/notifications/routes';
 import { partnerAvailabilityRoutes } from './modules/availability/partner-routes';
 import { partnerBookingRoutes } from './modules/partner-bookings/routes';
+import { partnerMenuRoutes } from './modules/partner-menus/routes';
 import { guestReviewRoutes, partnerReviewRoutes } from './modules/reviews/routes';
 import { mediaRoutes, uploadRoutes } from './modules/uploads/routes';
 import { partnerOnboardingRoutes } from './modules/partner-onboarding/routes';
@@ -82,6 +83,7 @@ export function createApp() {
   app.route('/v1/partner/bookings', partnerBookingRoutes);
   app.route('/v1/partner/bookings', partnerReviewRoutes);
   app.route('/v1/partner/availability', partnerAvailabilityRoutes);
+  app.route('/v1/partner/menus', partnerMenuRoutes);
   app.route('/v1/partner', partnerProfileRoutes);
   app.route('/v1/partner', partnerOnboardingRoutes);
   app.route('/v1/chefs', availabilityRoutes);

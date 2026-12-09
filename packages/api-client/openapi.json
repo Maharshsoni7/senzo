@@ -2413,6 +2413,366 @@
           "open"
         ]
       },
+      "PartnerMenuList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerMenu"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PartnerMenu": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isLive": {
+            "type": "boolean"
+          },
+          "minBookingPaise": {
+            "type": "integer"
+          },
+          "grocerySavingPaise": {
+            "type": "integer"
+          },
+          "offersJain": {
+            "type": "boolean"
+          },
+          "offersNog": {
+            "type": "boolean"
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "minGuests": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "maxGuests": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pricePerGuestPaise": {
+                  "type": "integer",
+                  "minimum": 100
+                },
+                "earnPerGuestPaise": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "minGuests",
+                "maxGuests",
+                "pricePerGuestPaise",
+                "earnPerGuestPaise"
+              ]
+            }
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "dishId": {
+                        "type": "string"
+                      },
+                      "extraPaise": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0
+                      },
+                      "jainFlag": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "jain_version",
+                          "not_jain"
+                        ],
+                        "default": "ok"
+                      },
+                      "needsOven": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "ovenAltText": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "dishName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "dishId",
+                      "ovenAltText",
+                      "dishName"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "options"
+              ]
+            }
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "pricePerGuestPaise": {
+                  "type": "integer",
+                  "minimum": 100
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "pricePerGuestPaise",
+                "note"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "summary",
+          "isLive",
+          "minBookingPaise",
+          "grocerySavingPaise",
+          "offersJain",
+          "offersNog",
+          "bands",
+          "courses",
+          "addons"
+        ]
+      },
+      "MenuBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "default": null
+          },
+          "isLive": {
+            "type": "boolean"
+          },
+          "minBookingPaise": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "grocerySavingPaise": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "offersJain": {
+            "type": "boolean"
+          },
+          "offersNog": {
+            "type": "boolean"
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "minGuests": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "maxGuests": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pricePerGuestPaise": {
+                  "type": "integer",
+                  "minimum": 100
+                }
+              },
+              "required": [
+                "minGuests",
+                "maxGuests",
+                "pricePerGuestPaise"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "dishId": {
+                        "type": "string"
+                      },
+                      "extraPaise": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0
+                      },
+                      "jainFlag": {
+                        "type": "string",
+                        "enum": [
+                          "ok",
+                          "jain_version",
+                          "not_jain"
+                        ],
+                        "default": "ok"
+                      },
+                      "needsOven": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "ovenAltText": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 80,
+                        "default": null
+                      }
+                    },
+                    "required": [
+                      "dishId"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 8
+                }
+              },
+              "required": [
+                "name",
+                "options"
+              ]
+            },
+            "maxItems": 12
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "pricePerGuestPaise": {
+                  "type": "integer",
+                  "minimum": 100
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 80,
+                  "default": null
+                }
+              },
+              "required": [
+                "name",
+                "pricePerGuestPaise"
+              ]
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "name",
+          "isLive",
+          "minBookingPaise",
+          "offersJain",
+          "offersNog",
+          "bands",
+          "courses",
+          "addons"
+        ]
+      },
       "PartnerMe": {
         "type": "object",
         "properties": {
@@ -5918,6 +6278,203 @@
           },
           "409": {
             "description": "A booking or checkout holds that day (SLOT_TAKEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/menus": {
+      "get": {
+        "operationId": "listMyMenus",
+        "summary": "The chef's set menus, live and hidden (C20)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Menus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerMenuList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createMenu",
+        "summary": "Create a set menu (C20)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new menu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerMenu"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad bands, a dish that isn’t yours, or a missing Jain dish",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/menus/{menuId}": {
+      "put": {
+        "operationId": "updateMenu",
+        "summary": "Save the whole menu; existing ids are kept so guest picks still match (C20)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "menuId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved menu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerMenu"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad bands, a dish that isn’t yours, or a missing Jain dish",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such menu, or it isn't this chef's",
             "content": {
               "application/problem+json": {
                 "schema": {

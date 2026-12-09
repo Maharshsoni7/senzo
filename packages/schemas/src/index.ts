@@ -5,6 +5,7 @@ export * from './discovery';
 export * from './enums';
 export * from './errors';
 export * from './me';
+export * from './menus';
 export * from './money';
 export * from './notifications';
 export * from './onboarding';

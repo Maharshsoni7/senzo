@@ -1206,6 +1206,170 @@ export interface SetDayAvailabilityBody {
   open: boolean;
 }
 
+export type PartnerMenuCoursesItemOptionsItemJainFlag =
+  (typeof PartnerMenuCoursesItemOptionsItemJainFlag)[keyof typeof PartnerMenuCoursesItemOptionsItemJainFlag];
+
+export const PartnerMenuCoursesItemOptionsItemJainFlag = {
+  ok: 'ok',
+  jain_version: 'jain_version',
+  not_jain: 'not_jain',
+} as const;
+
+export type PartnerMenuBandsItem = {
+  /** @minimum 1 */
+  minGuests: number;
+  /** @minimum 1 */
+  maxGuests: number;
+  /** @minimum 100 */
+  pricePerGuestPaise: number;
+  earnPerGuestPaise: number;
+};
+
+export type PartnerMenuCoursesItemOptionsItem = {
+  id: string;
+  dishId: string;
+  /** @minimum 0 */
+  extraPaise?: number;
+  jainFlag?: PartnerMenuCoursesItemOptionsItemJainFlag;
+  needsOven?: boolean;
+  /** @nullable */
+  ovenAltText: string | null;
+  dishName: string;
+};
+
+export type PartnerMenuCoursesItem = {
+  id: string;
+  /**
+   * @minLength 1
+   * @maxLength 30
+   */
+  name: string;
+  options: PartnerMenuCoursesItemOptionsItem[];
+};
+
+export type PartnerMenuAddonsItem = {
+  id: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  name: string;
+  /** @minimum 100 */
+  pricePerGuestPaise: number;
+  /** @nullable */
+  note: string | null;
+};
+
+export interface PartnerMenu {
+  id: string;
+  name: string;
+  /** @nullable */
+  summary: string | null;
+  isLive: boolean;
+  minBookingPaise: number;
+  grocerySavingPaise: number;
+  offersJain: boolean;
+  offersNog: boolean;
+  bands: PartnerMenuBandsItem[];
+  courses: PartnerMenuCoursesItem[];
+  addons: PartnerMenuAddonsItem[];
+}
+
+export interface PartnerMenuList {
+  items: PartnerMenu[];
+}
+
+export type MenuBodyBandsItem = {
+  /** @minimum 1 */
+  minGuests: number;
+  /** @minimum 1 */
+  maxGuests: number;
+  /** @minimum 100 */
+  pricePerGuestPaise: number;
+};
+
+export type MenuBodyCoursesItemOptionsItemJainFlag =
+  (typeof MenuBodyCoursesItemOptionsItemJainFlag)[keyof typeof MenuBodyCoursesItemOptionsItemJainFlag];
+
+export const MenuBodyCoursesItemOptionsItemJainFlag = {
+  ok: 'ok',
+  jain_version: 'jain_version',
+  not_jain: 'not_jain',
+} as const;
+
+export type MenuBodyCoursesItemOptionsItem = {
+  id?: string;
+  dishId: string;
+  /** @minimum 0 */
+  extraPaise?: number;
+  jainFlag?: MenuBodyCoursesItemOptionsItemJainFlag;
+  needsOven?: boolean;
+  /**
+   * @maxLength 80
+   * @nullable
+   */
+  ovenAltText?: string | null;
+};
+
+export type MenuBodyCoursesItem = {
+  id?: string;
+  /**
+   * @minLength 1
+   * @maxLength 30
+   */
+  name: string;
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  options: MenuBodyCoursesItemOptionsItem[];
+};
+
+export type MenuBodyAddonsItem = {
+  id?: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  name: string;
+  /** @minimum 100 */
+  pricePerGuestPaise: number;
+  /**
+   * @maxLength 80
+   * @nullable
+   */
+  note?: string | null;
+};
+
+export interface MenuBody {
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  name: string;
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  summary?: string | null;
+  isLive: boolean;
+  /** @minimum 0 */
+  minBookingPaise: number;
+  /** @minimum 0 */
+  grocerySavingPaise?: number;
+  offersJain: boolean;
+  offersNog: boolean;
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
+  bands: MenuBodyBandsItem[];
+  /** @maxItems 12 */
+  courses: MenuBodyCoursesItem[];
+  /** @maxItems 10 */
+  addons: MenuBodyAddonsItem[];
+}
+
 export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
 
 export const PartnerMeStatus = {
@@ -2532,6 +2696,61 @@ export const setDayAvailability = async (
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setDayAvailabilityBody),
+  });
+};
+
+export const getListMyMenusUrl = () => {
+  return `/v1/partner/menus`;
+};
+
+/**
+ * @summary The chef's set menus, live and hidden (C20)
+ */
+export const listMyMenus = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMenuList> => {
+  return senzoFetch<PartnerMenuList>(getListMyMenusUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCreateMenuUrl = () => {
+  return `/v1/partner/menus`;
+};
+
+/**
+ * @summary Create a set menu (C20)
+ */
+export const createMenu = async (
+  menuBody: MenuBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMenu> => {
+  return senzoFetch<PartnerMenu>(getCreateMenuUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(menuBody),
+  });
+};
+
+export const getUpdateMenuUrl = (menuId: string) => {
+  return `/v1/partner/menus/${menuId}`;
+};
+
+/**
+ * @summary Save the whole menu; existing ids are kept so guest picks still match (C20)
+ */
+export const updateMenu = async (
+  menuId: string,
+  menuBody: MenuBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMenu> => {
+  return senzoFetch<PartnerMenu>(getUpdateMenuUrl(menuId), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(menuBody),
   });
 };
 
