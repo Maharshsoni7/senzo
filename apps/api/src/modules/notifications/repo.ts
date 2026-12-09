@@ -1,6 +1,15 @@
 import { and, asc, count, desc, eq, inArray, isNull, lt } from 'drizzle-orm';
 import type { Db } from '../../db';
-import { bookings, chefs, notifications, outboxEvents, users } from '../../db/schema';
+import {
+  bookings,
+  chefs,
+  menuRequests,
+  notifications,
+  outboxEvents,
+  proposals,
+  requestInvites,
+  users,
+} from '../../db/schema';
 
 export const unpublished = (db: Db, limit: number) =>
   db
@@ -55,3 +64,31 @@ export const unreadCount = (db: Db, userId: string) =>
         isNull(notifications.readAt),
       ),
     );
+
+export async function requestContexts(db: Db, requestIds: string[]) {
+  const [requests, invites, chefNames] = await db.batch([
+    db
+      .select({
+        id: menuRequests.id,
+        code: menuRequests.code,
+        occasion: menuRequests.occasion,
+        guests: menuRequests.guests,
+        date: menuRequests.date,
+        slot: menuRequests.slot,
+        guestId: menuRequests.guestId,
+      })
+      .from(menuRequests)
+      .where(inArray(menuRequests.id, requestIds)),
+    db
+      .select({ requestId: requestInvites.requestId, chefUserId: chefs.userId })
+      .from(requestInvites)
+      .innerJoin(chefs, eq(chefs.id, requestInvites.chefId))
+      .where(inArray(requestInvites.requestId, requestIds)),
+    db
+      .select({ requestId: proposals.requestId, chefId: proposals.chefId, name: chefs.displayName })
+      .from(proposals)
+      .innerJoin(chefs, eq(chefs.id, proposals.chefId))
+      .where(inArray(proposals.requestId, requestIds)),
+  ]);
+  return { requests, invites, chefNames };
+}

@@ -87,6 +87,8 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | GET | `/menu-requests/:id` | request + proposals (max 3) with hold times |
 | POST | `/proposals/:id/book` | Turns a proposal into a booking (same flow as `POST /bookings`) |
 
+`/menu-requests` (create, list, get) and `/partner/menu-requests` (list, get, `earnings`, `proposals`) are built (`modules/menu-requests`). Create checks the address is the guest's and the date is from tomorrow, invites up to 20 chefs that discovery would show for that address, food rule, group size and slot (`request_invites`), gives the next `REQ-` number (from REQ-201) and sets the reply deadline to 6 h (Q5 default); `occasion` is free text. Chefs see the area and the guest's short name, never the address or number; `earnings?pricePerGuestPaise=` returns gross, fee and earnings so the app never computes money. A chef sends one proposal (name + their own dish ids → snapshot, price per guest, helper, note), held 24 h; the request closes at 3 proposals, and reads `expired` after the window with none. Notifications: invited chefs on `request.created`, the guest on `proposal.sent`. `POST /proposals/:id/book` waits for payments; weekly meal prep is not built.
+
 ## Chat and calls (G15, G12)
 
 | Method | Path | Notes |

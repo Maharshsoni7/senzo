@@ -2772,6 +2772,691 @@
           "addons"
         ]
       },
+      "PartnerMenuRequestList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerMenuRequest"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PartnerMenuRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "occasion": {
+            "type": "string"
+          },
+          "guests": {
+            "type": "integer"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner",
+              "late"
+            ]
+          },
+          "cuisines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foodRule": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "jain",
+              "no_onion_garlic"
+            ]
+          },
+          "budgetTier": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "special",
+              "premium"
+            ]
+          },
+          "mustHaves": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groceries": {
+            "type": "string",
+            "enum": [
+              "chef",
+              "guest"
+            ]
+          },
+          "area": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "booked",
+              "expired"
+            ]
+          },
+          "replyDeadlineAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "budget": {
+            "type": "object",
+            "properties": {
+              "minPaise": {
+                "type": "integer"
+              },
+              "maxPaise": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "minPaise",
+              "maxPaise"
+            ]
+          },
+          "invitedChefs": {
+            "type": "integer"
+          },
+          "replies": {
+            "type": "integer"
+          },
+          "myProposal": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "menu": {
+                "$ref": "#/components/schemas/ProposalMenu"
+              },
+              "pricePerGuestPaise": {
+                "type": "integer"
+              },
+              "menuTotalPaise": {
+                "type": "integer"
+              },
+              "bringsHelper": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "heldUntil": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "sent",
+                  "chosen",
+                  "expired",
+                  "withdrawn"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "menu",
+              "pricePerGuestPaise",
+              "menuTotalPaise",
+              "bringsHelper",
+              "note",
+              "heldUntil",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "occasion",
+          "guests",
+          "date",
+          "slot",
+          "cuisines",
+          "foodRule",
+          "budgetTier",
+          "mustHaves",
+          "groceries",
+          "area",
+          "status",
+          "replyDeadlineAt",
+          "guestName",
+          "budget",
+          "invitedChefs",
+          "replies",
+          "myProposal"
+        ]
+      },
+      "ProposalMenu": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dishes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "course": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "course",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "dishes"
+        ]
+      },
+      "ProposalEarnings": {
+        "type": "object",
+        "properties": {
+          "grossPaise": {
+            "type": "integer"
+          },
+          "feePaise": {
+            "type": "integer"
+          },
+          "earnPaise": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grossPaise",
+          "feePaise",
+          "earnPaise"
+        ]
+      },
+      "ProposalBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "dishIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "pricePerGuestPaise": {
+            "type": "integer",
+            "minimum": 10000
+          },
+          "bringsHelper": {
+            "type": "boolean",
+            "default": false
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "default": null
+          }
+        },
+        "required": [
+          "name",
+          "dishIds",
+          "pricePerGuestPaise"
+        ]
+      },
+      "MenuRequestCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "matchedChefs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "matchedChefs"
+        ]
+      },
+      "CreateMenuRequestBody": {
+        "type": "object",
+        "properties": {
+          "occasion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner",
+              "late"
+            ]
+          },
+          "cuisines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "maxItems": 6,
+            "default": []
+          },
+          "foodRule": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "jain",
+              "no_onion_garlic"
+            ],
+            "default": "regular"
+          },
+          "budgetTier": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "special",
+              "premium"
+            ]
+          },
+          "mustHaves": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "default": null
+          },
+          "groceries": {
+            "type": "string",
+            "enum": [
+              "chef",
+              "guest"
+            ],
+            "default": "chef"
+          },
+          "addressId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "occasion",
+          "guests",
+          "date",
+          "slot",
+          "budgetTier",
+          "addressId"
+        ]
+      },
+      "MenuRequestList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "occasion": {
+                  "type": "string"
+                },
+                "guests": {
+                  "type": "integer"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": [
+                    "lunch",
+                    "dinner",
+                    "late"
+                  ]
+                },
+                "cuisines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "foodRule": {
+                  "type": "string",
+                  "enum": [
+                    "regular",
+                    "jain",
+                    "no_onion_garlic"
+                  ]
+                },
+                "budgetTier": {
+                  "type": "string",
+                  "enum": [
+                    "simple",
+                    "special",
+                    "premium"
+                  ]
+                },
+                "mustHaves": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "groceries": {
+                  "type": "string",
+                  "enum": [
+                    "chef",
+                    "guest"
+                  ]
+                },
+                "area": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "closed",
+                    "booked",
+                    "expired"
+                  ]
+                },
+                "replyDeadlineAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "proposalCount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "occasion",
+                "guests",
+                "date",
+                "slot",
+                "cuisines",
+                "foodRule",
+                "budgetTier",
+                "mustHaves",
+                "groceries",
+                "area",
+                "status",
+                "replyDeadlineAt",
+                "proposalCount"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "MenuRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "occasion": {
+            "type": "string"
+          },
+          "guests": {
+            "type": "integer"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner",
+              "late"
+            ]
+          },
+          "cuisines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "foodRule": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "jain",
+              "no_onion_garlic"
+            ]
+          },
+          "budgetTier": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "special",
+              "premium"
+            ]
+          },
+          "mustHaves": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groceries": {
+            "type": "string",
+            "enum": [
+              "chef",
+              "guest"
+            ]
+          },
+          "area": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "booked",
+              "expired"
+            ]
+          },
+          "replyDeadlineAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "invitedChefs": {
+            "type": "integer"
+          },
+          "proposals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Proposal"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "occasion",
+          "guests",
+          "date",
+          "slot",
+          "cuisines",
+          "foodRule",
+          "budgetTier",
+          "mustHaves",
+          "groceries",
+          "area",
+          "status",
+          "replyDeadlineAt",
+          "invitedChefs",
+          "proposals"
+        ]
+      },
+      "Proposal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chef": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "figure": {
+                "$ref": "#/components/schemas/ChefFigure"
+              },
+              "ratingAvg": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ratingCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "displayName",
+              "figure",
+              "ratingAvg",
+              "ratingCount"
+            ]
+          },
+          "menu": {
+            "$ref": "#/components/schemas/ProposalMenu"
+          },
+          "pricePerGuestPaise": {
+            "type": "integer"
+          },
+          "menuTotalPaise": {
+            "type": "integer"
+          },
+          "bringsHelper": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heldUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "chosen",
+              "expired",
+              "withdrawn"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "chef",
+          "menu",
+          "pricePerGuestPaise",
+          "menuTotalPaise",
+          "bringsHelper",
+          "note",
+          "heldUntil",
+          "status"
+        ]
+      },
       "PartnerMe": {
         "type": "object",
         "properties": {
@@ -6474,6 +7159,442 @@
           },
           "404": {
             "description": "No such menu, or it isn't this chef's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/menu-requests": {
+      "get": {
+        "operationId": "listPartnerMenuRequests",
+        "summary": "Menu requests this chef was invited to (C21)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerMenuRequestList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/menu-requests/{requestId}": {
+      "get": {
+        "operationId": "getPartnerMenuRequest",
+        "summary": "One request; marks it seen (C21)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "requestId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerMenuRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such request, or it isn't yours",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/menu-requests/{requestId}/earnings": {
+      "get": {
+        "operationId": "getProposalEarnings",
+        "summary": "Gross, fee and what the chef earns at a price per guest (C21)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "requestId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "required": false,
+            "name": "pricePerGuestPaise",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Earnings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalEarnings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such request, or it isn't yours",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/menu-requests/{requestId}/proposals": {
+      "post": {
+        "operationId": "sendProposal",
+        "summary": "Send a menu and price; held for 24 h, max 3 per request (C21)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "requestId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The request with your menu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerMenuRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad body or a dish that isn’t yours",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such request, or it isn't yours",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already sent, 3 menus in, or the reply window closed (STATE_CONFLICT)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/menu-requests": {
+      "post": {
+        "operationId": "createMenuRequest",
+        "summary": "Ask matching chefs for menus; address and number stay hidden (G23)",
+        "tags": [
+          "requests"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMenuRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The request and how many chefs were invited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRequestCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad body, not your address, or a date too soon",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listMyMenuRequests",
+        "summary": "The guest's menu requests, newest first (G23)",
+        "tags": [
+          "requests"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRequestList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/menu-requests/{requestId}": {
+      "get": {
+        "operationId": "getMyMenuRequest",
+        "summary": "A request with up to 3 chef menus and their 24 h price holds (G24)",
+        "tags": [
+          "requests"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "requestId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request and its menus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such request, or it isn't yours",
             "content": {
               "application/problem+json": {
                 "schema": {

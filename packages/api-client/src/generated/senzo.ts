@@ -1369,6 +1369,380 @@ export interface MenuBody {
   addons: MenuBodyAddonsItem[];
 }
 
+export type PartnerMenuRequestSlot =
+  (typeof PartnerMenuRequestSlot)[keyof typeof PartnerMenuRequestSlot];
+
+export const PartnerMenuRequestSlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export type PartnerMenuRequestFoodRule =
+  (typeof PartnerMenuRequestFoodRule)[keyof typeof PartnerMenuRequestFoodRule];
+
+export const PartnerMenuRequestFoodRule = {
+  regular: 'regular',
+  jain: 'jain',
+  no_onion_garlic: 'no_onion_garlic',
+} as const;
+
+export type PartnerMenuRequestBudgetTier =
+  (typeof PartnerMenuRequestBudgetTier)[keyof typeof PartnerMenuRequestBudgetTier];
+
+export const PartnerMenuRequestBudgetTier = {
+  simple: 'simple',
+  special: 'special',
+  premium: 'premium',
+} as const;
+
+export type PartnerMenuRequestGroceries =
+  (typeof PartnerMenuRequestGroceries)[keyof typeof PartnerMenuRequestGroceries];
+
+export const PartnerMenuRequestGroceries = {
+  chef: 'chef',
+  guest: 'guest',
+} as const;
+
+export type PartnerMenuRequestStatus =
+  (typeof PartnerMenuRequestStatus)[keyof typeof PartnerMenuRequestStatus];
+
+export const PartnerMenuRequestStatus = {
+  open: 'open',
+  closed: 'closed',
+  booked: 'booked',
+  expired: 'expired',
+} as const;
+
+export type ProposalMenuDishesItem = {
+  course: string;
+  name: string;
+};
+
+export interface ProposalMenu {
+  name: string;
+  dishes: ProposalMenuDishesItem[];
+}
+
+export type PartnerMenuRequestMyProposalStatus =
+  (typeof PartnerMenuRequestMyProposalStatus)[keyof typeof PartnerMenuRequestMyProposalStatus];
+
+export const PartnerMenuRequestMyProposalStatus = {
+  sent: 'sent',
+  chosen: 'chosen',
+  expired: 'expired',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type PartnerMenuRequestBudget = {
+  minPaise: number;
+  /** @nullable */
+  maxPaise: number | null;
+};
+
+/**
+ * @nullable
+ */
+export type PartnerMenuRequestMyProposal = {
+  id: string;
+  menu: ProposalMenu;
+  pricePerGuestPaise: number;
+  menuTotalPaise: number;
+  bringsHelper: boolean;
+  /** @nullable */
+  note: string | null;
+  heldUntil: string;
+  status: PartnerMenuRequestMyProposalStatus;
+} | null;
+
+export interface PartnerMenuRequest {
+  id: string;
+  code: string;
+  occasion: string;
+  guests: number;
+  date: string;
+  slot: PartnerMenuRequestSlot;
+  cuisines: string[];
+  foodRule: PartnerMenuRequestFoodRule;
+  budgetTier: PartnerMenuRequestBudgetTier;
+  /** @nullable */
+  mustHaves: string | null;
+  groceries: PartnerMenuRequestGroceries;
+  area: string;
+  status: PartnerMenuRequestStatus;
+  replyDeadlineAt: string;
+  guestName: string;
+  budget: PartnerMenuRequestBudget;
+  invitedChefs: number;
+  replies: number;
+  /** @nullable */
+  myProposal: PartnerMenuRequestMyProposal;
+}
+
+export interface PartnerMenuRequestList {
+  items: PartnerMenuRequest[];
+}
+
+export interface ProposalEarnings {
+  grossPaise: number;
+  feePaise: number;
+  earnPaise: number;
+}
+
+export interface ProposalBody {
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  name: string;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  dishIds: string[];
+  /** @minimum 10000 */
+  pricePerGuestPaise: number;
+  bringsHelper?: boolean;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  note?: string | null;
+}
+
+export interface MenuRequestCreated {
+  id: string;
+  code: string;
+  matchedChefs: number;
+}
+
+export type CreateMenuRequestBodySlot =
+  (typeof CreateMenuRequestBodySlot)[keyof typeof CreateMenuRequestBodySlot];
+
+export const CreateMenuRequestBodySlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export type CreateMenuRequestBodyFoodRule =
+  (typeof CreateMenuRequestBodyFoodRule)[keyof typeof CreateMenuRequestBodyFoodRule];
+
+export const CreateMenuRequestBodyFoodRule = {
+  regular: 'regular',
+  jain: 'jain',
+  no_onion_garlic: 'no_onion_garlic',
+} as const;
+
+export type CreateMenuRequestBodyBudgetTier =
+  (typeof CreateMenuRequestBodyBudgetTier)[keyof typeof CreateMenuRequestBodyBudgetTier];
+
+export const CreateMenuRequestBodyBudgetTier = {
+  simple: 'simple',
+  special: 'special',
+  premium: 'premium',
+} as const;
+
+export type CreateMenuRequestBodyGroceries =
+  (typeof CreateMenuRequestBodyGroceries)[keyof typeof CreateMenuRequestBodyGroceries];
+
+export const CreateMenuRequestBodyGroceries = {
+  chef: 'chef',
+  guest: 'guest',
+} as const;
+
+export interface CreateMenuRequestBody {
+  /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  occasion: string;
+  /**
+   * @minimum 2
+   * @maximum 100
+   */
+  guests: number;
+  date: string;
+  slot: CreateMenuRequestBodySlot;
+  /**
+   * @maxItems 6
+   * @items.minLength 1
+   * @items.maxLength 30
+   */
+  cuisines?: string[];
+  foodRule?: CreateMenuRequestBodyFoodRule;
+  budgetTier: CreateMenuRequestBodyBudgetTier;
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  mustHaves?: string | null;
+  groceries?: CreateMenuRequestBodyGroceries;
+  /** @minLength 1 */
+  addressId: string;
+}
+
+export type MenuRequestListItemsItemSlot =
+  (typeof MenuRequestListItemsItemSlot)[keyof typeof MenuRequestListItemsItemSlot];
+
+export const MenuRequestListItemsItemSlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export type MenuRequestListItemsItemFoodRule =
+  (typeof MenuRequestListItemsItemFoodRule)[keyof typeof MenuRequestListItemsItemFoodRule];
+
+export const MenuRequestListItemsItemFoodRule = {
+  regular: 'regular',
+  jain: 'jain',
+  no_onion_garlic: 'no_onion_garlic',
+} as const;
+
+export type MenuRequestListItemsItemBudgetTier =
+  (typeof MenuRequestListItemsItemBudgetTier)[keyof typeof MenuRequestListItemsItemBudgetTier];
+
+export const MenuRequestListItemsItemBudgetTier = {
+  simple: 'simple',
+  special: 'special',
+  premium: 'premium',
+} as const;
+
+export type MenuRequestListItemsItemGroceries =
+  (typeof MenuRequestListItemsItemGroceries)[keyof typeof MenuRequestListItemsItemGroceries];
+
+export const MenuRequestListItemsItemGroceries = {
+  chef: 'chef',
+  guest: 'guest',
+} as const;
+
+export type MenuRequestListItemsItemStatus =
+  (typeof MenuRequestListItemsItemStatus)[keyof typeof MenuRequestListItemsItemStatus];
+
+export const MenuRequestListItemsItemStatus = {
+  open: 'open',
+  closed: 'closed',
+  booked: 'booked',
+  expired: 'expired',
+} as const;
+
+export type MenuRequestListItemsItem = {
+  id: string;
+  code: string;
+  occasion: string;
+  guests: number;
+  date: string;
+  slot: MenuRequestListItemsItemSlot;
+  cuisines: string[];
+  foodRule: MenuRequestListItemsItemFoodRule;
+  budgetTier: MenuRequestListItemsItemBudgetTier;
+  /** @nullable */
+  mustHaves: string | null;
+  groceries: MenuRequestListItemsItemGroceries;
+  area: string;
+  status: MenuRequestListItemsItemStatus;
+  replyDeadlineAt: string;
+  proposalCount: number;
+};
+
+export interface MenuRequestList {
+  items: MenuRequestListItemsItem[];
+}
+
+export type MenuRequestSlot = (typeof MenuRequestSlot)[keyof typeof MenuRequestSlot];
+
+export const MenuRequestSlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export type MenuRequestFoodRule = (typeof MenuRequestFoodRule)[keyof typeof MenuRequestFoodRule];
+
+export const MenuRequestFoodRule = {
+  regular: 'regular',
+  jain: 'jain',
+  no_onion_garlic: 'no_onion_garlic',
+} as const;
+
+export type MenuRequestBudgetTier =
+  (typeof MenuRequestBudgetTier)[keyof typeof MenuRequestBudgetTier];
+
+export const MenuRequestBudgetTier = {
+  simple: 'simple',
+  special: 'special',
+  premium: 'premium',
+} as const;
+
+export type MenuRequestGroceries = (typeof MenuRequestGroceries)[keyof typeof MenuRequestGroceries];
+
+export const MenuRequestGroceries = {
+  chef: 'chef',
+  guest: 'guest',
+} as const;
+
+export type MenuRequestStatus = (typeof MenuRequestStatus)[keyof typeof MenuRequestStatus];
+
+export const MenuRequestStatus = {
+  open: 'open',
+  closed: 'closed',
+  booked: 'booked',
+  expired: 'expired',
+} as const;
+
+export type ProposalStatus = (typeof ProposalStatus)[keyof typeof ProposalStatus];
+
+export const ProposalStatus = {
+  sent: 'sent',
+  chosen: 'chosen',
+  expired: 'expired',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type ProposalChef = {
+  id: string;
+  slug: string;
+  displayName: string;
+  figure: ChefFigure | null;
+  /** @nullable */
+  ratingAvg: number | null;
+  ratingCount: number;
+};
+
+export interface Proposal {
+  id: string;
+  chef: ProposalChef;
+  menu: ProposalMenu;
+  pricePerGuestPaise: number;
+  menuTotalPaise: number;
+  bringsHelper: boolean;
+  /** @nullable */
+  note: string | null;
+  heldUntil: string;
+  status: ProposalStatus;
+}
+
+export interface MenuRequest {
+  id: string;
+  code: string;
+  occasion: string;
+  guests: number;
+  date: string;
+  slot: MenuRequestSlot;
+  cuisines: string[];
+  foodRule: MenuRequestFoodRule;
+  budgetTier: MenuRequestBudgetTier;
+  /** @nullable */
+  mustHaves: string | null;
+  groceries: MenuRequestGroceries;
+  area: string;
+  status: MenuRequestStatus;
+  replyDeadlineAt: string;
+  invitedChefs: number;
+  proposals: Proposal[];
+}
+
 export type PartnerMeStatus = (typeof PartnerMeStatus)[keyof typeof PartnerMeStatus];
 
 export const PartnerMeStatus = {
@@ -1803,6 +2177,14 @@ export const ListPartnerBookingsOutcome = {
 export type GetMyAvailabilityParams = {
   /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
   month: string;
+};
+
+export type GetProposalEarningsParams = {
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  pricePerGuestPaise?: number | null;
 };
 
 export type GetChefAvailabilityParams = {
@@ -2750,6 +3132,144 @@ export const updateMenu = async (
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(menuBody),
+  });
+};
+
+export const getListPartnerMenuRequestsUrl = () => {
+  return `/v1/partner/menu-requests`;
+};
+
+/**
+ * @summary Menu requests this chef was invited to (C21)
+ */
+export const listPartnerMenuRequests = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMenuRequestList> => {
+  return senzoFetch<PartnerMenuRequestList>(getListPartnerMenuRequestsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPartnerMenuRequestUrl = (requestId: string) => {
+  return `/v1/partner/menu-requests/${requestId}`;
+};
+
+/**
+ * @summary One request; marks it seen (C21)
+ */
+export const getPartnerMenuRequest = async (
+  requestId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMenuRequest> => {
+  return senzoFetch<PartnerMenuRequest>(getGetPartnerMenuRequestUrl(requestId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetProposalEarningsUrl = (
+  requestId: string,
+  params?: GetProposalEarningsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/partner/menu-requests/${requestId}/earnings?${stringifiedParams}`
+    : `/v1/partner/menu-requests/${requestId}/earnings`;
+};
+
+/**
+ * @summary Gross, fee and what the chef earns at a price per guest (C21)
+ */
+export const getProposalEarnings = async (
+  requestId: string,
+  params?: GetProposalEarningsParams,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<ProposalEarnings> => {
+  return senzoFetch<ProposalEarnings>(getGetProposalEarningsUrl(requestId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSendProposalUrl = (requestId: string) => {
+  return `/v1/partner/menu-requests/${requestId}/proposals`;
+};
+
+/**
+ * @summary Send a menu and price; held for 24 h, max 3 per request (C21)
+ */
+export const sendProposal = async (
+  requestId: string,
+  proposalBody: ProposalBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerMenuRequest> => {
+  return senzoFetch<PartnerMenuRequest>(getSendProposalUrl(requestId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(proposalBody),
+  });
+};
+
+export const getCreateMenuRequestUrl = () => {
+  return `/v1/menu-requests`;
+};
+
+/**
+ * @summary Ask matching chefs for menus; address and number stay hidden (G23)
+ */
+export const createMenuRequest = async (
+  createMenuRequestBody: CreateMenuRequestBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<MenuRequestCreated> => {
+  return senzoFetch<MenuRequestCreated>(getCreateMenuRequestUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createMenuRequestBody),
+  });
+};
+
+export const getListMyMenuRequestsUrl = () => {
+  return `/v1/menu-requests`;
+};
+
+/**
+ * @summary The guest's menu requests, newest first (G23)
+ */
+export const listMyMenuRequests = async (
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<MenuRequestList> => {
+  return senzoFetch<MenuRequestList>(getListMyMenuRequestsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMyMenuRequestUrl = (requestId: string) => {
+  return `/v1/menu-requests/${requestId}`;
+};
+
+/**
+ * @summary A request with up to 3 chef menus and their 24 h price holds (G24)
+ */
+export const getMyMenuRequest = async (
+  requestId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<MenuRequest> => {
+  return senzoFetch<MenuRequest>(getGetMyMenuRequestUrl(requestId), {
+    ...options,
+    method: 'GET',
   });
 };
 

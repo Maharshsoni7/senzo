@@ -167,3 +167,42 @@ export function messagesFor(
       return [];
   }
 }
+
+export type RequestContext = {
+  id: string;
+  occasion: string;
+  guests: number | null;
+  date: string;
+  slot: Slot;
+};
+
+/** Menu requests (G23, G24, C21); `chefName` is the chef who sent a proposal. */
+export function requestMessagesFor(
+  event: string,
+  r: RequestContext,
+  extra: { chefName?: string; replies?: number } = {},
+): { to: 'guest' | 'invited'; title: string; body: string; deepLink: string }[] {
+  const at = when.format(slotStartsAt(r.date, r.slot));
+  switch (event) {
+    case 'request.created':
+      return [
+        {
+          to: 'invited',
+          title: `New menu request: ${r.occasion} · ${r.guests ?? 0} guests`,
+          body: `${at}. Reply within 6 hours.`,
+          deepLink: `/menu-requests/${r.id}`,
+        },
+      ];
+    case 'proposal.sent':
+      return [
+        {
+          to: 'guest',
+          title: `${first(extra.chefName ?? 'A chef')} sent you a menu`,
+          body: `${extra.replies ?? 1} of 3 menus in. Prices are held for 24 hours.`,
+          deepLink: `/plan/${r.id}`,
+        },
+      ];
+    default:
+      return [];
+  }
+}
