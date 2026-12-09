@@ -159,6 +159,14 @@ export default function Account() {
           <Text weight="semibold">{t('account.addresses')}</Text>
           <Text tone="secondary">{m.addressCount} →</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/plan')}
+          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+        >
+          <Text weight="semibold">{t('account.plan')}</Text>
+          <Text tone="secondary">→</Text>
+        </Pressable>
       </>
     );
   }

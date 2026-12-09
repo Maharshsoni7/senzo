@@ -63,6 +63,8 @@ export default function RootLayout() {
             <Stack.Screen name="job/[id]/no-show" />
             <Stack.Screen name="menus/index" />
             <Stack.Screen name="menus/[id]" />
+            <Stack.Screen name="menu-requests/index" />
+            <Stack.Screen name="menu-requests/[id]" />
             <Stack.Screen name="job/[id]/rate-guest" />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedOut'}>

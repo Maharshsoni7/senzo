@@ -107,8 +107,8 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | G19 | Report a problem + SOS | 4 | ✅ reports (SR- ticket → disputed), sos | ✅ (photos, "Call support", emergency contact ⬜) |
 | G20 | Notifications | 4 | ✅ /me/notifications (cron from the outbox; push ⬜) | ✅ bell + dot on G04 |
 | G21 | Invoice 💳 | last | ⬜ | ⬜ |
-| G23 | Plan my event · get menus | 4 | ⬜ /menu-requests | ⬜ |
-| G24 | Menus from 3 chefs | 4 | ⬜ /menu-requests/:id, proposals | ⬜ |
+| G23 | Plan my event · get menus | 4 | ✅ POST / GET /menu-requests | ✅ (free-text occasion; weekly meal prep ⬜) |
+| G24 | Menus from 3 chefs | 4 | ✅ /menu-requests/:id · book 💳 | ✅ (book waits for payments, chat for G15) |
 
 ### Chef app — Senzo Partner (22)
 
@@ -134,7 +134,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | C18 | Tax statements 💳 | last | ⬜ | ⬜ |
 | C19 | Pause / delete account | 4 | ⬜ | ⬜ |
 | C20 | Set menus | 4 | ✅ GET / POST / PUT /partner/menus | ✅ list + editor (per-option extras and oven need ⬜) |
-| C21 | Reply to menu request | 4 | ⬜ | ⬜ |
+| C21 | Reply to menu request | 4 | ✅ /partner/menu-requests, earnings, proposals | ✅ list + reply |
 | C22 | Experience & proof | 4 | ⬜ | ⬜ |
 
 ### Web and admin (Phase 5)
@@ -186,3 +186,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **9 Dec 2026** — G16 reschedule. Migration 0004 adds `reschedule_requests` (expand only; founder chose a request table on the same booking). Guest asks for one of the chef's open days/slots; the chef has 2 h to accept or keep the original (a late answer is refused and the request reads `expired`). Accepting is a new `rescheduled` event (confirmed → confirmed, chef only) through `transition()`: date, slot, `rescheduled_from` and the start-code window change in one batch, and the slot index still catches a clash. Chef sees a card on C13 and "New time asked" on C04 (no chef push yet). Notifications: request to the chef, accepted/declined to the guest. Not yet: chef push for the request, Workflow timers following the new date (they aren't started at checkout yet either).
 - **9 Dec 2026** — G19 Report a problem + SOS (guest). API `POST /bookings/:id/reports` (category + details → `SR-` ticket, booking → `disputed` via `transition()`, open while the job runs and 24 h after) and `POST /bookings/:id/sos` (location optional). App: "Report a problem" link on G12 while cooking and after; G19 with the hold warning, categories, details and the ticket screen; an SOS button (Call 112 / Alert Senzo support, location only if allowed) on G12 while the chef is on the way or cooking, and on G19. The chef gets a "reported a problem, payment on hold" notification. The mockup's "Chef late / no-show" category isn't in the `reports.category` CHECK, so it's left out. Not yet: photos (`report` upload kind), "Call support" (needs a support line), emergency contact, the admin side to resolve reports and act on `sos.raised`.
 - **9 Dec 2026** — C20 Set menus (Senzo Partner), from a "Set menus" button on C04. API `GET/POST/PUT /partner/menus`: the whole menu is saved at once, existing course/option/add-on ids are kept (a guest's G22 picks and quotes keep working after an edit, tested), band/minimum/grocery/Jain rules live in the shared `MenuBody` schema so the app and API agree. App: menu list (LIVE/HIDDEN, dishes, "from" price) and an editor: name, courses with dishes picked from the chef's own list and a Jain flag per dish, price bands with steppers and "you earn" from the server, minimum (₹500 steps), grocery saving, add-ons, Jain/NOG and "show on my profile". Not yet: per-option extra price and oven needs in the app (kept as saved), menu order, deleting a menu, meal-prep menus.
+- **9 Dec 2026** — Menu requests (G23, G24, C21). Guest describes the event (occasion is free text, founder's call: no fixed list), guests, date and slot, cuisines, food rule, budget tier, must-haves, groceries and address; up to 20 chefs that discovery would show for that address are invited, chefs see only the area. The chef starts from a set menu, adds specialties, sets a price with gross/fee/earnings from the server and a budget-fit hint, adds a helper and a note; proposals hold 24 h, the request closes at 3 or after 6 h (Q5 default). G24 lists the menus with price, total and hold; "Book this menu" waits for payments. Entry points: "Ask chefs to make it" on G04's empty state and "Plan an event" on G14; chef: "Menu requests" on C04. Notifications: invited chefs and the guest. Not yet: booking a proposal (payments), chat about a proposal (G15), weekly meal prep, proposal withdraw.

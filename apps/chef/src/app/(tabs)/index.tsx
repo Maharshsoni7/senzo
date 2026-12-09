@@ -252,6 +252,12 @@ export default function Home() {
         ) : null}
 
         <Button
+          title={t('home.menuRequests')}
+          variant="secondary"
+          onPress={() => router.push('/menu-requests')}
+          style={styles.pastJobs}
+        />
+        <Button
           title={t('home.menus')}
           variant="secondary"
           onPress={() => router.push('/menus')}

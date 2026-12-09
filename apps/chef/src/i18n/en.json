@@ -53,7 +53,8 @@
     "inReview": "We’re checking your profile",
     "inReviewBody": "Our team reviews every new chef. You’ll get requests once you’re live.",
     "calendar": "My calendar",
-    "menus": "Set menus"
+    "menus": "Set menus",
+    "menuRequests": "Menu requests"
   },
   "action": {
     "onMyWay": "On my way",
@@ -368,6 +369,67 @@
       "courses": "Add at least one dish to every course. A live menu needs dishes, and a Jain menu needs a Jain dish in every course.",
       "addons": "Check the add-ons.",
       "other": "Something on this menu needs fixing."
+    }
+  },
+  "requests": {
+    "title": "Menu requests",
+    "one": "Menu request",
+    "noneTitle": "No requests yet",
+    "noneBody": "When a guest near you asks for menus, it shows here.",
+    "sent": "MENU SENT",
+    "replyIn": "Reply in {{time}}",
+    "status": {
+      "open": "OPEN",
+      "closed": "CLOSED",
+      "booked": "BOOKED",
+      "expired": "EXPIRED"
+    },
+    "headline_one": "{{occasion}} · {{count}} guest",
+    "headline_other": "{{occasion}} · {{count}} guests",
+    "progress": "{{invited}} chefs invited · {{replies}} replied",
+    "food": "FOOD",
+    "budget": "BUDGET",
+    "mustHave": "MUST HAVE",
+    "groceries": "GROCERIES",
+    "perGuest": "{{range}} / guest",
+    "rule": {
+      "regular": "",
+      "jain": "Jain",
+      "no_onion_garlic": "No onion-garlic"
+    },
+    "groceriesBy": {
+      "chef": "Chef brings",
+      "guest": "Guest buys"
+    },
+    "startFrom": "YOUR MENU · START FROM",
+    "menuName": "Menu name",
+    "removeDish": "Remove {{name}}",
+    "addSpecialties": "Add from your specialties",
+    "pricePerGuest": "PRICE PER GUEST",
+    "lower": "Lower",
+    "raise": "Raise",
+    "fit": {
+      "below": "Below the guest’s budget",
+      "within": "Fits the guest’s budget",
+      "above": "Above the guest’s budget"
+    },
+    "gross": "{{price}} × {{count}}",
+    "fee": "Platform fee + GST",
+    "youEarn": "You earn",
+    "helper": "I’ll bring a helper",
+    "helperNote": "Recommended for 20+ guests.",
+    "note": "Note to {{name}}",
+    "send": "Send menu",
+    "closed": "This request has closed: 3 menus are in or the reply window ended.",
+    "closedTitle": "Request closed",
+    "sentTitle": "Menu sent",
+    "sentPrice": "{{price}} / guest · {{total}} total",
+    "held": "Your price is held for 24 hours.",
+    "proposal": {
+      "expired": "Price hold ended",
+      "withdrawn": "Withdrawn",
+      "chosen": "The guest chose your menu",
+      "sent": ""
     }
   }
 }

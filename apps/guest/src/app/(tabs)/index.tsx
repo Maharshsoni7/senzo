@@ -176,7 +176,8 @@ export default function Home() {
         ) : !chefs.isPending && items.length === 0 ? (
           <StateMessage
             title={query ? t('home.empty', { q: query }) : t('home.noChefs')}
-            {...(query ? { body: t('home.askChefs') } : {})}
+            actionLabel={t('home.askChefs')}
+            onAction={() => router.push('/plan')}
           />
         ) : current ? (
           <>
