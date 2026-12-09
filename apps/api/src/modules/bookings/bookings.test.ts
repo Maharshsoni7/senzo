@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
+import { reviews } from '../../db/schema';
 import { dueOtpKind } from './otp';
 import { scopeOf } from './service';
 import { transition } from './transition';
@@ -27,6 +28,7 @@ type Summary = {
   id: string;
   code: string;
   state: string;
+  reviewed: boolean;
   chef: { figure: unknown };
   otp: { kind: string; code: string } | null;
 };
@@ -90,6 +92,20 @@ describe('GET /v1/bookings', () => {
     );
     expect(codes(second.body)).toEqual(['SZ-1051']);
     expect(second.body.nextCursor).toBeNull();
+  });
+
+  it('flags bookings the guest has rated, not ones the chef has rated', async () => {
+    await db
+      .insert(reviews)
+      .values({ bookingId: ids.bookings.sz1050, authorSide: 'chef', stars: 4 });
+    const past = await get<List>('/v1/bookings?scope=past', ids.users.rahul);
+    const upcoming = await get<List>('/v1/bookings', ids.users.rahul);
+    const reviewed = (l: List) => l.items.map((b) => [b.code, b.reviewed]);
+    expect(reviewed(past.body)).toEqual([['SZ-1042', true]]);
+    expect(reviewed(upcoming.body)).toEqual([
+      ['SZ-1050', false],
+      ['SZ-1051', false],
+    ]);
   });
 
   it('rejects a bad cursor or scope', async () => {

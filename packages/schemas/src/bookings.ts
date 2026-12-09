@@ -46,6 +46,8 @@ export const BookingSummary = z
     }),
     menuName: z.string().nullable(),
     totalPaise: Paise,
+    /** The guest has rated the chef (G13). */
+    reviewed: z.boolean(),
     otp: JobOtp.nullable(),
   })
   .meta({ id: 'BookingSummary' });

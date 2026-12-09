@@ -35,6 +35,7 @@ async function toSummary(row: SummaryRow, pepper: string) {
     chef: { id: b.chefId, slug: row.chefSlug, displayName: row.chefName, figure: row.chefFigure },
     menuName: row.menuName,
     totalPaise: b.totalPaise,
+    reviewed: row.guestReviewed,
     otp: otpKind ? { kind: otpKind, code: await jobOtpCode(pepper, b.id, otpKind) } : null,
   };
 }

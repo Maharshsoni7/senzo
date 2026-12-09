@@ -1,6 +1,14 @@
-import { and, desc, eq, notInArray } from 'drizzle-orm';
+import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '../../db';
-import { addresses, bookingEvents, bookingItems, bookings, chefs, setMenus } from '../../db/schema';
+import {
+  addresses,
+  bookingEvents,
+  bookingItems,
+  bookings,
+  chefs,
+  reviews,
+  setMenus,
+} from '../../db/schema';
 
 const summaryColumns = {
   booking: bookings,
@@ -8,7 +16,11 @@ const summaryColumns = {
   chefName: chefs.displayName,
   chefFigure: chefs.figure,
   menuName: setMenus.name,
+  // Aliased: inside db.batch() D1 keys columns by name, so a bare `id` would clash.
+  guestReviewed: sql<boolean>`${reviews.id} is not null`.mapWith(Boolean).as('guest_reviewed'),
 };
+
+const guestReview = and(eq(reviews.bookingId, bookings.id), eq(reviews.authorSide, 'guest'));
 
 /** A guest has few bookings, so the list is sorted and paged in memory. */
 export function guestBookings(db: Db, guestId: string) {
@@ -17,6 +29,7 @@ export function guestBookings(db: Db, guestId: string) {
     .from(bookings)
     .innerJoin(chefs, eq(chefs.id, bookings.chefId))
     .leftJoin(setMenus, eq(setMenus.id, bookings.menuId))
+    .leftJoin(reviews, guestReview)
     .where(
       and(
         eq(bookings.guestId, guestId),
@@ -36,6 +49,7 @@ export async function guestBooking(db: Db, guestId: string, bookingId: string) {
       .innerJoin(chefs, eq(chefs.id, bookings.chefId))
       .innerJoin(addresses, eq(addresses.id, bookings.addressId))
       .leftJoin(setMenus, eq(setMenus.id, bookings.menuId))
+      .leftJoin(reviews, guestReview)
       .where(
         and(
           eq(bookings.id, bookingId),

@@ -5,7 +5,8 @@ import {
   type BookingSummary,
 } from '@senzo/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import Bookings from '../app/(tabs)/bookings';
 import LiveBooking from '../app/booking/[id]/index';
@@ -34,6 +35,7 @@ const summary = (over: Partial<BookingSummary>): BookingSummary => ({
   chef: { id: 'chef_ananya', slug: 'ananya-mehta', displayName: 'Ananya Mehta', figure: null },
   menuName: 'Gujarati Classic',
   totalPaise: 1_097_600,
+  reviewed: false,
   otp: { kind: 'start', code: '4821' },
   ...over,
 });
@@ -102,6 +104,28 @@ describe('My bookings (G11)', () => {
     expect(screen.getByText('₹10,976 paid')).toBeTruthy();
     expect(screen.getByText('₹13,376 refunded in full')).toBeTruthy();
     expect(screen.getByText('Past')).toBeTruthy();
+  });
+
+  it('offers Rate on a finished booking until the guest has rated it', async () => {
+    const past = [
+      summary({ id: 'bk_a', code: 'SZ-1042', state: 'paid_out', otp: null }),
+      summary({ id: 'bk_b', code: 'SZ-1043', state: 'completed', otp: null, reviewed: true }),
+      summary({ id: 'bk_c', code: 'SZ-1044', state: 'no_show', otp: null }),
+    ];
+    jest.mocked(listMyBookings).mockImplementation(async (params) => ({
+      items: params?.scope === 'past' ? past : [],
+      nextCursor: null,
+    }));
+    await renderWithQuery(<Bookings />);
+    expect(await screen.findByText('Past', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Rate' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Book again' })).toHaveLength(2);
+
+    await fireEvent.press(screen.getByRole('link', { name: 'Rate' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/booking/[id]/rate',
+      params: { id: 'bk_a' },
+    });
   });
 
   it('points a guest with no bookings to the chefs', async () => {

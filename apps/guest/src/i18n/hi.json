@@ -183,6 +183,7 @@
     "bookings.refunded",
     "bookings.cancelled",
     "bookings.bookAgain",
+    "bookings.rate",
     "bookings.emptyTitle",
     "bookings.emptyBody",
     "bookings.findChef",
@@ -500,6 +501,7 @@
     "refunded": "{{amount}} refunded in full",
     "cancelled": "Cancelled",
     "bookAgain": "Book again",
+    "rate": "Rate",
     "emptyTitle": "No bookings yet",
     "emptyBody": "Book a chef and your bookings will show here.",
     "findChef": "Find a chef"

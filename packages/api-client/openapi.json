@@ -661,6 +661,9 @@
           "totalPaise": {
             "type": "integer"
           },
+          "reviewed": {
+            "type": "boolean"
+          },
           "otp": {
             "$ref": "#/components/schemas/JobOtp"
           }
@@ -677,6 +680,7 @@
           "chef",
           "menuName",
           "totalPaise",
+          "reviewed",
           "otp"
         ]
       },
@@ -824,6 +828,9 @@
           },
           "totalPaise": {
             "type": "integer"
+          },
+          "reviewed": {
+            "type": "boolean"
           },
           "otp": {
             "$ref": "#/components/schemas/JobOtp"
@@ -996,6 +1003,7 @@
           "chef",
           "menuName",
           "totalPaise",
+          "reviewed",
           "otp",
           "foodRule",
           "groceriesBy",

@@ -360,6 +360,7 @@ export interface BookingSummary {
   /** @nullable */
   menuName: string | null;
   totalPaise: number;
+  reviewed: boolean;
   otp: JobOtp | null;
 }
 
@@ -495,6 +496,7 @@ export interface BookingDetail {
   /** @nullable */
   menuName: string | null;
   totalPaise: number;
+  reviewed: boolean;
   otp: JobOtp | null;
   foodRule: BookingDetailFoodRule;
   groceriesBy: BookingDetailGroceriesBy;

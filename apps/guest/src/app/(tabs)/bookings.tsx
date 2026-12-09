@@ -126,6 +126,7 @@ function EndedRow({ b }: { b: BookingSummary }) {
 function PastCard({ b }: { b: BookingSummary }) {
   const { t } = useTranslation();
   const stage = stageOf(b);
+  const canRate = stage === 'finished' && !b.reviewed;
   return (
     <Pressable
       accessibilityRole="button"
@@ -146,15 +147,27 @@ function PastCard({ b }: { b: BookingSummary }) {
               : `${dayLabel(b.startsAt)} · ${t(`booking.stage.${stage}`)}`}
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="link"
-          hitSlop={12}
-          onPress={() => router.push({ pathname: '/chef/[slug]', params: { slug: b.chef.slug } })}
-        >
-          <Text variant="small" weight="bold" tone="primary">
-            {t('bookings.bookAgain')}
-          </Text>
-        </Pressable>
+        {canRate ? (
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={12}
+            onPress={() => router.push({ pathname: '/booking/[id]/rate', params: { id: b.id } })}
+          >
+            <Text variant="small" weight="bold" tone="primary">
+              {t('bookings.rate')}
+            </Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={12}
+            onPress={() => router.push({ pathname: '/chef/[slug]', params: { slug: b.chef.slug } })}
+          >
+            <Text variant="small" weight="bold" tone="primary">
+              {t('bookings.bookAgain')}
+            </Text>
+          </Pressable>
+        )}
       </Ticket>
     </Pressable>
   );
