@@ -1,4 +1,4 @@
-import { and, eq, inArray, max, min, notInArray, sum } from 'drizzle-orm';
+import { and, eq, gt, inArray, max, min, notInArray, sum } from 'drizzle-orm';
 import type { Db } from '../../db';
 import {
   addresses,
@@ -9,6 +9,7 @@ import {
   foodProfiles,
   jobChecks,
   kitchenChecks,
+  rescheduleRequests,
   reviews,
   setMenus,
   tips,
@@ -102,15 +103,16 @@ export async function chefBooking(db: Db, chefId: string, bookingId: string) {
 }
 
 /** Guest rating, tips and cancel time for a page of bookings, in one batch. */
-export async function bookingExtras(db: Db, bookingIds: string[]) {
+export async function bookingExtras(db: Db, bookingIds: string[], now = Date.now()) {
   if (bookingIds.length === 0) {
     return {
       stars: new Map<string, number>(),
       tips: new Map<string, number>(),
       cancelledAt: new Map<string, number | null>(),
+      rescheduleAsked: new Set<string>(),
     };
   }
-  const [stars, tipRows, cancels] = await db.batch([
+  const [stars, tipRows, cancels, asked] = await db.batch([
     db
       .select({ bookingId: reviews.bookingId, stars: reviews.stars })
       .from(reviews)
@@ -127,10 +129,21 @@ export async function bookingExtras(db: Db, bookingIds: string[]) {
         and(inArray(bookingEvents.bookingId, bookingIds), eq(bookingEvents.toState, 'cancelled')),
       )
       .groupBy(bookingEvents.bookingId),
+    db
+      .select({ bookingId: rescheduleRequests.bookingId })
+      .from(rescheduleRequests)
+      .where(
+        and(
+          inArray(rescheduleRequests.bookingId, bookingIds),
+          eq(rescheduleRequests.status, 'pending'),
+          gt(rescheduleRequests.expiresAt, now),
+        ),
+      ),
   ]);
   return {
     stars: new Map(stars.map((r) => [r.bookingId, r.stars])),
     tips: new Map(tipRows.map((r) => [r.bookingId, r.amountPaise])),
     cancelledAt: new Map(cancels.map((r) => [r.bookingId, r.at])),
+    rescheduleAsked: new Set(asked.map((r) => r.bookingId)),
   };
 }

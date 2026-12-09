@@ -260,4 +260,48 @@ export const partnerBookingRoutes = createRouter()
         ),
         200,
       ),
+  )
+  .openapi(
+    createRoute({
+      method: 'post',
+      path: '/{bookingId}/reschedule/accept',
+      operationId: 'acceptReschedule',
+      summary: "Move the job to the guest's new time (G16)",
+      ...guarded,
+      request: { params },
+      responses: { ...action, 409: problem('No request waiting, it expired, or the slot is gone') },
+    }),
+    async (c) =>
+      c.json(
+        await partner.answerReschedule(
+          c.get('db'),
+          c.env,
+          c.get('chefId')!,
+          c.req.valid('param').bookingId,
+          true,
+        ),
+        200,
+      ),
+  )
+  .openapi(
+    createRoute({
+      method: 'post',
+      path: '/{bookingId}/reschedule/decline',
+      operationId: 'declineReschedule',
+      summary: 'Keep the original time (G16)',
+      ...guarded,
+      request: { params },
+      responses: { ...action, 409: problem('No request waiting, it expired, or the slot is gone') },
+    }),
+    async (c) =>
+      c.json(
+        await partner.answerReschedule(
+          c.get('db'),
+          c.env,
+          c.get('chefId')!,
+          c.req.valid('param').bookingId,
+          false,
+        ),
+        200,
+      ),
   );

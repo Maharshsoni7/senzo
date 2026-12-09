@@ -911,6 +911,12 @@
               "stars"
             ]
           },
+          "canReschedule": {
+            "type": "boolean"
+          },
+          "reschedule": {
+            "$ref": "#/components/schemas/RescheduleView"
+          },
           "address": {
             "type": "object",
             "properties": {
@@ -1014,9 +1020,50 @@
           "completedAt",
           "cancelledBy",
           "myReview",
+          "canReschedule",
+          "reschedule",
           "address",
           "items",
           "price"
+        ]
+      },
+      "RescheduleView": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner",
+              "late"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "expired"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "date",
+          "slot",
+          "status",
+          "expiresAt"
         ]
       },
       "CancellationQuote": {
@@ -1108,6 +1155,27 @@
             "maxLength": 200
           }
         }
+      },
+      "RescheduleBody": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner",
+              "late"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "slot"
+        ]
       },
       "ReviewResult": {
         "type": "object",
@@ -1656,6 +1724,9 @@
               "no_show",
               null
             ]
+          },
+          "rescheduleAsked": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1678,7 +1749,8 @@
           "earningsPaise",
           "tipPaise",
           "guestStars",
-          "outcome"
+          "outcome",
+          "rescheduleAsked"
         ]
       },
       "PartnerBookingDetail": {
@@ -1801,6 +1873,9 @@
               null
             ]
           },
+          "rescheduleAsked": {
+            "type": "boolean"
+          },
           "guestRated": {
             "type": "boolean"
           },
@@ -1851,6 +1926,9 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "reschedule": {
+            "$ref": "#/components/schemas/RescheduleView"
           },
           "noShowFrom": {
             "type": [
@@ -2021,6 +2099,7 @@
           "tipPaise",
           "guestStars",
           "outcome",
+          "rescheduleAsked",
           "guestRated",
           "groceriesBy",
           "etaMinutes",
@@ -2029,6 +2108,7 @@
           "doneAt",
           "completedAt",
           "atDoorAt",
+          "reschedule",
           "noShowFrom",
           "items",
           "foodProfile",
@@ -3616,6 +3696,93 @@
         }
       }
     },
+    "/v1/bookings/{bookingId}/reschedule": {
+      "post": {
+        "operationId": "rescheduleMyBooking",
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Ask the chef to move the booking; free once, up to 48 h before (G16)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The booking with the waiting request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Same time, a past time, or a bad body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this guest's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not accepted yet, already rescheduled or under 48 h (POLICY_WINDOW_CLOSED), a request already waiting (STATE_CONFLICT), or the chef is busy then (SLOT_TAKEN, SLOT_UNAVAILABLE)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/bookings/{bookingId}/review": {
       "post": {
         "operationId": "reviewChef",
@@ -5150,6 +5317,160 @@
           },
           "409": {
             "description": "Not allowed in the booking’s current state (INVALID_TRANSITION, STATE_CONFLICT)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/bookings/{bookingId}/reschedule/accept": {
+      "post": {
+        "operationId": "acceptReschedule",
+        "summary": "Move the job to the guest's new time (G16)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The booking after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerBookingDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this chef's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No request waiting, it expired, or the slot is gone",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/bookings/{bookingId}/reschedule/decline": {
+      "post": {
+        "operationId": "declineReschedule",
+        "summary": "Keep the original time (G16)",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The booking after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerBookingDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a chef account",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this chef's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No request waiting, it expired, or the slot is gone",
             "content": {
               "application/problem+json": {
                 "schema": {

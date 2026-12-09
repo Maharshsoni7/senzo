@@ -1,4 +1,4 @@
-import type { NotificationListQuery } from '@senzo/schemas';
+import type { NotificationListQuery, Slot } from '@senzo/schemas';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { Db } from '../../db';
@@ -10,7 +10,7 @@ import * as repo from './repo';
 /** Keeps one cron run well inside the 10 ms CPU and 50-query limits. */
 const PER_RUN = 50;
 
-type Payload = { bookingId?: string; reminder?: string };
+type Payload = { bookingId?: string; reminder?: string; date?: string; slot?: Slot };
 
 /**
  * Cron, every minute: turns new outbox rows into in-app notifications and marks them published

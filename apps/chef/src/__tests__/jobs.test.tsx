@@ -1,5 +1,7 @@
 import {
   acceptBooking,
+  acceptReschedule,
+  declineReschedule,
   ApiError,
   getPartnerBooking,
   getPartnerMe,
@@ -19,6 +21,7 @@ import Home from '../app/(tabs)/index';
 import StartScreen from '../app/job/[id]/start';
 import Finish from '../app/job/[id]/finish';
 import NoShow from '../app/job/[id]/no-show';
+import OnMyWay from '../app/job/[id]/on-my-way';
 import Request from '../app/request/[id]';
 import { screenFor, timeLeft } from '../features/jobs/format';
 
@@ -31,6 +34,8 @@ jest.mock('@senzo/api-client', () => ({
   startJob: jest.fn(),
   logAtDoor: jest.fn(),
   markGuestNoShow: jest.fn(),
+  acceptReschedule: jest.fn(),
+  declineReschedule: jest.fn(),
 }));
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(),
@@ -64,6 +69,7 @@ const summary = (over: Partial<PartnerBookingSummary> = {}): PartnerBookingSumma
   tipPaise: 0,
   guestStars: null,
   outcome: null,
+  rescheduleAsked: false,
   ...over,
 });
 
@@ -78,6 +84,7 @@ const detail = (over: Partial<PartnerBookingDetail> = {}): PartnerBookingDetail 
   completedAt: null,
   atDoorAt: null,
   noShowFrom: null,
+  reschedule: null,
   items: [],
   foodProfile: { allergies: ['peanut'], jainCount: 4, noOnionGarlic: false, notes: null },
   kitchen: null,
@@ -298,6 +305,58 @@ describe('Guest not responding (C14)', () => {
     expect(await screen.findByText('NO-SHOW RECORDED', {}, wait)).toBeTruthy();
     expect(screen.getByText('₹5,925.60')).toBeTruthy();
     expect(markGuestNoShow).toHaveBeenCalledWith('bk_sz1052');
+  });
+});
+
+describe('Guest asks for a new time (G16, chef side)', () => {
+  const asked = (over: Partial<PartnerBookingDetail> = {}) =>
+    detail({
+      state: 'confirmed',
+      reschedule: {
+        date: '2026-12-26',
+        slot: 'dinner',
+        status: 'pending',
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      },
+      ...over,
+    });
+
+  it('accepts the new time from the job screen', async () => {
+    jest.mocked(getPartnerBooking).mockResolvedValue(asked());
+    jest
+      .mocked(acceptReschedule)
+      .mockResolvedValue(asked({ date: '2026-12-26', reschedule: null }));
+    await renderWithQuery(<OnMyWay />);
+    expect(await screen.findByText('Krupa S. asked for a new time', {}, wait)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Accept new time' }));
+    expect(acceptReschedule).toHaveBeenCalledWith('bk_sz1052');
+    expect(declineReschedule).not.toHaveBeenCalled();
+  });
+
+  it('can keep the original time', async () => {
+    jest.mocked(getPartnerBooking).mockResolvedValue(asked());
+    jest.mocked(declineReschedule).mockResolvedValue(asked({ reschedule: null }));
+    await renderWithQuery(<OnMyWay />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Keep original' }, wait));
+    expect(declineReschedule).toHaveBeenCalledWith('bk_sz1052');
+  });
+
+  it('shows nothing once the request is answered or expired', async () => {
+    jest
+      .mocked(getPartnerBooking)
+      .mockResolvedValue(
+        asked({
+          reschedule: {
+            date: '2026-12-26',
+            slot: 'dinner',
+            status: 'expired',
+            expiresAt: '2026-11-22T08:00:00.000Z',
+          },
+        }),
+      );
+    await renderWithQuery(<OnMyWay />);
+    expect(await screen.findAllByText(/Krupa S\./, {}, wait)).not.toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Accept new time' })).toBeNull();
   });
 });
 

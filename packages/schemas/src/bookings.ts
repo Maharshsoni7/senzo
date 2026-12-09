@@ -58,6 +58,17 @@ export const BookingList = z
   .meta({ id: 'BookingList' });
 export type BookingList = z.infer<typeof BookingList>;
 
+/** The latest reschedule request; `expired` when the chef didn't answer in 2 h. */
+export const RescheduleView = z
+  .object({
+    date: z.iso.date(),
+    slot: Slot,
+    status: z.enum(['pending', 'accepted', 'declined', 'expired']),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'RescheduleView' });
+export type RescheduleView = z.infer<typeof RescheduleView>;
+
 export const BookingDetail = BookingSummary.extend({
   foodRule: FoodRule,
   groceriesBy: GroceriesBy,
@@ -70,6 +81,9 @@ export const BookingDetail = BookingSummary.extend({
   cancelledBy: Actor.nullable(),
   /** The guest's own rating of the chef, once given (G13). */
   myReview: z.object({ stars: z.number().int() }).nullable(),
+  /** Free once, up to 48 h before (G16). */
+  canReschedule: z.boolean(),
+  reschedule: RescheduleView.nullable(),
   address: z.object({ label: AddressLabel, line1: z.string(), area: z.string().nullable() }),
   items: z.array(z.object({ course: z.string().nullable(), dishName: z.string() })),
   price: z.object({
@@ -103,3 +117,7 @@ export const CancelResult = z
   .object({ booking: BookingDetail, refund: CancellationQuote.shape.refund })
   .meta({ id: 'CancelResult' });
 export type CancelResult = z.infer<typeof CancelResult>;
+
+export const RescheduleBody = z
+  .object({ date: z.iso.date(), slot: Slot })
+  .meta({ id: 'RescheduleBody' });

@@ -18,6 +18,8 @@ function patchFor(
   switch (e.type) {
     case 'chef_accepted':
       return { allergiesAckAt: now, acceptedAt: now };
+    case 'rescheduled':
+      return { date: e.date, slot: e.slot, rescheduledFrom: e.from };
     case 'on_my_way':
       return { etaMinutes: e.etaMinutes };
     case 'job_started':

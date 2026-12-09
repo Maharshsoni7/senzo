@@ -2,7 +2,9 @@ import {
   ApiError,
   cancelMyBooking,
   getCancellationQuote,
+  getChefAvailability,
   getMyBooking,
+  rescheduleMyBooking,
   type BookingDetail,
   type CancellationQuote,
 } from '@senzo/api-client';
@@ -15,6 +17,8 @@ jest.mock('@senzo/api-client', () => ({
   getMyBooking: jest.fn(),
   getCancellationQuote: jest.fn(),
   cancelMyBooking: jest.fn(),
+  getChefAvailability: jest.fn(),
+  rescheduleMyBooking: jest.fn(),
 }));
 jest.mock('../lib/useOnline', () => ({ useOnline: () => true }));
 jest.mock('expo-router', () => ({
@@ -96,5 +100,59 @@ describe('Change booking (G16)', () => {
       );
     await renderScreen();
     expect(await screen.findByText('Can’t cancel now', {}, wait)).toBeTruthy();
+  });
+});
+
+describe('Reschedule tab (G16)', () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const movable = {
+    ...booking,
+    date: day(30),
+    slot: 'dinner',
+    canReschedule: true,
+    reschedule: null,
+  } as BookingDetail;
+
+  it('asks the chef for one of their free days and slots', async () => {
+    jest.mocked(getMyBooking).mockResolvedValue(movable);
+    jest.mocked(getChefAvailability).mockImplementation(async (chefId, { month }) => ({
+      chefId,
+      month,
+      days: [day(5), day(6)]
+        .filter((d) => d.startsWith(month))
+        .map((date) => ({
+          date,
+          open: true,
+          slots: { lunch: 'off' as const, dinner: 'open' as const, late: 'off' as const },
+        })),
+    }));
+    jest.mocked(rescheduleMyBooking).mockResolvedValue({
+      ...movable,
+      reschedule: {
+        date: day(5),
+        slot: 'dinner',
+        status: 'pending',
+        expiresAt: new Date(Date.now() + 7_200_000).toISOString(),
+      },
+    });
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Reschedule' }, wait));
+    const chips = await screen.findAllByText(/\d{1,2} \w{3}$/, {}, wait);
+    await fireEvent.press(chips[0]!);
+    expect(screen.queryByText('Lunch')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Dinner' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Send reschedule request' }));
+
+    expect(await screen.findByText('Request sent to Ananya', {}, wait)).toBeTruthy();
+    expect(rescheduleMyBooking).toHaveBeenCalledWith('bk_sz1051', { date: day(5), slot: 'dinner' });
+  });
+
+  it('explains when it can no longer be moved', async () => {
+    jest.mocked(getMyBooking).mockResolvedValue({ ...movable, canReschedule: false });
+    jest.mocked(getChefAvailability).mockResolvedValue({ chefId: 'c', month: '', days: [] });
+    await renderScreen();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Reschedule' }, wait));
+    expect(await screen.findByText('Can’t reschedule now', {}, wait)).toBeTruthy();
   });
 });

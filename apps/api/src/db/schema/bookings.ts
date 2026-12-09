@@ -6,6 +6,7 @@ import {
   GroceriesBy,
   JobCheckKind,
   JobOtpKind,
+  RescheduleStatus,
   Slot,
 } from '@senzo/schemas';
 import { sql } from 'drizzle-orm';
@@ -174,3 +175,30 @@ export const kitchenChecks = sqliteTable('kitchen_checks', {
   fridge: bool('fridge').notNull(),
   ...timestamps,
 });
+
+/** G16. A pending row past `expires_at` counts as expired; nothing rewrites it. */
+export const rescheduleRequests = sqliteTable(
+  'reschedule_requests',
+  {
+    id: id(),
+    bookingId: text('booking_id')
+      .notNull()
+      .references(() => bookings.id),
+    fromDate: text('from_date').notNull(),
+    fromSlot: text('from_slot', { enum: tuple(Slot) }).notNull(),
+    date: text('date').notNull(),
+    slot: text('slot', { enum: tuple(Slot) }).notNull(),
+    status: text('status', { enum: tuple(RescheduleStatus) })
+      .notNull()
+      .default('pending'),
+    expiresAt: integer('expires_at').notNull(),
+    answeredAt: integer('answered_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('reschedule_requests_booking_idx').on(t.bookingId),
+    oneOf(t.fromSlot, Slot.options),
+    oneOf(t.slot, Slot.options),
+    oneOf(t.status, RescheduleStatus.options),
+  ],
+);

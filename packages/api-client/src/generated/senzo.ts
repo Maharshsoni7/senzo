@@ -482,6 +482,33 @@ export type BookingDetailPrice = {
   totalPaise: number;
 };
 
+export type RescheduleViewSlot = (typeof RescheduleViewSlot)[keyof typeof RescheduleViewSlot];
+
+export const RescheduleViewSlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export type RescheduleViewStatus = (typeof RescheduleViewStatus)[keyof typeof RescheduleViewStatus];
+
+export const RescheduleViewStatus = {
+  pending: 'pending',
+  accepted: 'accepted',
+  declined: 'declined',
+  expired: 'expired',
+} as const;
+
+/**
+ * @nullable
+ */
+export type RescheduleView = {
+  date: string;
+  slot: RescheduleViewSlot;
+  status: RescheduleViewStatus;
+  expiresAt: string;
+} | null;
+
 export interface BookingDetail {
   id: string;
   code: string;
@@ -514,6 +541,8 @@ export interface BookingDetail {
   cancelledBy: BookingDetailCancelledBy;
   /** @nullable */
   myReview: BookingDetailMyReview;
+  canReschedule: boolean;
+  reschedule: RescheduleView | null;
   address: BookingDetailAddress;
   items: BookingDetailItemsItem[];
   price: BookingDetailPrice;
@@ -556,6 +585,19 @@ export interface CancelResult {
 export interface CancelBookingBody {
   /** @maxLength 200 */
   reason?: string;
+}
+
+export type RescheduleBodySlot = (typeof RescheduleBodySlot)[keyof typeof RescheduleBodySlot];
+
+export const RescheduleBodySlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export interface RescheduleBody {
+  date: string;
+  slot: RescheduleBodySlot;
 }
 
 export interface ReviewResult {
@@ -827,6 +869,7 @@ export interface PartnerBookingSummary {
   guestStars: number | null;
   /** @nullable */
   outcome: PartnerBookingSummaryOutcome;
+  rescheduleAsked: boolean;
 }
 
 export interface PartnerBookingList {
@@ -976,6 +1019,7 @@ export interface PartnerBookingDetail {
   guestStars: number | null;
   /** @nullable */
   outcome: PartnerBookingDetailOutcome;
+  rescheduleAsked: boolean;
   guestRated: boolean;
   groceriesBy: PartnerBookingDetailGroceriesBy;
   /** @nullable */
@@ -990,6 +1034,7 @@ export interface PartnerBookingDetail {
   completedAt: string | null;
   /** @nullable */
   atDoorAt: string | null;
+  reschedule: RescheduleView | null;
   /** @nullable */
   noShowFrom: string | null;
   items: PartnerBookingDetailItemsItem[];
@@ -1829,6 +1874,26 @@ export const cancelMyBooking = async (
   });
 };
 
+export const getRescheduleMyBookingUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/reschedule`;
+};
+
+/**
+ * @summary Ask the chef to move the booking; free once, up to 48 h before (G16)
+ */
+export const rescheduleMyBooking = async (
+  bookingId: string,
+  rescheduleBody: RescheduleBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<BookingDetail> => {
+  return senzoFetch<BookingDetail>(getRescheduleMyBookingUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rescheduleBody),
+  });
+};
+
 export const getReviewChefUrl = (bookingId: string) => {
   return `/v1/bookings/${bookingId}/review`;
 };
@@ -2284,6 +2349,40 @@ export const markGuestNoShow = async (
   options?: Parameters<typeof senzoFetch>[1],
 ): Promise<PartnerBookingDetail> => {
   return senzoFetch<PartnerBookingDetail>(getMarkGuestNoShowUrl(bookingId), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getAcceptRescheduleUrl = (bookingId: string) => {
+  return `/v1/partner/bookings/${bookingId}/reschedule/accept`;
+};
+
+/**
+ * @summary Move the job to the guest's new time (G16)
+ */
+export const acceptReschedule = async (
+  bookingId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerBookingDetail> => {
+  return senzoFetch<PartnerBookingDetail>(getAcceptRescheduleUrl(bookingId), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getDeclineRescheduleUrl = (bookingId: string) => {
+  return `/v1/partner/bookings/${bookingId}/reschedule/decline`;
+};
+
+/**
+ * @summary Keep the original time (G16)
+ */
+export const declineReschedule = async (
+  bookingId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PartnerBookingDetail> => {
+  return senzoFetch<PartnerBookingDetail>(getDeclineRescheduleUrl(bookingId), {
     ...options,
     method: 'POST',
   });

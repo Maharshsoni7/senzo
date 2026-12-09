@@ -39,6 +39,7 @@ const job = (over: Partial<PartnerBookingSummary>): PartnerBookingSummary => ({
   tipPaise: 20_000,
   guestStars: 5,
   outcome: 'completed',
+  rescheduleAsked: false,
   ...over,
 });
 

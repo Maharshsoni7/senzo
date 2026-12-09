@@ -32,7 +32,7 @@ const first = (name: string) => name.split(' ')[0]!;
 export function messagesFor(
   event: string,
   b: BookingContext,
-  extra: { reminder?: string } = {},
+  extra: { reminder?: string; date?: string; slot?: Slot } = {},
 ): Message[] {
   const chef = first(b.chefName);
   const at = when.format(slotStartsAt(b.date, b.slot));
@@ -130,6 +130,30 @@ export function messagesFor(
         { to: 'chef', title: `Job ${soon}: ${b.guestName}`, body: at, deepLink: job },
       ];
     }
+    case 'booking.reschedule_requested': {
+      const to = extra.date && extra.slot ? when.format(slotStartsAt(extra.date, extra.slot)) : '';
+      return [
+        {
+          to: 'chef',
+          title: `${b.guestName} asks to move ${b.code}`,
+          body: `From ${at} to ${to}. Answer within 2 hours.`,
+          deepLink: job,
+        },
+      ];
+    }
+    case 'booking.rescheduled':
+      return [
+        { to: 'guest', title: `${chef} accepted your new time`, body: at, deepLink: booking },
+      ];
+    case 'booking.reschedule_declined':
+      return [
+        {
+          to: 'guest',
+          title: `${chef} can't do the new time`,
+          body: `Your booking stays on ${at}`,
+          deepLink: booking,
+        },
+      ];
     default:
       return [];
   }

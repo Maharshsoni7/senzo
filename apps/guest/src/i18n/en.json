@@ -380,6 +380,19 @@
     "doneBody": "{{amount}} is on its way. You’ll get an SMS when it lands.",
     "backToBookings": "Back to my bookings",
     "closedTitle": "Can’t cancel now",
-    "closedBody": "This booking has started or already changed. Pull to refresh your bookings."
+    "closedBody": "This booking has started or already changed. Pull to refresh your bookings.",
+    "tabCancel": "Cancel",
+    "tabReschedule": "Reschedule",
+    "rescheduleRule": "Free to reschedule once, up to 48 hours before. {{name}} has to accept the new time.",
+    "freeDays": "{{name}}’s free days",
+    "noDays": "No free days in the next two months.",
+    "time": "Time",
+    "sendRequest": "Send reschedule request",
+    "sentTitle": "Request sent to {{name}}",
+    "sentBody": "New time: {{when}}. Your booking stays as it is until it’s accepted (answer due by {{until}}).",
+    "noRescheduleTitle": "Can’t reschedule now",
+    "alreadyMoved": "This booking has already been moved once.",
+    "lastDeclined": "{{name}} couldn’t do the time you asked for. You can ask for another.",
+    "lastExpired": "{{name}} didn’t answer in 2 hours, so your booking kept its time. You can ask again."
   }
 }

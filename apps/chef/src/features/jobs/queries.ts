@@ -8,6 +8,8 @@ import {
   listPartnerBookings,
   logAtDoor,
   markGuestNoShow,
+  acceptReschedule,
+  declineReschedule,
   markJobDone,
   markOnMyWay,
   rateGuest,
@@ -73,6 +75,8 @@ export const useFinish = (id: string) => useJobAction(id, (otp: string) => finis
 export const useAtDoor = (id: string) =>
   useJobAction(id, (at: { lat: number; lng: number }) => logAtDoor(id, at));
 export const useNoShow = (id: string) => useJobAction(id, () => markGuestNoShow(id));
+export const useAnswerReschedule = (id: string) =>
+  useJobAction(id, (accept: boolean) => (accept ? acceptReschedule(id) : declineReschedule(id)));
 
 export const useMyAvailability = (month: string) =>
   useQuery({

@@ -13,6 +13,7 @@ export type BookingEvent =
   | { type: 'guest_cancelled'; reason?: string }
   | { type: 'chef_cancelled'; reason?: string }
   | { type: 'on_my_way'; etaMinutes: 15 | 30 | 45 }
+  | { type: 'rescheduled'; date: string; slot: 'lunch' | 'dinner' | 'late'; from: string }
   | { type: 'possible_no_show' }
   | { type: 'job_started' }
   | { type: 'no_show_marked' }
@@ -97,6 +98,12 @@ const RULES: Record<BookingEvent['type'], Rule> = {
     outbox: 'booking.on_the_way',
     guard: (b, _, now) =>
       arrivalAt(b) - now > ON_MY_WAY_WINDOW ? 'Too early to start travelling' : null,
+  },
+  rescheduled: {
+    from: ['confirmed'],
+    to: 'confirmed',
+    actors: ['chef'],
+    outbox: 'booking.rescheduled',
   },
   possible_no_show: {
     from: ['confirmed'],

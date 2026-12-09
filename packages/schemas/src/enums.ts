@@ -65,6 +65,7 @@ export type BookingSubStatus = z.infer<typeof BookingSubStatus>;
 export const Actor = z.enum(['guest', 'chef', 'system', 'admin']);
 export type Actor = z.infer<typeof Actor>;
 export const JobOtpKind = z.enum(['start', 'finish']);
+export const RescheduleStatus = z.enum(['pending', 'accepted', 'declined']);
 export const JobCheckKind = z.enum(['arrival', 'door_wait', 'call']);
 
 export const PaymentStatus = z.enum(['created', 'authorized', 'captured', 'failed', 'refunded']);

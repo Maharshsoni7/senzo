@@ -21,7 +21,9 @@ import {
   useBooking,
   useCancelBooking,
   useCancellationQuote,
+  useRescheduleBooking,
 } from '../../../features/bookings/queries';
+import { useAvailability } from '../../../features/chef/queries';
 import { dayLabel, timeLabel } from '../../../features/bookings/stage';
 import { useMockupY } from '../../../lib/layout';
 import { useOnline } from '../../../lib/useOnline';
@@ -171,7 +173,128 @@ function Cancel({ b }: { b: BookingDetail }) {
   );
 }
 
-// G16. Reschedule (chef has to accept the new time) comes in its own step.
+const SLOTS = ['lunch', 'dinner', 'late'] as const;
+type SlotName = (typeof SLOTS)[number];
+
+const istMonth = (offset: number) => {
+  const [y, m] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .split('-')
+    .map(Number);
+  const d = new Date(Date.UTC(y!, m! - 1 + offset, 1));
+  return d.toISOString().slice(0, 7);
+};
+const shortDay = (date: string) => dayLabel(`${date}T06:30:00.000Z`);
+
+function Reschedule({ b }: { b: BookingDetail }) {
+  const { t } = useTranslation();
+  const first = useAvailability(b.chef.id, istMonth(0));
+  const second = useAvailability(b.chef.id, istMonth(1));
+  const reschedule = useRescheduleBooking(b.id);
+  const [date, setDate] = useState<string | null>(null);
+  const [slot, setSlot] = useState<SlotName | null>(null);
+  const chef = b.chef.displayName.split(' ')[0];
+  const r = b.reschedule;
+
+  if (r?.status === 'pending') {
+    return (
+      <Card style={styles.done}>
+        <Text weight="bold">{t('change.sentTitle', { name: chef })}</Text>
+        <Text tone="secondary">
+          {t('change.sentBody', {
+            when: `${shortDay(r.date)}, ${t(`when.${r.slot}`)}`,
+            until: timeLabel(r.expiresAt),
+          })}
+        </Text>
+      </Card>
+    );
+  }
+  if (!b.canReschedule) {
+    return (
+      <StateMessage
+        title={t('change.noRescheduleTitle')}
+        body={r?.status === 'accepted' ? t('change.alreadyMoved') : t('change.rescheduleRule')}
+      />
+    );
+  }
+
+  const days = [...(first.data?.days ?? []), ...(second.data?.days ?? [])].filter(
+    (d) => d.open && Date.parse(`${d.date}T23:59:59+05:30`) > Date.now(),
+  );
+  const picked = days.find((d) => d.date === date);
+  const sameAsNow = date === b.date && slot === b.slot;
+
+  return (
+    <>
+      {r && r.status !== 'accepted' ? (
+        <Text variant="small" tone="secondary">
+          {t(r.status === 'declined' ? 'change.lastDeclined' : 'change.lastExpired', {
+            name: chef,
+          })}
+        </Text>
+      ) : null}
+      <Text tone="secondary">{t('change.rescheduleRule', { name: chef })}</Text>
+      <View style={styles.gap}>
+        <Text weight="bold">{t('change.freeDays', { name: chef })}</Text>
+        {first.isPending ? (
+          <Skeleton height={40} />
+        ) : days.length === 0 ? (
+          <Text tone="secondary">{t('change.noDays')}</Text>
+        ) : (
+          <View style={styles.chips}>
+            {days.slice(0, 12).map((d) => (
+              <Chip
+                key={d.date}
+                label={shortDay(d.date)}
+                selected={date === d.date}
+                onPress={() => {
+                  setDate(d.date);
+                  setSlot(null);
+                }}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+      {picked ? (
+        <View style={styles.gap}>
+          <Text weight="bold">{t('change.time')}</Text>
+          <View style={styles.chips}>
+            {SLOTS.filter((s) => picked.slots[s] === 'open').map((s) => (
+              <Chip
+                key={s}
+                label={t(`when.${s}`)}
+                selected={slot === s}
+                onPress={() => setSlot(s)}
+              />
+            ))}
+          </View>
+        </View>
+      ) : null}
+      {reschedule.error ? (
+        <Text variant="small" weight="bold" tone="primary" style={styles.center}>
+          {reschedule.error instanceof ApiError &&
+          (reschedule.error.code === 'SLOT_TAKEN' || reschedule.error.code === 'SLOT_UNAVAILABLE')
+            ? t('when.slotGone')
+            : t('common.error')}
+        </Text>
+      ) : null}
+      <Button
+        title={t('change.sendRequest')}
+        variant="secondary"
+        disabled={!date || !slot || sameAsNow}
+        loading={reschedule.isPending}
+        onPress={() => date && slot && reschedule.mutate({ date, slot })}
+      />
+    </>
+  );
+}
+
+// G16.
 export default function ChangeBooking() {
   const { t } = useTranslation();
   const online = useOnline();
@@ -179,6 +302,7 @@ export default function ChangeBooking() {
   const booking = useBooking(id);
   const topPad = useMockupY()(52);
   const b = booking.data;
+  const [tab, setTab] = useState<'cancel' | 'reschedule'>('cancel');
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -205,7 +329,21 @@ export default function ChangeBooking() {
         {booking.isPending ? (
           <Skeleton height={240} />
         ) : b ? (
-          <Cancel b={b} />
+          <>
+            <View style={styles.chips} accessibilityRole="tablist">
+              <Chip
+                label={t('change.tabCancel')}
+                selected={tab === 'cancel'}
+                onPress={() => setTab('cancel')}
+              />
+              <Chip
+                label={t('change.tabReschedule')}
+                selected={tab === 'reschedule'}
+                onPress={() => setTab('reschedule')}
+              />
+            </View>
+            {tab === 'cancel' ? <Cancel b={b} /> : <Reschedule b={b} />}
+          </>
         ) : (
           <StateMessage
             title={t('common.error')}

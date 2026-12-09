@@ -66,7 +66,7 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST | `/bookings/:id/cancel` | reason; **Idempotency-Key** |
 | POST | `/bookings/:id/reschedule` | new date + slot (once, ≥ 48 h before) |
 
-`cancellation-quote` and `cancel` are built (guest-only, `requested` or `confirmed`). Both call `cancellationOutcome()` in `bookings/policy.ts`, so the quote shown is the refund given; the quote also returns `fullRefundUntil` and `halfRefundUntil` for the G16 policy rows. `cancel` needs `Idempotency-Key` (same key + body replays the response for 24 h, a different body is 422), goes through `transition()` and returns `{ booking, refund }`. After the slot has started both return 409 `POLICY_WINDOW_CLOSED`. The Razorpay refund and ledger lines wait for payments. `reschedule` is not built.
+`cancellation-quote` and `cancel` are built (guest-only, `requested` or `confirmed`). Both call `cancellationOutcome()` in `bookings/policy.ts`, so the quote shown is the refund given; the quote also returns `fullRefundUntil` and `halfRefundUntil` for the G16 policy rows. `cancel` needs `Idempotency-Key` (same key + body replays the response for 24 h, a different body is 422), goes through `transition()` and returns `{ booking, refund }`. After the slot has started both return 409 `POLICY_WINDOW_CLOSED`. The Razorpay refund and ledger lines wait for payments. `reschedule` (body `{ date, slot }`) is built: only `confirmed` bookings, free once (`rescheduled_from` is null) and at least 48 h before the current slot, a different future slot the chef is free for (`assertSlotOpen`), and no other request waiting. It stores a `reschedule_requests` row that the chef must answer within 2 h; the booking keeps its time until then. The detail carries `canReschedule` and `reschedule: { date, slot, status, expiresAt } | null`, where status is `pending`, `accepted`, `declined` or `expired` (2 h passed).
 | POST | `/bookings/:id/reports` | category, details, photo upload keys → `SR-` ticket; freezes payout |
 | POST | `/bookings/:id/sos` | lat, lng |
 | POST | `/bookings/:id/review` | G13: `{ stars, text? }` from the booking's guest once it's `completed`/`paid_out`; one per booking (409). Public; updates the chef's `rating_avg`/`rating_count` in the same batch. Booking detail carries `myReview`. **Built** |
@@ -123,6 +123,7 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST | `/partner/bookings/:id/finish` | `{ otp }` (C08) |
 | POST | `/partner/bookings/:id/door-log` | arrival, rang, called (C14) |
 | POST | `/partner/bookings/:id/no-show` | after 30 min (C14) |
+| POST | `/partner/bookings/:id/reschedule/accept` · `/decline` | answer the guest's new time within 2 h (G16). Accept moves the booking and the start-code window in one batch; list items carry `rescheduleAsked` |
 | POST | `/partner/bookings/:id/rate-guest` | C15: `{ stars, tags (GuestTag), note?, doNotMatch }`, same rules; always private (never in public reviews or guest responses). Partner detail carries `guestRated`. `doNotMatch` is stored; matching/checkout will honour it when built. **Built** |
 | GET | `/partner/menu-requests` · GET `/partner/menu-requests/:id` | C21 |
 | POST | `/partner/menu-requests/:id/proposals` | menu snapshot, price per guest, helper, note |

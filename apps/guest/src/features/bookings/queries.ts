@@ -3,6 +3,7 @@ import {
   getCancellationQuote,
   getMyBooking,
   listMyBookings,
+  rescheduleMyBooking,
   reviewChef,
 } from '@senzo/api-client';
 import type { BookingScope } from '@senzo/schemas';
@@ -60,5 +61,14 @@ export function useCancelBooking(id: string, idempotencyKey: string) {
       client.setQueryData(['booking', id], booking);
       void client.invalidateQueries({ queryKey: ['bookings'] });
     },
+  });
+}
+
+export function useRescheduleBooking(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (to: { date: string; slot: 'lunch' | 'dinner' | 'late' }) =>
+      rescheduleMyBooking(id, to),
+    onSuccess: (booking) => client.setQueryData(['booking', id], booking),
   });
 }

@@ -7,7 +7,15 @@ import {
   Side,
 } from '@senzo/schemas';
 import { sql } from 'drizzle-orm';
-import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 import { bool, id, json, oneOf, timestamps, tuple } from '../columns';
 import { bookings } from './bookings';
 import { chefs } from './chefs';

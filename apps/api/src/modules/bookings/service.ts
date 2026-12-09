@@ -1,10 +1,11 @@
-import type { BookingListQuery, BookingScope, BookingState } from '@senzo/schemas';
+import type { BookingListQuery, BookingScope, BookingState, Slot } from '@senzo/schemas';
 import type { Db } from '../../db';
 import { AppError } from '../../lib/errors';
 import { POLICY } from '../../config/policy';
 import { slotStartsAt } from '../../lib/time';
 import { dueOtpKind, jobOtpCode } from './otp';
-import { cancellationOutcome } from './policy';
+import { canReschedule, cancellationOutcome } from './policy';
+import { latestRequest, requestReschedule, rescheduleView } from './reschedule';
 import * as repo from './repo';
 import { transition } from './transition';
 import * as reviews from '../reviews/service';
@@ -82,7 +83,13 @@ export async function listGuestBookings(
   };
 }
 
-export async function getGuestBooking(db: Db, pepper: string, guestId: string, bookingId: string) {
+export async function getGuestBooking(
+  db: Db,
+  pepper: string,
+  guestId: string,
+  bookingId: string,
+  now = Date.now(),
+) {
   const row = await repo.guestBooking(db, guestId, bookingId);
   if (!row) throw new AppError('NOT_FOUND', 404, 'Booking not found');
   const b = row.booking;
@@ -97,6 +104,8 @@ export async function getGuestBooking(db: Db, pepper: string, guestId: string, b
     completedAt: iso(b.completedAt),
     cancelledBy: b.cancelledBy,
     myReview: await reviews.myReview(db, b.id),
+    canReschedule: b.state === 'confirmed' && canReschedule(b, now),
+    reschedule: rescheduleView(await latestRequest(db, b.id), now),
     address: { label: row.address.label, line1: row.address.line1, area: row.address.area },
     items: row.items,
     price: {
@@ -158,4 +167,19 @@ export async function cancelBooking(
     { now },
   );
   return { booking: await getGuestBooking(db, pepper, guestId, bookingId), refund: outcome.refund };
+}
+
+/** G16. The chef has 2 h to accept; until then the booking keeps its time. */
+export async function rescheduleBooking(
+  db: Db,
+  pepper: string,
+  guestId: string,
+  bookingId: string,
+  to: { date: string; slot: Slot },
+  now = Date.now(),
+) {
+  const row = await repo.guestBooking(db, guestId, bookingId);
+  if (!row) throw new AppError('NOT_FOUND', 404, 'Booking not found');
+  await requestReschedule(db, row.booking, to, now);
+  return getGuestBooking(db, pepper, guestId, bookingId, now);
 }

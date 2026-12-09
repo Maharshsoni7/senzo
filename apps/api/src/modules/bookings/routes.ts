@@ -7,11 +7,18 @@ import {
   CancellationQuote,
   CancelResult,
   Problem,
+  RescheduleBody,
 } from '@senzo/schemas';
 import { requireAuth } from '../../middleware/auth';
 import { idempotency } from '../../middleware/idempotency';
 import { createRouter } from '../../lib/router';
-import { cancelBooking, cancellationQuote, getGuestBooking, listGuestBookings } from './service';
+import {
+  cancelBooking,
+  cancellationQuote,
+  getGuestBooking,
+  listGuestBookings,
+  rescheduleBooking,
+} from './service';
 
 const json = <T>(description: string, schema: T) => ({
   description,
@@ -129,6 +136,41 @@ export const bookingRoutes = createRouter()
           c.get('userId')!,
           c.req.valid('param').bookingId,
           c.req.valid('json').reason,
+        ),
+        200,
+      ),
+  )
+  .openapi(
+    createRoute({
+      method: 'post',
+      path: '/{bookingId}/reschedule',
+      operationId: 'rescheduleMyBooking',
+      tags: ['bookings'],
+      summary: 'Ask the chef to move the booking; free once, up to 48 h before (G16)',
+      security: [{ bearer: [] }],
+      middleware: [requireAuth] as const,
+      request: {
+        params: z.object({ bookingId: z.string().min(1) }),
+        body: { required: true, content: { 'application/json': { schema: RescheduleBody } } },
+      },
+      responses: {
+        200: json('The booking with the waiting request', BookingDetail),
+        400: problem('Same time, a past time, or a bad body'),
+        401: problem('Not signed in'),
+        404: problem("No such booking, or it isn't this guest's"),
+        409: problem(
+          'Not accepted yet, already rescheduled or under 48 h (POLICY_WINDOW_CLOSED), a request already waiting (STATE_CONFLICT), or the chef is busy then (SLOT_TAKEN, SLOT_UNAVAILABLE)',
+        ),
+      },
+    }),
+    async (c) =>
+      c.json(
+        await rescheduleBooking(
+          c.get('db'),
+          c.env.OTP_PEPPER,
+          c.get('userId')!,
+          c.req.valid('param').bookingId,
+          c.req.valid('json'),
         ),
         200,
       ),

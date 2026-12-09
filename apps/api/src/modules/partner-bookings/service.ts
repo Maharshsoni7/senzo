@@ -19,6 +19,12 @@ import { arrivalAt, NO_SHOW_WAIT } from '../bookings/machine';
 import { chefEarningsPaise } from '../bookings/policy';
 import { checkJobOtp, finishWindow, jobOtpInsert, startWindow } from '../bookings/otp';
 import { JOB_DONE, signalBooking } from '../bookings/signals';
+import {
+  acceptReschedule,
+  declineReschedule,
+  latestRequest,
+  rescheduleView,
+} from '../bookings/reschedule';
 import { transition } from '../bookings/transition';
 import { shortName } from '../discovery/service';
 import * as repo from './repo';
@@ -80,6 +86,7 @@ function toSummary(row: Row, extras: Extras) {
     tipPaise: extras.tips.get(b.id) ?? 0,
     guestStars: extras.stars.get(b.id) ?? null,
     outcome: outcomeOf(b.state),
+    rescheduleAsked: extras.rescheduleAsked.has(b.id),
   };
 }
 
@@ -143,7 +150,7 @@ export async function getChefBooking(
   const unlocked = addressUnlocked(b, now);
   const { address: a, profile } = row;
   return {
-    ...toSummary(row, await repo.bookingExtras(db, [b.id])),
+    ...toSummary(row, await repo.bookingExtras(db, [b.id], now)),
     groceriesBy: b.groceriesBy,
     guestRated: await reviews.guestRated(db, b.id),
     etaMinutes: b.subStatus === 'on_the_way' ? b.etaMinutes : null,
@@ -152,6 +159,7 @@ export async function getChefBooking(
     doneAt: iso(b.doneAt),
     completedAt: iso(b.completedAt),
     atDoorAt: iso(row.atDoorAt),
+    reschedule: rescheduleView(await latestRequest(db, b.id), now),
     noShowFrom: b.state === 'confirmed' ? iso(noShowFrom(b, row.atDoorAt)) : null,
     items: row.items,
     foodProfile: {
@@ -312,6 +320,21 @@ export async function markNoShow(
       throw new AppError('INVALID_TRANSITION', 409, 'Wait 30 minutes at the door first');
   }
   await transition(db, bookingId, { type: 'no_show_marked' }, chef(chefId), { now });
+  return getChefBooking(db, env, chefId, bookingId, now);
+}
+
+/** G16 seen from the chef: the guest's new time, if they asked for one. */
+export async function answerReschedule(
+  db: Db,
+  env: FieldKey,
+  chefId: string,
+  bookingId: string,
+  accept: boolean,
+  now = Date.now(),
+) {
+  const { booking } = await load(db, chefId, bookingId);
+  if (accept) await acceptReschedule(db, booking, chefId, now);
+  else await declineReschedule(db, bookingId, now);
   return getChefBooking(db, env, chefId, bookingId, now);
 }
 

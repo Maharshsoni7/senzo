@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ChefFigure } from './discovery';
 import { BookingState, BookingSubStatus, ChefStatus, FoodRule, GroceriesBy, Slot } from './enums';
 import { Paise } from './money';
+import { RescheduleView } from './bookings';
 
 export const PartnerBookingScope = z.enum(['requests', 'upcoming', 'past']);
 export type PartnerBookingScope = z.infer<typeof PartnerBookingScope>;
@@ -49,6 +50,8 @@ export const PartnerBookingSummary = z
     guestStars: z.number().int().min(1).max(5).nullable(),
     /** Set for past jobs only. */
     outcome: PartnerJobOutcome.nullable(),
+    /** The guest asked for a new time and the chef hasn't answered yet (G16). */
+    rescheduleAsked: z.boolean(),
   })
   .meta({ id: 'PartnerBookingSummary' });
 export type PartnerBookingSummary = z.infer<typeof PartnerBookingSummary>;
@@ -68,6 +71,7 @@ export const PartnerBookingDetail = PartnerBookingSummary.extend({
   completedAt: z.iso.datetime().nullable(),
   /** First "I'm at the door" log (C14). */
   atDoorAt: z.iso.datetime().nullable(),
+  reschedule: RescheduleView.nullable(),
   /** When the chef may mark a guest no-show; null until the door is logged. */
   noShowFrom: z.iso.datetime().nullable(),
   items: z.array(z.object({ course: z.string().nullable(), dishName: z.string() })),

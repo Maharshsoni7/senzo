@@ -83,6 +83,7 @@ One D1 database per environment (dev, staging, prod), APAC location hint. Schema
 | `booking_events` | id, booking_id, from_state, to_state, actor (`guest`,`chef`,`system`,`admin`), actor_id, reason, at | Append-only |
 | `job_otps` | booking_id, kind (`start`,`finish`), code_hash, attempts, valid_from, valid_to, used_at | 5 tries |
 | `job_checks` | booking_id, kind (`arrival`,`door_wait`,`call`), lat, lng, distance_m, at | Arrival > 300 m flagged |
+| `reschedule_requests` | booking_id, from_date, from_slot, date, slot, status (`pending`,`accepted`,`declined`), expires_at, answered_at | G16. A `pending` row past `expires_at` reads as expired (nothing rewrites it). Accepting moves the same booking: `date`/`slot` change through `transition()` and `rescheduled_from` = "old date old slot" |
 | `kitchen_checks` | booking_id, gas, oven, mixer, fridge | From G22 |
 
 ```sql

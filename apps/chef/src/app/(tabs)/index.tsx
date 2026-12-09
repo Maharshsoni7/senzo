@@ -85,7 +85,9 @@ const ACTION: Record<string, string> = {
 
 function JobCard({ b }: { b: PartnerBookingSummary }) {
   const { t } = useTranslation();
-  const action = ACTION[b.subStatus ?? b.state] ?? 'action.review';
+  const action = b.rescheduleAsked
+    ? 'action.newTime'
+    : (ACTION[b.subStatus ?? b.state] ?? 'action.review');
   return (
     <Pressable
       accessibilityRole="button"

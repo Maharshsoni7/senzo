@@ -50,6 +50,7 @@
     "action.cooking",
     "action.finish",
     "action.review",
+    "action.newTime",
     "slot.lunch",
     "slot.dinner",
     "slot.late",
@@ -258,7 +259,12 @@
     "noShow.mark",
     "noShow.recorded",
     "noShow.fee",
-    "noShow.dispute"
+    "noShow.dispute",
+    "reschedule.title",
+    "reschedule.body",
+    "reschedule.answerBy",
+    "reschedule.accept",
+    "reschedule.keep"
   ],
   "common": {
     "back": "Back",
@@ -320,7 +326,8 @@
     "enterStart": "Enter start OTP",
     "cooking": "Cooking",
     "finish": "Finish OTP",
-    "review": "Review"
+    "review": "Review",
+    "newTime": "New time asked"
   },
   "slot": {
     "lunch": "Lunch",
@@ -562,5 +569,12 @@
     "recorded": "NO-SHOW RECORDED",
     "fee": "No-show fee (50% of your earnings) comes with your next payout. You are free to leave.",
     "dispute": "The guest can dispute within 24 hrs. Your door log is the evidence."
+  },
+  "reschedule": {
+    "title": "{{name}} asked for a new time",
+    "body": "From {{from}} to {{to}}.",
+    "answerBy": "Answer by {{time}}, or the booking keeps its time.",
+    "accept": "Accept new time",
+    "keep": "Keep original"
   }
 }

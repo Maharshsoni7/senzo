@@ -24,6 +24,12 @@ const sample: Record<BookingEvent['type'], BookingEvent> = {
   guest_cancelled: { type: 'guest_cancelled' },
   chef_cancelled: { type: 'chef_cancelled' },
   on_my_way: { type: 'on_my_way', etaMinutes: 30 },
+  rescheduled: {
+    type: 'rescheduled',
+    date: '2026-12-26',
+    slot: 'dinner',
+    from: '2026-12-19 dinner',
+  },
   possible_no_show: { type: 'possible_no_show' },
   job_started: { type: 'job_started' },
   no_show_marked: { type: 'no_show_marked' },

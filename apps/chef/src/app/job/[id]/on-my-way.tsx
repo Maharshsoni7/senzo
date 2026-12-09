@@ -7,6 +7,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { jobErrorMessage, timeLabel } from '../../../features/jobs/format';
 import { addressLine, JobScreen, jobStyles } from '../../../features/jobs/JobScreen';
 import { useOnMyWay } from '../../../features/jobs/queries';
+import { RescheduleCard } from '../../../features/jobs/RescheduleCard';
 
 const ETAS = [15, 30, 45] as const;
 
@@ -104,6 +105,7 @@ export default function OnMyWay() {
     <JobScreen footer={(b) => <Actions b={b} />}>
       {(b) => (
         <>
+          <RescheduleCard b={b} />
           {b.subStatus === 'on_the_way' ? (
             <View style={styles.notice} accessibilityLiveRegion="polite">
               <Text variant="small" style={styles.noticeText}>
