@@ -66,6 +66,8 @@ export const BookingDetail = BookingSummary.extend({
   doneAt: z.iso.datetime().nullable(),
   completedAt: z.iso.datetime().nullable(),
   cancelledBy: Actor.nullable(),
+  /** The guest's own rating of the chef, once given (G13). */
+  myReview: z.object({ stars: z.number().int() }).nullable(),
   address: z.object({ label: AddressLabel, line1: z.string(), area: z.string().nullable() }),
   items: z.array(z.object({ course: z.string().nullable(), dishName: z.string() })),
   price: z.object({

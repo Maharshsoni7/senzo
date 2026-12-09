@@ -132,7 +132,8 @@
     "fees": "Platform fee and GST",
     "youGet": "You get",
     "home": "Back to home",
-    "gateNotes": "Entry: {{notes}}"
+    "gateNotes": "Entry: {{notes}}",
+    "rateGuest": "Rate {{name}}"
   },
   "past": {
     "title": "Past jobs",
@@ -255,5 +256,28 @@
     "job": "{{day}} · {{name}} · {{slot}}",
     "guests_one": "{{count}} guest",
     "guests_other": "{{count}} guests"
+  },
+  "rateGuest": {
+    "title": "How was cooking for {{name}}?",
+    "sub_one": "{{day}} · {{count}} guest · only our team sees your note",
+    "sub_other": "{{day}} · {{count}} guests · only our team sees your note",
+    "rating": "Rating",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "tags": {
+      "kitchen_ready": "Kitchen ready on time",
+      "friendly": "Friendly",
+      "clear_instructions": "Clear instructions",
+      "paid_tip": "Paid tip",
+      "kitchen_not_ready": "Kitchen not ready",
+      "extra_work": "Asked for extra work",
+      "rude": "Rude behaviour"
+    },
+    "note": "Private note for support",
+    "notePlaceholder": "Anything our team should know? (private)",
+    "block": "Don’t match me with {{name}} again",
+    "blockBody": "They won’t be told",
+    "submit": "Submit",
+    "pick": "Tap the stars to rate"
   }
 }

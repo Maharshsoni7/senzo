@@ -6,6 +6,7 @@ export * from './DishArt';
 export * from './FloorShadow';
 export * from './IconButton';
 export * from './KitchenBg';
+export * from './StarRating';
 export * from './states';
 export * from './Text';
 export * from './theme';

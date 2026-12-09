@@ -41,6 +41,7 @@ const summary = (over: Partial<BookingSummary>): BookingSummary => ({
 const detail = (over: Partial<BookingDetail>): BookingDetail => ({
   ...summary({}),
   foodRule: 'regular',
+  myReview: null,
   groceriesBy: 'chef',
   etaMinutes: null,
   onTheWayAt: null,

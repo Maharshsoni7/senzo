@@ -97,7 +97,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | G10 | Booked + start OTP 💳 | last | ⬜ | ⬜ |
 | G11 | My bookings | 3 | ✅ GET /bookings | ✅ (chat, change, report, invoice links wait for those screens) |
 | G12 | Live booking + finish OTP | 3 | ✅ GET /bookings/:id · WS ⬜ (polls 30 s) | ✅ (report, chat, call, rate & tip links wait) |
-| G13 | Rate & tip (tip 💳) | 4 | ⬜ review, tip | ⬜ |
+| G13 | Rate & tip (tip 💳) | 4 | ✅ review · tip ⬜ 💳 | ✅ rating (tip row waits for payments) |
 | G14 | Account + allergies | 4 | ✅ /me, food-profile (wallet entries ⬜) | ✅ (payments, favourites, invoices, help, chef mode wait) |
 | G15 | Chat + proposed menu | 4 | ⬜ threads, WS | ⬜ |
 | G16 | Cancel / reschedule (refund 💳) | 4 | 🟡 policy built; routes ⬜ | ⬜ |
@@ -127,7 +127,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | C10 | Availability calendar | 4 | ✅ GET / PUT /partner/availability | ✅ |
 | C12 | Edit profile + bank (bank 💳) | 4 | ⬜ | ⬜ |
 | C14 | Guest not responding | 4 | 🟡 state machine built; routes ⬜ | ⬜ |
-| C15 | Rate the guest | 4 | ⬜ | ⬜ |
+| C15 | Rate the guest | 4 | ✅ rate-guest | ✅ |
 | C16 | Past jobs | 4 | ✅ /partner/bookings?scope=past&outcome=, /partner/me | ✅ |
 | C17 | Payout failed 💳 | last | ⬜ | ⬜ |
 | C18 | Tax statements 💳 | last | ⬜ | ⬜ |
@@ -176,3 +176,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **6 Dec 2026** — C10 availability calendar in Senzo Partner, opened from a calendar button on C04: month grid (this month + 2), tap a day to switch it off or on, booked and past days locked, this month's bookings listed below. API: `GET\/PUT \/partner\/availability`; switching a usual day off on opens lunch and dinner. Per-slot editing (e.g. only lunch off) isn't in the mockup and isn't built.
 - **6 Dec 2026** — Photo uploads: `POST /v1/uploads` streams a checked JPEG/PNG/WebP (≤ 2 MB) into R2 (`senzo-media-dev`, binding `MEDIA`) through the Worker, `GET /v1/media/…` serves public kinds. C03 dish sheet picks a photo, shrinks it to a 1600 px JPEG on the phone and uploads it; dish cards and G07 show it (DishArt as fallback). Replacing or removing a photo deletes the old file. On the dev API new and edited dishes are approved at once (no admin yet); production keeps them `pending`. R2 must be enabled on the Cloudflare account before deploy.
 - **6 Dec 2026** — R2 needs a card on the Cloudflare account, so photos now go to **Workers KV** (`MEDIA_KV`, namespace `senzo-media-dev`) behind `src/lib/media.ts`, which uses R2 instead as soon as a `MEDIA` bucket is bound (D22). Same upload API, limits and app code. KV free-plan limits: 1 GB, 100k reads and 1k writes (uploads + deletes) a day; a new photo can take up to ~60 s to appear in other regions. Switch plan: P4 under Open decisions.
+- **6 Dec 2026** — Rate & review: G13 (guest rates the chef from G12 once the job is finished; review shows on G07 and moves the chef's average) and C15 (chef rates the guest privately from C08: stars, 7 tags, private note, "don't match me again"). Migration 0003 adds a unique index so each booking gets one review per side. Shared `StarRating` in `packages/ui`. Not yet: the G13 tip row (payments), a "Rate" chip on G11 past items (summary has no review flag), and enforcing `doNotMatch` (needs G23 matching and checkout).

@@ -65,7 +65,7 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST | `/bookings/:id/reschedule` | new date + slot (once, ≥ 48 h before) |
 | POST | `/bookings/:id/reports` | category, details, photo upload keys → `SR-` ticket; freezes payout |
 | POST | `/bookings/:id/sos` | lat, lng |
-| POST | `/bookings/:id/review` | stars, text, tags |
+| POST | `/bookings/:id/review` | G13: `{ stars, text? }` from the booking's guest once it's `completed`/`paid_out`; one per booking (409). Public; updates the chef's `rating_avg`/`rating_count` in the same batch. Booking detail carries `myReview`. **Built** |
 | POST | `/bookings/:id/tip` | amount → Razorpay order for the tip; **Idempotency-Key** |
 | GET | `/bookings/:id/invoices` | signed links (G21) |
 | POST | `/uploads?kind=dish` | Raw JPEG / PNG / WebP body (≤ 2 MB, magic bytes checked) stored through the Worker (R2 target; Workers KV for now, D22), with no presigned URLs and no storage keys in the app. Returns `{ key }` (`dish/<userId>/<ulid>.jpg`). Hidden from OpenAPI; apps call `uploadPhoto` in `@senzo/api-client`. **Built** (report, chat, proof kinds later) |
@@ -119,7 +119,7 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | POST | `/partner/bookings/:id/finish` | `{ otp }` (C08) |
 | POST | `/partner/bookings/:id/door-log` | arrival, rang, called (C14) |
 | POST | `/partner/bookings/:id/no-show` | after 30 min (C14) |
-| POST | `/partner/bookings/:id/rate-guest` | stars, tags, note, doNotMatch (C15) |
+| POST | `/partner/bookings/:id/rate-guest` | C15: `{ stars, tags (GuestTag), note?, doNotMatch }`, same rules; always private (never in public reviews or guest responses). Partner detail carries `guestRated`. `doNotMatch` is stored; matching/checkout will honour it when built. **Built** |
 | GET | `/partner/menu-requests` · GET `/partner/menu-requests/:id` | C21 |
 | POST | `/partner/menu-requests/:id/proposals` | menu snapshot, price per guest, helper, note |
 | GET | `/partner/earnings?month=` | balance, released, on hold, history (C09) |

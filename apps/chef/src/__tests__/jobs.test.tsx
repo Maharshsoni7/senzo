@@ -65,6 +65,7 @@ const summary = (over: Partial<PartnerBookingSummary> = {}): PartnerBookingSumma
 const detail = (over: Partial<PartnerBookingDetail> = {}): PartnerBookingDetail => ({
   ...summary(),
   groceriesBy: 'chef',
+  guestRated: false,
   etaMinutes: null,
   allergiesAckAt: null,
   startedAt: null,

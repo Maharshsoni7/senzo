@@ -116,7 +116,7 @@ CREATE UNIQUE INDEX one_booking_per_slot
 | `call_sessions` | id, booking_id, exotel_ref, from_side, started_at, duration_s | Masked calls |
 | `notifications` | id, user_id, event, title, body, deep_link, channel, sent_at, read_at | G20 |
 | `notification_prefs` | user_id, marketing_opt_in, quiet_hours | |
-| `reviews` | id, booking_id, author_side (`guest`,`chef`), stars, tags (JSON), text, is_private, do_not_match | Chef→guest reviews are private |
+| `reviews` | id, booking_id, author_side (`guest`,`chef`), stars, tags (JSON), text, is_private, do_not_match | Chef→guest reviews are private; one per booking and side (unique `reviews_booking_side`, 0003) |
 | `reports` | id, code (`SR-`), booking_id, reporter_id, category, details, photo_keys, status (`open`,`investigating`,`resolved`), outcome (`none`,`partial_refund`,`full_refund`), resolved_by | G19 |
 | `sos_events` | id, booking_id, user_id, lat, lng, at, handled_by | |
 
