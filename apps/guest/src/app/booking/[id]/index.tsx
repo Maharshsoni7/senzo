@@ -18,7 +18,7 @@ import {
 } from '@senzo/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBooking } from '../../../features/bookings/queries';
 import {
@@ -200,6 +200,20 @@ export default function LiveBooking() {
               onPress={() => router.push({ pathname: '/booking/[id]/rate', params: { id: b.id } })}
             />
           ) : null}
+          {stage === 'waiting' || stage === 'booked' ? (
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={12}
+              style={styles.changeLink}
+              onPress={() =>
+                router.push({ pathname: '/booking/[id]/change', params: { id: b.id } })
+              }
+            >
+              <Text variant="small" weight="bold" tone="secondary" style={styles.center}>
+                {t('change.link')}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
 
         <Card style={styles.card}>
@@ -266,6 +280,7 @@ const styles = StyleSheet.create({
   barOn: { backgroundColor: theme.color.success },
   status: { alignItems: 'center', gap: 10, paddingHorizontal: 20, marginTop: 12 },
   center: { textAlign: 'center' },
+  changeLink: { alignSelf: 'center', paddingVertical: 8 },
   otp: {
     backgroundColor: theme.color.surfaceTicket,
     borderWidth: 1.5,

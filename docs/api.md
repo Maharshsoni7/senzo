@@ -65,6 +65,8 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 | GET | `/bookings/:id/cancellation-quote` | Refund amount by policy for "now" |
 | POST | `/bookings/:id/cancel` | reason; **Idempotency-Key** |
 | POST | `/bookings/:id/reschedule` | new date + slot (once, ≥ 48 h before) |
+
+`cancellation-quote` and `cancel` are built (guest-only, `requested` or `confirmed`). Both call `cancellationOutcome()` in `bookings/policy.ts`, so the quote shown is the refund given; the quote also returns `fullRefundUntil` and `halfRefundUntil` for the G16 policy rows. `cancel` needs `Idempotency-Key` (same key + body replays the response for 24 h, a different body is 422), goes through `transition()` and returns `{ booking, refund }`. After the slot has started both return 409 `POLICY_WINDOW_CLOSED`. The Razorpay refund and ledger lines wait for payments. `reschedule` is not built.
 | POST | `/bookings/:id/reports` | category, details, photo upload keys → `SR-` ticket; freezes payout |
 | POST | `/bookings/:id/sos` | lat, lng |
 | POST | `/bookings/:id/review` | G13: `{ stars, text? }` from the booking's guest once it's `completed`/`paid_out`; one per booking (409). Public; updates the chef's `rating_avg`/`rating_count` in the same batch. Booking detail carries `myReview`. **Built** |

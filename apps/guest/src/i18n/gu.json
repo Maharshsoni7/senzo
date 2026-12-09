@@ -299,7 +299,36 @@
     "notifications.emptyTitle",
     "notifications.emptyBody",
     "notifications.unread_one",
-    "notifications.unread_other"
+    "notifications.unread_other",
+    "change.link",
+    "change.title",
+    "change.policy",
+    "change.when.full",
+    "change.when.half",
+    "change.when.none",
+    "change.what.full",
+    "change.what.half",
+    "change.what.none",
+    "change.youAreHere",
+    "change.paid",
+    "change.fee",
+    "change.youGet",
+    "change.toCard",
+    "change.toCardAndWallet",
+    "change.why",
+    "change.reason.plans",
+    "change.reason.other_option",
+    "change.reason.guests",
+    "change.reason.price",
+    "change.reason.other",
+    "change.cta",
+    "change.ctaNoRefund",
+    "change.doneTitle",
+    "change.doneTitleNoRefund",
+    "change.doneBody",
+    "change.backToBookings",
+    "change.closedTitle",
+    "change.closedBody"
   ],
   "common": {
     "back": "Back",
@@ -652,5 +681,42 @@
     "emptyBody": "Booking updates from your chef will show here.",
     "unread_one": "Notifications, {{count}} unread",
     "unread_other": "Notifications, {{count}} unread"
+  },
+  "change": {
+    "link": "Cancel booking",
+    "title": "Change booking",
+    "policy": "REFUND POLICY",
+    "when": {
+      "full": "More than 48 hrs before",
+      "half": "24 to 48 hrs before",
+      "none": "Less than 24 hrs"
+    },
+    "what": {
+      "full": "Full refund",
+      "half": "50% refund, rest goes to the chef",
+      "none": "No refund, chef is paid in full"
+    },
+    "youAreHere": "YOU ARE HERE",
+    "paid": "Paid",
+    "fee": "Cancellation fee",
+    "youGet": "You get back",
+    "toCard": "To your original payment method, usually 3 to 5 working days",
+    "toCardAndWallet": "{{card}} to your original payment method (3 to 5 working days) and {{wallet}} to your Senzo wallet",
+    "why": "Why are you cancelling?",
+    "reason": {
+      "plans": "Plans changed",
+      "other_option": "Found another option",
+      "guests": "Guests can’t come",
+      "price": "Price too high",
+      "other": "Other"
+    },
+    "cta": "Cancel & refund {{amount}}",
+    "ctaNoRefund": "Cancel booking",
+    "doneTitle": "Booking cancelled · refund started",
+    "doneTitleNoRefund": "Booking cancelled",
+    "doneBody": "{{amount}} is on its way. You’ll get an SMS when it lands.",
+    "backToBookings": "Back to my bookings",
+    "closedTitle": "Can’t cancel now",
+    "closedBody": "This booking has started or already changed. Pull to refresh your bookings."
   }
 }

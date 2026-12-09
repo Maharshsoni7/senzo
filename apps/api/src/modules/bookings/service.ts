@@ -1,9 +1,12 @@
 import type { BookingListQuery, BookingScope, BookingState } from '@senzo/schemas';
 import type { Db } from '../../db';
 import { AppError } from '../../lib/errors';
+import { POLICY } from '../../config/policy';
 import { slotStartsAt } from '../../lib/time';
 import { dueOtpKind, jobOtpCode } from './otp';
+import { cancellationOutcome } from './policy';
 import * as repo from './repo';
+import { transition } from './transition';
 import * as reviews from '../reviews/service';
 
 type SummaryRow = Awaited<ReturnType<typeof repo.guestBookings>>[number];
@@ -105,4 +108,54 @@ export async function getGuestBooking(db: Db, pepper: string, guestId: string, b
       totalPaise: b.totalPaise,
     },
   };
+}
+
+const CANCELLABLE: BookingState[] = ['requested', 'confirmed'];
+
+async function cancellable(db: Db, guestId: string, bookingId: string, now: number) {
+  const row = await repo.guestBooking(db, guestId, bookingId);
+  if (!row) throw new AppError('NOT_FOUND', 404, 'Booking not found');
+  const b = row.booking;
+  if (!CANCELLABLE.includes(b.state)) {
+    throw new AppError('INVALID_TRANSITION', 409, `A ${b.state} booking can't be cancelled`);
+  }
+  return { b, outcome: cancellationOutcome(b, 'guest', now) };
+}
+
+/** G16. The same policy call as the cancel itself, so the number shown is the number refunded. */
+export async function cancellationQuote(
+  db: Db,
+  guestId: string,
+  bookingId: string,
+  now = Date.now(),
+) {
+  const { b, outcome } = await cancellable(db, guestId, bookingId, now);
+  const slot = slotStartsAt(b.date, b.slot);
+  return {
+    window: outcome.window,
+    paidPaise: b.totalPaise,
+    refund: outcome.refund,
+    fullRefundUntil: new Date(slot - POLICY.fullRefundBeforeMs).toISOString(),
+    halfRefundUntil: new Date(slot - POLICY.halfRefundBeforeMs).toISOString(),
+  };
+}
+
+/** Refund and ledger lines follow from the outbox once payments exist, as for declines. */
+export async function cancelBooking(
+  db: Db,
+  pepper: string,
+  guestId: string,
+  bookingId: string,
+  reason: string | undefined,
+  now = Date.now(),
+) {
+  const { outcome } = await cancellable(db, guestId, bookingId, now);
+  await transition(
+    db,
+    bookingId,
+    { type: 'guest_cancelled', reason },
+    { kind: 'guest', id: guestId },
+    { now },
+  );
+  return { booking: await getGuestBooking(db, pepper, guestId, bookingId), refund: outcome.refund };
 }

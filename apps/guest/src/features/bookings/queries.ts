@@ -1,4 +1,10 @@
-import { getMyBooking, listMyBookings, reviewChef } from '@senzo/api-client';
+import {
+  cancelMyBooking,
+  getCancellationQuote,
+  getMyBooking,
+  listMyBookings,
+  reviewChef,
+} from '@senzo/api-client';
 import type { BookingScope } from '@senzo/schemas';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isLive, stageOf } from './stage';
@@ -29,6 +35,29 @@ export function useReviewChef(bookingId: string) {
     mutationFn: (body: { stars: number; text?: string }) => reviewChef(bookingId, body),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['booking', bookingId] });
+      void client.invalidateQueries({ queryKey: ['bookings'] });
+    },
+  });
+}
+
+export const useCancellationQuote = (id: string) =>
+  useQuery({
+    queryKey: ['booking', id, 'cancellation-quote'],
+    queryFn: () => getCancellationQuote(id),
+    // The refund window can change while the screen is open.
+    refetchInterval: 60_000,
+  });
+
+/** One key per screen visit: a retry after a lost response replays instead of failing. */
+export function useCancelBooking(id: string, idempotencyKey: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (reason?: string) =>
+      cancelMyBooking(id, reason ? { reason } : {}, {
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    onSuccess: ({ booking }) => {
+      client.setQueryData(['booking', id], booking);
       void client.invalidateQueries({ queryKey: ['bookings'] });
     },
   });

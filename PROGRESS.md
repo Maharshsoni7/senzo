@@ -101,7 +101,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | G13 | Rate & tip (tip 💳) | 4 | ✅ review · tip ⬜ 💳 | ✅ rating (tip row waits for payments) |
 | G14 | Account + allergies | 4 | ✅ /me, food-profile (wallet entries ⬜) | ✅ (payments, favourites, invoices, help, chef mode wait) |
 | G15 | Chat + proposed menu | 4 | ⬜ threads, WS | ⬜ |
-| G16 | Cancel / reschedule (refund 💳) | 4 | 🟡 policy built; routes ⬜ | ⬜ |
+| G16 | Cancel / reschedule (refund 💳) | 4 | ✅ cancellation-quote, cancel · reschedule ⬜ | ✅ cancel (reschedule tab ⬜) |
 | G17 | Chef declined · refunded | 4 | 🟡 timer built; routes ⬜ | ⬜ |
 | G18 | Add address (no map) | 4 | ✅ /places, /me/addresses (dev stand-in until a Places key) | ✅ |
 | G19 | Report a problem + SOS | 4 | ⬜ reports, sos | ⬜ |
@@ -151,6 +151,7 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | --- | --- | --- |
 | Q1–Q7 | See `docs/business-rules.md` | 🟡 defaults in use (D21), final answers pending; Q2/Q6 need a CA |
 | Q8 | GST on ₹149 fee: ₹27 (mockups, rounded) vs ₹26.82 (exact) | 🟡 default: round to rupee, as mockups; confirm with CA |
+| Q9 | Guest cancels a request the chef has not accepted yet: same 48 h / 24 h windows (built), or always a full refund? | 🟡 built with the same windows as everything else; founder to confirm |
 | P1 | Payouts: Route settlement vs RazorpayX ("Withdraw now", 11 AM daily) | ⏸ deferred: founder chose to build all payment work last (22 Nov 2026) |
 | P2 | Workers Paid plan ($5/mo) from staging on (10 ms CPU limit on free) | ⬜ open |
 | P3 | Admin panel design (no mockup) | ⬜ open |
@@ -181,3 +182,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **9 Dec 2026** — G11 past bookings show "Rate" instead of "Book again" until the guest rates the job; booking summaries gained `reviewed` (the guest's own review only). The detail query aliases the flag because D1 keys `db.batch()` columns by name and a bare `reviews.id` shifted the address fields. Senzo Partner login/verify use a fixed `partnerLook` instead of hashing the old `chef_ananya` id.
 - **9 Dec 2026** — C14 Guest not responding (Senzo Partner), opened from "Guest not answering?" on C06. API: `POST /partner/bookings/:id/door-log` records the first "I'm at the door" with one location read (start-code window only; repeats keep the first time); `POST /…/no-show` needs that log and 30 min since the later of the arrival time and the door log, then goes through `transition()`. The detail carries `atDoorAt` and `noShowFrom` so the countdown matches the server. Chef sees the 50% no-show fee via `chefEarningsPaise()`. Not yet: the guest refund and ledger lines (payments), calls and "Call support" (Exotel), the system no-show flag opening C14, and guest disputes within 24 h.
 - **9 Dec 2026** — G20 Notifications. A cron trigger every minute (`* * * * *`, founder's choice over a Queue for now) turns new `outbox_events` into `in_app` notifications and marks the events published in the same batch; inserts go 8 rows per statement because D1 allows 100 bound parameters. Guest: confirmed, declined, cancelled by the chef, on the way, finish code ready, rate prompt, no-show, 24 h / 2 h reminders. Chef rows (new request, guest cancelled, reminders) are written too but have no screen yet. API `GET /me/notifications` + `POST /me/notifications/read`; G20 lists today/earlier with unread dots and "Mark all read"; G04 gets a bell with an unread dot (polls every minute). Not yet: push (FCM/APNs via a Queue), SMS fallback, Gujarati/Hindi server copy (`users.lang`), a chef inbox.
+- **9 Dec 2026** — G16 cancel (guest). API: `GET /bookings/:id/cancellation-quote` and `POST /bookings/:id/cancel` (first route using the Idempotency-Key middleware); both use the one `cancellationOutcome()` policy. App: "Cancel booking" link on G12 while waiting or booked → G16 with the policy rows ("you are here"), paid / fee / you get back, reason chips, and a done state. The key is the booking id + a per-visit timestamp, so a retry after a lost response replays. Not yet: reschedule (needs the chef to accept the new time), the refund and ledger lines (payments), Q9 (cancelling an unaccepted request). Cloud cron checked: the waiting outbox event became a "Booking confirmed" notification.

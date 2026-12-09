@@ -1019,6 +1019,96 @@
           "price"
         ]
       },
+      "CancellationQuote": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half",
+              "none"
+            ]
+          },
+          "paidPaise": {
+            "type": "integer"
+          },
+          "refund": {
+            "type": "object",
+            "properties": {
+              "totalPaise": {
+                "type": "integer"
+              },
+              "toCardPaise": {
+                "type": "integer"
+              },
+              "toWalletPaise": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalPaise",
+              "toCardPaise",
+              "toWalletPaise"
+            ]
+          },
+          "fullRefundUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "halfRefundUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "window",
+          "paidPaise",
+          "refund",
+          "fullRefundUntil",
+          "halfRefundUntil"
+        ]
+      },
+      "CancelResult": {
+        "type": "object",
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/BookingDetail"
+          },
+          "refund": {
+            "type": "object",
+            "properties": {
+              "totalPaise": {
+                "type": "integer"
+              },
+              "toCardPaise": {
+                "type": "integer"
+              },
+              "toWalletPaise": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalPaise",
+              "toCardPaise",
+              "toWalletPaise"
+            ]
+          }
+        },
+        "required": [
+          "booking",
+          "refund"
+        ]
+      },
+      "CancelBookingBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
       "ReviewResult": {
         "type": "object",
         "properties": {
@@ -3341,6 +3431,180 @@
           },
           "404": {
             "description": "No such booking, or it isn't this guest's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{bookingId}/cancellation-quote": {
+      "get": {
+        "operationId": "getCancellationQuote",
+        "tags": [
+          "bookings"
+        ],
+        "summary": "What the guest gets back if they cancel now (G16)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Refund by policy, as of now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationQuote"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this guest's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already started or not cancellable (POLICY_WINDOW_CLOSED, INVALID_TRANSITION)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{bookingId}/cancel": {
+      "post": {
+        "operationId": "cancelMyBooking",
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Cancel with the refund from the policy; needs an Idempotency-Key (G16)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelBookingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cancelled booking and its refund",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing Idempotency-Key or bad body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this guest's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already started, not cancellable, or changed meanwhile",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different body (IDEMPOTENCY_KEY_REUSED)",
             "content": {
               "application/problem+json": {
                 "schema": {

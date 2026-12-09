@@ -82,3 +82,24 @@ export const BookingDetail = BookingSummary.extend({
   }),
 }).meta({ id: 'BookingDetail' });
 export type BookingDetail = z.infer<typeof BookingDetail>;
+
+export const CancellationQuote = z
+  .object({
+    window: z.enum(['full', 'half', 'none']),
+    paidPaise: Paise,
+    refund: z.object({ totalPaise: Paise, toCardPaise: Paise, toWalletPaise: Paise }),
+    /** Window edges, so G16 can mark "you are here" on the policy. */
+    fullRefundUntil: z.iso.datetime(),
+    halfRefundUntil: z.iso.datetime(),
+  })
+  .meta({ id: 'CancellationQuote' });
+export type CancellationQuote = z.infer<typeof CancellationQuote>;
+
+export const CancelBookingBody = z
+  .object({ reason: z.string().trim().max(200).optional() })
+  .meta({ id: 'CancelBookingBody' });
+
+export const CancelResult = z
+  .object({ booking: BookingDetail, refund: CancellationQuote.shape.refund })
+  .meta({ id: 'CancelResult' });
+export type CancelResult = z.infer<typeof CancelResult>;

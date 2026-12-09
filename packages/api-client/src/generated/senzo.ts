@@ -519,6 +519,45 @@ export interface BookingDetail {
   price: BookingDetailPrice;
 }
 
+export type CancellationQuoteWindow =
+  (typeof CancellationQuoteWindow)[keyof typeof CancellationQuoteWindow];
+
+export const CancellationQuoteWindow = {
+  full: 'full',
+  half: 'half',
+  none: 'none',
+} as const;
+
+export type CancellationQuoteRefund = {
+  totalPaise: number;
+  toCardPaise: number;
+  toWalletPaise: number;
+};
+
+export interface CancellationQuote {
+  window: CancellationQuoteWindow;
+  paidPaise: number;
+  refund: CancellationQuoteRefund;
+  fullRefundUntil: string;
+  halfRefundUntil: string;
+}
+
+export type CancelResultRefund = {
+  totalPaise: number;
+  toCardPaise: number;
+  toWalletPaise: number;
+};
+
+export interface CancelResult {
+  booking: BookingDetail;
+  refund: CancelResultRefund;
+}
+
+export interface CancelBookingBody {
+  /** @maxLength 200 */
+  reason?: string;
+}
+
 export interface ReviewResult {
   id: string;
   stars: number;
@@ -1750,6 +1789,43 @@ export const getMyBooking = async (
   return senzoFetch<BookingDetail>(getGetMyBookingUrl(bookingId), {
     ...options,
     method: 'GET',
+  });
+};
+
+export const getGetCancellationQuoteUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/cancellation-quote`;
+};
+
+/**
+ * @summary What the guest gets back if they cancel now (G16)
+ */
+export const getCancellationQuote = async (
+  bookingId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<CancellationQuote> => {
+  return senzoFetch<CancellationQuote>(getGetCancellationQuoteUrl(bookingId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCancelMyBookingUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/cancel`;
+};
+
+/**
+ * @summary Cancel with the refund from the policy; needs an Idempotency-Key (G16)
+ */
+export const cancelMyBooking = async (
+  bookingId: string,
+  cancelBookingBody: CancelBookingBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<CancelResult> => {
+  return senzoFetch<CancelResult>(getCancelMyBookingUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cancelBookingBody),
   });
 };
 
