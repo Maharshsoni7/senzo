@@ -20,7 +20,7 @@ import { ulid } from 'ulidx';
 import { AppError } from '../../lib/errors';
 import { istDate } from '../../lib/time';
 import { listChefs, shortName } from '../discovery/service';
-import { earnPerGuest } from '../partner-menus/service';
+import { chefEarningsFor } from '../quotes/engine';
 
 /** Q5 default (business rules §6): 6 h for chefs to reply. */
 export const REPLY_WINDOW_MS = 6 * 3_600_000;
@@ -308,8 +308,8 @@ export async function proposalEarnings(
 ) {
   const { request } = await invitedRequest(db, chefId, requestId);
   const guests = request.guests ?? 0;
-  const earnPaise = earnPerGuest(pricePerGuestPaise) * guests;
   const grossPaise = pricePerGuestPaise * guests;
+  const earnPaise = chefEarningsFor(grossPaise);
   return { grossPaise, feePaise: grossPaise - earnPaise, earnPaise };
 }
 

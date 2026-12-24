@@ -389,6 +389,9 @@
           "convenienceFeeGstPaise": {
             "type": "integer"
           },
+          "processingFeePaise": {
+            "type": "integer"
+          },
           "promo": {
             "type": [
               "object",
@@ -452,6 +455,7 @@
           "bookable",
           "convenienceFeePaise",
           "convenienceFeeGstPaise",
+          "processingFeePaise",
           "promo",
           "totalPaise",
           "warnings"
@@ -977,6 +981,9 @@
               "feeGstPaise": {
                 "type": "integer"
               },
+              "processingFeePaise": {
+                "type": "integer"
+              },
               "promoPaise": {
                 "type": "integer"
               },
@@ -991,6 +998,7 @@
               "menuTotalPaise",
               "convenienceFeePaise",
               "feeGstPaise",
+              "processingFeePaise",
               "promoPaise",
               "walletPaise",
               "totalPaise"

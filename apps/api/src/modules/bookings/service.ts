@@ -112,6 +112,7 @@ export async function getGuestBooking(
       menuTotalPaise: b.menuTotalPaise,
       convenienceFeePaise: b.convenienceFeePaise,
       feeGstPaise: b.feeGstPaise,
+      processingFeePaise: b.processingFeePaise,
       promoPaise: b.promoPaise,
       walletPaise: b.walletPaise,
       totalPaise: b.totalPaise,

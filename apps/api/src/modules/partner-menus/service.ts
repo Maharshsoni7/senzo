@@ -1,8 +1,7 @@
-import { percentOf, type MenuBody } from '@senzo/schemas';
+import type { MenuBody } from '@senzo/schemas';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { ulid } from 'ulidx';
-import { FEES } from '../../config/fees';
 import type { Db } from '../../db';
 import { menuAddons, menuBands, menuCourses, menuOptions, setMenus } from '../../db/schema';
 import { AppError } from '../../lib/errors';
@@ -11,12 +10,6 @@ import * as repo from './repo';
 type Statement = BatchItem<'sqlite'>;
 // D1 allows 100 bound parameters per statement; an option row binds up to 11.
 const OPTION_ROWS_PER_INSERT = 8;
-
-/** What the chef keeps per guest at a band price (same fee rule as the quote engine). */
-export function earnPerGuest(pricePaise: number) {
-  const fee = percentOf(pricePaise, FEES.platformFeeBps);
-  return pricePaise - fee - percentOf(fee, FEES.platformFeeGstBps);
-}
 
 export async function listMenus(db: Db, chefId: string) {
   const menus = await repo.eventMenus(db, chefId);
@@ -40,7 +33,7 @@ export async function listMenus(db: Db, chefId: string) {
           minGuests: b.minGuests,
           maxGuests: b.maxGuests,
           pricePerGuestPaise: b.pricePerGuestPaise,
-          earnPerGuestPaise: earnPerGuest(b.pricePerGuestPaise),
+          earnPerGuestPaise: b.pricePerGuestPaise,
         })),
       courses: parts.courses
         .filter((c) => c.menuId === m.id)

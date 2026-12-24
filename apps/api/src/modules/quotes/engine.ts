@@ -1,4 +1,8 @@
-import { percentOf, type FoodRule, type GroceriesBy, type JainFlag } from '@senzo/schemas';
+import {
+  gatewayGrossUp,
+  gstInside,
+  percentOf,
+  type FoodRule, type GroceriesBy, type JainFlag } from '@senzo/schemas';
 import { FEES } from '../../config/fees';
 import { AppError } from '../../lib/errors';
 
@@ -61,6 +65,10 @@ export type QuoteItem = {
   swappedFrom: string | null;
 };
 
+/** What the chef keeps from a menu total; the platform fee is per booking, not per guest. */
+export const chefEarningsFor = (menuTotalPaise: number) =>
+  Math.max(menuTotalPaise - FEES.chefPlatformFeePaise, 0);
+
 export function priceQuote(menu: MenuForQuote, input: QuoteInput) {
   if (!menu.bookable) throw new AppError('NOT_FOUND', 404, 'Menu is not available');
   if (
@@ -105,19 +113,19 @@ export function priceQuote(menu: MenuForQuote, input: QuoteInput) {
     });
   }
 
-  const convenienceFeePaise = FEES.convenienceFeePaise;
-  const rawFeeGst = percentOf(convenienceFeePaise, FEES.convenienceFeeGstBps);
-  const convenienceFeeGstPaise = FEES.roundConvenienceGstToRupee
-    ? Math.round(rawFeeGst / 100) * 100
-    : rawFeeGst;
+  // Stored split as net + GST in convenience_fee_paise / fee_gst_paise.
+  const convenienceFeeGstPaise = gstInside(FEES.guestPlatformFeePaise, FEES.platformFeeGstBps);
+  const convenienceFeePaise = FEES.guestPlatformFeePaise - convenienceFeeGstPaise;
 
-  const beforePromo = menuTotalPaise + convenienceFeePaise + convenienceFeeGstPaise;
+  const beforePromo = menuTotalPaise + FEES.guestPlatformFeePaise;
   const promoPaise = input.promo
     ? Math.min(promoDiscount(input.promo, menuTotalPaise), beforePromo)
     : 0;
+  const afterPromo = beforePromo - promoPaise;
+  const processingFeePaise = afterPromo > 0 ? gatewayGrossUp(afterPromo, FEES.gatewayRateBps) : 0;
 
-  const platformFeePaise = percentOf(menuTotalPaise, FEES.platformFeeBps);
-  const platformFeeGstPaise = percentOf(platformFeePaise, FEES.platformFeeGstBps);
+  const platformFeeGstPaise = gstInside(FEES.chefPlatformFeePaise, FEES.platformFeeGstBps);
+  const platformFeePaise = FEES.chefPlatformFeePaise - platformFeeGstPaise;
 
   return {
     menuId: menu.id,
@@ -136,13 +144,14 @@ export function priceQuote(menu: MenuForQuote, input: QuoteInput) {
     bookable: meetsMinimum,
     convenienceFeePaise,
     convenienceFeeGstPaise,
+    processingFeePaise,
     promo: input.promo ? { code: input.promo.code, discountPaise: promoPaise } : null,
-    totalPaise: beforePromo - promoPaise,
+    totalPaise: afterPromo + processingFeePaise,
     warnings,
     chef: {
       platformFeePaise,
       platformFeeGstPaise,
-      earningsPaise: menuTotalPaise - platformFeePaise - platformFeeGstPaise,
+      earningsPaise: chefEarningsFor(menuTotalPaise),
     },
   };
 }

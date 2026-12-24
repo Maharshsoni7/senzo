@@ -25,7 +25,10 @@ Conventions: money is stored as **integer paise** (₹1 = 100 paise); all times 
 per_guest   = band_price(guests) + Σ option_extras + Σ addon_prices − grocery_saving (if guest buys)
 menu_total  = per_guest × guests  (+ one-off extras such as induction ₹200)
 valid only if menu_total ≥ chef_minimum
-guest_pays  = menu_total + convenience_fee + GST on convenience fee − promo − wallet used
+subtotal    = menu_total + guest platform fee (₹10, GST included) − promo
+processing  = what Razorpay takes, grossed up: ceil(subtotal × 2.36% / (1 − 2.36%)), whole rupees
+guest_pays  = subtotal + processing − wallet used
+chef_share  = menu_total − chef platform fee (₹10, GST included)
 ```
 
 The price is **snapshotted** on the booking at checkout; later menu edits by the chef never change it.
@@ -34,9 +37,10 @@ The price is **snapshotted** on the booking at checkout; later menu edits by the
 
 | Rule | Value | Screens |
 | --- | --- | --- |
-| Guest **convenience fee** | ₹149 per booking + 18% GST on the fee (₹27) | G09 |
-| Chef **platform fee (commission)** | 15% of `menu_total` (not of tips, not of the convenience fee) | C03, C05, C08, C21 |
-| Example | 6 guests × ₹1,800 = ₹10,800 → fee ₹1,620 → chef gets ₹9,180 (+ ₹200 tip = ₹9,380) | C08 |
+| Guest **platform fee** | ₹10 per booking, GST included (₹8.47 + ₹1.53 GST) (D24) | G09 |
+| Guest **payment processing** | Razorpay's charge (2% + 18% GST = 2.36%), grossed up so Senzo keeps the subtotal, rounded up to the rupee | G09 |
+| Chef **platform fee** | ₹10 per accepted booking, GST included, taken from the chef's share; not charged on declined or timed-out requests, never on tips (D24) | C03, C05, C08, C21 |
+| Example | 6 guests × ₹1,800 = ₹10,800 → guest pays ₹10,800 + ₹10 + ₹262 processing = ₹11,072 → chef gets ₹10,790 (+ ₹200 tip = ₹10,990) | G09, C08 |
 | **Tips** | Optional, added after the job; 100% goes to the chef | G13, C08 |
 | **Promo codes** | One per booking, one first-booking promo per device (e.g. `FIRSTFEAST` −₹500); platform pays for promos, never the chef | G09 |
 | **Senzo wallet** | Balance from refunds-as-credit and goodwill; can pay part of a booking | G09, G14 |
@@ -133,10 +137,11 @@ The price is **snapshotted** on the booking at checkout; later menu edits by the
 | # | Question | Default until decided |
 | --- | --- | --- |
 | Q1 | Can a chef go live after ID + PAN + bank, with the police badge added later (mockup C02), or only after all checks (architecture doc)? | All checks except police; police badge added when it clears. *Until C02 exists, go-live sends every new chef to ops review (`in_review`); the dev API skips review.* |
-| Q2 | Is the 15% platform fee inclusive of GST? (C08 shows 15% flat; C18 mock totals look like 15% + 18% GST) | 15% + 18% GST on the fee, deducted from the chef's share — confirm with CA. With it, the C08 example pays the chef ₹8,888.40, not ₹9,180. Switch: `FEES.platformFeeGstBps` in `apps/api/src/config/fees.ts` |
-| Q3 | Is the ₹149 convenience fee refunded on guest cancellation? | Refunded only when the guest gets a 100% refund |
+| Q2 | ~~Is the 15% platform fee inclusive of GST?~~ | **Superseded by D24**: ₹10 flat per side, GST included |
+| Q3 | Are the guest platform fee and payment processing refunded on cancellation? | Both refunded only with a 100% refund (decline, timeout, chef cancel, guest > 48 h); kept on half and no refunds |
 | Q4 | Penalty and guest compensation when a chef cancels after accepting | 100% refund + ₹250 wallet credit; strike system |
 | Q5 | Reply window for menu requests | 6 hours |
 | Q6 | Is GST due on the chef's cooking service through the platform (e-commerce operator rules)? | Written CA opinion needed before launch |
 | Q7 | Wallet: can credits expire? Can they be withdrawn? | No expiry for refunds-as-credit; promos expire in 90 days; never withdrawable |
-| Q8 | GST on the ₹149 convenience fee: exact 18% is ₹26.82, but the mockups charge ₹27 (SZ-1042 paid ₹10,976). Round GST to the whole rupee? | Round to the whole rupee (₹27), as in the mockups — confirm with CA |
+| Q8 | ~~Round GST on the ₹149 convenience fee to ₹27?~~ | **Superseded by D24**; seeded bookings keep the old ₹149 + ₹27 amounts |
+| Q10 | The processing line is Senzo charging the guest: does it need its own GST on top of Razorpay's? | Treated as GST-inclusive pass-through (no extra GST) — confirm with CA |

@@ -276,6 +276,9 @@ export default function LiveBooking() {
             label={t('booking.convenienceFee')}
             value={formatINR(p.convenienceFeePaise + p.feeGstPaise)}
           />
+          {p.processingFeePaise > 0 ? (
+            <Line label={t('booking.processingFee')} value={formatINR(p.processingFeePaise)} />
+          ) : null}
           {p.promoPaise > 0 ? (
             <Line label={t('booking.promo')} value={`−${formatINR(p.promoPaise)}`} />
           ) : null}

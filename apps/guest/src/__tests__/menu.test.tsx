@@ -49,6 +49,7 @@ const quote = (over: Partial<Quote>): Quote => ({
   bookable: true,
   convenienceFeePaise: 14_900,
   convenienceFeeGstPaise: 2_700,
+  processingFeePaise: 0,
   promo: null,
   totalPaise: 1_097_600,
   warnings: [],

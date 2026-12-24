@@ -56,6 +56,7 @@ export const bookings = sqliteTable(
     menuTotalPaise: integer('menu_total_paise').notNull(),
     convenienceFeePaise: integer('convenience_fee_paise').notNull(),
     feeGstPaise: integer('fee_gst_paise').notNull(),
+    processingFeePaise: integer('processing_fee_paise').notNull().default(0),
     promoCode: text('promo_code'),
     promoPaise: integer('promo_paise').notNull().default(0),
     walletPaise: integer('wallet_paise').notNull().default(0),

@@ -12,6 +12,7 @@ export type BookingMoney = {
   menuTotalPaise: number;
   convenienceFeePaise: number;
   feeGstPaise: number;
+  processingFeePaise: number;
   promoPaise: number;
   walletPaise: number;
   totalPaise: number;
@@ -59,8 +60,9 @@ export function cancellationOutcome(
       : window === 'half'
         ? percentOf(paidForMenu, POLICY.halfRefundBps)
         : 0;
-  // Q3 default: the convenience fee comes back only with a full refund.
-  const feeRefund = window === 'full' ? b.convenienceFeePaise + b.feeGstPaise : 0;
+  // Q3 default: platform and processing fees come back only with a full refund.
+  const feeRefund =
+    window === 'full' ? b.convenienceFeePaise + b.feeGstPaise + b.processingFeePaise : 0;
 
   const totalPaise = Math.min(menuRefund + feeRefund, b.totalPaise);
   const toWalletPaise =

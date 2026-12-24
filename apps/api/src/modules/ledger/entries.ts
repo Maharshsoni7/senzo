@@ -21,6 +21,7 @@ export type BookingForLedger = {
   menuTotalPaise: number;
   convenienceFeePaise: number;
   feeGstPaise: number;
+  processingFeePaise: number;
   promoPaise: number;
   walletPaise: number;
   totalPaise: number;
@@ -44,7 +45,10 @@ export function captureLines(b: BookingForLedger): Line[] {
     { kind: 'wallet_liability', ownerId: b.guestId, amountPaise: b.walletPaise },
     { kind: 'promo_expense', amountPaise: b.promoPaise },
     { kind: 'chef_payable', ownerId: b.chefId, amountPaise: -b.chefSharePaise },
-    { kind: 'platform_revenue', amountPaise: -(b.platformFeePaise + b.convenienceFeePaise) },
+    {
+      kind: 'platform_revenue',
+      amountPaise: -(b.platformFeePaise + b.convenienceFeePaise + b.processingFeePaise),
+    },
     { kind: 'gst_payable', amountPaise: -(b.platformFeeGstPaise + b.feeGstPaise) },
   ];
   assertBalanced(lines);
@@ -94,5 +98,13 @@ export function payoutLines(chefId: string, amountPaise: number): Line[] {
   return [
     { kind: 'chef_payable', ownerId: chefId, amountPaise },
     { kind: 'guest_cash', amountPaise: -amountPaise },
+  ];
+}
+
+/** Razorpay keeps its fee out of the captured amount. */
+export function gatewayFeeLines(feePaise: number): Line[] {
+  return [
+    { kind: 'gateway_fee', amountPaise: feePaise },
+    { kind: 'guest_cash', amountPaise: -feePaise },
   ];
 }

@@ -8,7 +8,6 @@ import { createApp } from '../../app';
 import { createDb } from '../../db';
 import { chefs, dishes, notifications, requestInvites } from '../../db/schema';
 import { dispatchOutbox } from '../notifications/service';
-import { earnPerGuest } from '../partner-menus/service';
 
 const db = createDb(env.DB);
 const app = createApp();
@@ -139,7 +138,7 @@ describe('chef side (C21)', () => {
       `/v1/partner/menu-requests/${requestId}/earnings?pricePerGuestPaise=120000`,
       ids.users.ananya,
     );
-    expect(res.body).toMatchObject({ grossPaise: 720_000, earnPaise: earnPerGuest(120_000) * 6 });
+    expect(res.body).toMatchObject({ grossPaise: 720_000, feePaise: 1_000, earnPaise: 719_000 });
   });
 
   it('sends one menu per chef, from their own dishes', async () => {

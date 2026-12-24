@@ -497,7 +497,7 @@
     "noOnionGarlic": "No onion or garlic",
     "notes": "Notes:",
     "youEarn": "You earn",
-    "afterFees": "After the 15% platform fee and its GST",
+    "afterFees": "After the ₹10 platform fee (GST included)",
     "ack": "I've read the allergies & food rules",
     "ackBody": "I can cook safely for them",
     "ackNone": "No allergies listed — I've read the booking",
@@ -633,7 +633,7 @@
     "lower": "Lower price",
     "raise": "Raise price",
     "youEarn": "You earn {{amount}} per guest",
-    "priceNote": "Includes groceries · 15% platform fee",
+    "priceNote": "Includes groceries · ₹10 platform fee per booking",
     "days": "DAYS YOU COOK",
     "weekdays": {
       "mon": "Monday",

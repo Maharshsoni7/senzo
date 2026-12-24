@@ -29,6 +29,10 @@ export const payments = sqliteTable(
       .notNull()
       .default('created'),
     capturedAt: integer('captured_at'),
+    /** Paid needs this and the captured webhook. */
+    signatureVerifiedAt: integer('signature_verified_at'),
+    /** Razorpay's fee + GST, from the captured webhook. */
+    gatewayFeePaise: integer('gateway_fee_paise'),
     ...timestamps,
   },
   (t) => [index('payments_booking_idx').on(t.bookingId), oneOf(t.status, PaymentStatus.options)],

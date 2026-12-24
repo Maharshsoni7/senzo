@@ -1,6 +1,5 @@
 // Demo data from the approved mockups (G04, G07, G22, C05, C08, C09). Prices in paise.
 import { percentOf, type ChefFigure } from '@senzo/schemas';
-import { FEES } from '../src/config/fees';
 import type { schema } from '../src/db';
 import {
   addonKeys,
@@ -161,10 +160,10 @@ const courseNames = [...new Set(ananyaOptions.map(([, course]) => course))];
 const convenienceFeePaise = rupees(149);
 const feeGstPaise = rupees(27);
 
-/** Same split as the quote engine; the mockup's ₹9,180 for SZ-1042 predates the Q2 default. */
+/** The pre-D24 split (15% + GST on it), so seeded bookings match the mockups. */
 function split(menuTotalPaise: number) {
-  const platformFeePaise = percentOf(menuTotalPaise, FEES.platformFeeBps);
-  const platformFeeGstPaise = percentOf(platformFeePaise, FEES.platformFeeGstBps);
+  const platformFeePaise = percentOf(menuTotalPaise, 1500);
+  const platformFeeGstPaise = percentOf(platformFeePaise, 1800);
   return {
     menuTotalPaise,
     convenienceFeePaise,

@@ -59,6 +59,7 @@ const detail = (over: Partial<BookingDetail>): BookingDetail => ({
     menuTotalPaise: 1_080_000,
     convenienceFeePaise: 14_900,
     feeGstPaise: 2_700,
+    processingFeePaise: 0,
     promoPaise: 0,
     walletPaise: 0,
     totalPaise: 1_097_600,

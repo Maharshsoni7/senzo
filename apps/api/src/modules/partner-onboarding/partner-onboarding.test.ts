@@ -6,7 +6,7 @@ import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
 import { chefs, menuBands, setMenus } from '../../db/schema';
-import { earnPerGuest, goLive } from './service';
+import { goLive } from './service';
 
 const db = createDb(env.DB);
 const app = createApp();
@@ -124,7 +124,7 @@ describe('chef onboarding (C01, C03)', () => {
 
     await call('PUT', '/price', krupa, { pricePerGuestPaise: 150_000 });
     const { body } = await call('PUT', '/price', krupa, { pricePerGuestPaise: 180_000 });
-    expect(body).toEqual({ pricePerGuestPaise: 180_000, earnPerGuestPaise: 148_140 });
+    expect(body).toEqual({ pricePerGuestPaise: 180_000, earnPerGuestPaise: 180_000 });
 
     const chef = (await db.select().from(chefs).where(eq(chefs.userId, krupa)).get())!;
     const menus = await db.select().from(setMenus).where(eq(setMenus.chefId, chef.id));
@@ -170,9 +170,3 @@ describe('chef onboarding (C01, C03)', () => {
   });
 });
 
-describe('earnPerGuest', () => {
-  it('takes the 15% fee and 18% GST on it', () => {
-    expect(earnPerGuest(180_000)).toBe(148_140);
-    expect(earnPerGuest(50_000)).toBe(41_150);
-  });
-});

@@ -10,6 +10,7 @@ const sz1042: BookingMoney = {
   menuTotalPaise: 1_080_000,
   convenienceFeePaise: 14_900,
   feeGstPaise: 2_700,
+  processingFeePaise: 0,
   promoPaise: 0,
   walletPaise: 0,
   totalPaise: 1_097_600,
@@ -139,5 +140,27 @@ describe('chefEarningsPaise', () => {
     for (const state of ['declined', 'refunded', 'expired'] as const) {
       expect(chefEarningsPaise(as(state), null)).toBe(0);
     }
+  });
+});
+
+describe('cancellationOutcome — D24 fees', () => {
+  // 6 × ₹1,800 + ₹10 platform fee + ₹262 processing.
+  const d24: BookingMoney = {
+    ...sz1042,
+    convenienceFeePaise: 847,
+    feeGstPaise: 153,
+    processingFeePaise: 26_200,
+    totalPaise: 1_107_200,
+    chefSharePaise: 1_079_000,
+  };
+
+  it('gives back the platform and processing fees with a full refund', () => {
+    expect(cancellationOutcome(d24, 'chef_declined', hoursBefore(3)).refund.totalPaise).toBe(
+      1_107_200,
+    );
+  });
+
+  it('keeps both fees on a half refund', () => {
+    expect(cancellationOutcome(d24, 'guest', hoursBefore(30)).refund.totalPaise).toBe(540_000);
   });
 });

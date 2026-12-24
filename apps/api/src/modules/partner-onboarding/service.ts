@@ -1,14 +1,12 @@
 import {
   MAX_SIGNATURE_DISHES,
   MIN_SIGNATURE_DISHES,
-  percentOf,
   type DishBody,
   type OnboardingStep,
   type SaveProfileBody,
 } from '@senzo/schemas';
 import { and, eq } from 'drizzle-orm';
 import { ulid } from 'ulidx';
-import { FEES } from '../../config/fees';
 import type { Db } from '../../db';
 import { chefs, cookingDays, dishes, menuBands, setMenus } from '../../db/schema';
 import type { Bindings } from '../../env';
@@ -20,11 +18,6 @@ import * as repo from './repo';
 const DEFAULT_MAX_GUESTS = 12;
 /** Same minimum as the seeded signature menus. */
 const SIGNATURE_MIN_BOOKING_PAISE = 400_000;
-
-export function earnPerGuest(pricePaise: number) {
-  const fee = percentOf(pricePaise, FEES.platformFeeBps);
-  return pricePaise - fee - percentOf(fee, FEES.platformFeeGstBps);
-}
 
 const slugify = (name: string) =>
   name
@@ -62,8 +55,7 @@ export async function getOnboarding(db: Db, userId: string) {
     chef: { id, displayName, figure, status },
     ...state,
     dishes: state.dishes.map(toDish),
-    earnPerGuestPaise:
-      state.pricePerGuestPaise === null ? null : earnPerGuest(state.pricePerGuestPaise),
+    earnPerGuestPaise: state.pricePerGuestPaise,
     missing,
   };
 }
@@ -198,7 +190,7 @@ export async function savePrice(db: Db, userId: string, pricePerGuestPaise: numb
       db.insert(menuBands).values({ menuId: id, ...band }),
     ]);
   }
-  return { pricePerGuestPaise, earnPerGuestPaise: earnPerGuest(pricePerGuestPaise) };
+  return { pricePerGuestPaise, earnPerGuestPaise: pricePerGuestPaise };
 }
 
 export async function saveCookingDays(db: Db, userId: string, weekdays: number[]) {

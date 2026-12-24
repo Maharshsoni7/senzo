@@ -5,7 +5,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
-import { earnPerGuest } from './service';
 
 const db = createDb(env.DB);
 const app = createApp();
@@ -73,9 +72,8 @@ describe('GET /v1/partner/menus (C20)', () => {
     expect(m.courses.length).toBeGreaterThan(0);
     expect(m.courses[0]!.options[0]!.dishName).toEqual(expect.any(String));
     const band = m.bands[0]!;
-    expect(band.earnPerGuestPaise).toBe(earnPerGuest(band.pricePerGuestPaise));
-    // ₹2,200: 15% fee ₹330, 18% GST on it ₹59.40.
-    expect(earnPerGuest(220_000)).toBe(220_000 - 33_000 - 5_940);
+    // The ₹10 platform fee is per booking, so the per-guest price is all the chef's.
+    expect(band.earnPerGuestPaise).toBe(band.pricePerGuestPaise);
   });
 });
 

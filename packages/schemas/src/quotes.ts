@@ -66,6 +66,7 @@ export const Quote = z
     bookable: z.boolean(),
     convenienceFeePaise: Paise,
     convenienceFeeGstPaise: Paise,
+    processingFeePaise: Paise,
     promo: z.object({ code: z.string(), discountPaise: Paise }).nullable(),
     totalPaise: Paise,
     warnings: z.array(z.object({ code: QuoteWarningCode, message: z.string() })),

@@ -51,13 +51,14 @@ const base: QuoteInput = {
 const quote = (over: Partial<QuoteInput> = {}) => priceQuote(menu, { ...base, ...over });
 
 describe('priceQuote', () => {
-  it('reproduces SZ-1042: 6 guests, defaults, guest pays ₹10,976', () => {
+  it('6 guests at ₹1,800: ₹10 platform fee and processing, guest pays ₹11,072', () => {
     const q = quote();
     expect(q.perGuestPaise).toBe(180_000);
     expect(q.menuTotalPaise).toBe(1_080_000);
-    expect(q.convenienceFeePaise).toBe(14_900);
-    expect(q.convenienceFeeGstPaise).toBe(2_700);
-    expect(q.totalPaise).toBe(1_097_600);
+    expect(q.convenienceFeePaise + q.convenienceFeeGstPaise).toBe(1_000);
+    expect(q.convenienceFeeGstPaise).toBe(153);
+    expect(q.processingFeePaise).toBe(26_200);
+    expect(q.totalPaise).toBe(1_107_200);
     expect(q.bookable).toBe(true);
     expect(q.items.map((i) => i.dishName)).toEqual([
       'Khandvi Tacos',
@@ -69,11 +70,11 @@ describe('priceQuote', () => {
     ]);
   });
 
-  it('takes 15% platform fee plus 18% GST on it from the chef (Q2 default)', () => {
+  it('takes a flat ₹10 (GST inside) from the chef, whatever the group size', () => {
     expect(quote().chef).toEqual({
-      platformFeePaise: 162_000,
-      platformFeeGstPaise: 29_160,
-      earningsPaise: 888_840,
+      platformFeePaise: 847,
+      platformFeeGstPaise: 153,
+      earningsPaise: 1_079_000,
     });
   });
 
@@ -156,8 +157,8 @@ describe('priceQuote', () => {
       promo: { code: 'FIRSTFEAST', kind: 'flat', amountPaise: 50_000, percentBps: null },
     });
     expect(q.promo).toEqual({ code: 'FIRSTFEAST', discountPaise: 50_000 });
-    expect(q.totalPaise).toBe(1_047_600);
-    expect(q.chef.earningsPaise).toBe(888_840);
+    expect(q.totalPaise).toBe(1_031_000 + 25_000);
+    expect(q.chef.earningsPaise).toBe(1_079_000);
   });
 
   it('rejects options from another menu or two dishes for one course', () => {

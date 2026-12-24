@@ -5,6 +5,7 @@ import {
   assertBalanced,
   cancellationLines,
   captureLines,
+  gatewayFeeLines,
   type BookingForLedger,
   type Line,
 } from './entries';
@@ -16,6 +17,7 @@ const sz1042: BookingForLedger = {
   menuTotalPaise: 1_080_000,
   convenienceFeePaise: 14_900,
   feeGstPaise: 2_700,
+  processingFeePaise: 0,
   promoPaise: 0,
   walletPaise: 0,
   totalPaise: 1_097_600,
@@ -75,5 +77,35 @@ describe('ledger lines', () => {
   it('refuses unbalanced or fractional lines', () => {
     expect(() => assertBalanced([{ kind: 'guest_cash', amountPaise: 1 }])).toThrow(/off by 1/);
     expect(() => assertBalanced([{ kind: 'guest_cash', amountPaise: 0.5 }])).toThrow(/Non-integer/);
+  });
+});
+
+describe('ledger lines — D24 fees', () => {
+  const d24: BookingForLedger = {
+    ...sz1042,
+    convenienceFeePaise: 847,
+    feeGstPaise: 153,
+    processingFeePaise: 26_200,
+    totalPaise: 1_107_200,
+    platformFeePaise: 847,
+    platformFeeGstPaise: 153,
+    chefSharePaise: 1_079_000,
+  };
+
+  it('books both platform fees and processing as revenue, GST apart', () => {
+    const lines = captureLines(d24);
+    expect(net(lines, 'platform_revenue')).toBe(-(847 + 847 + 26_200));
+    expect(net(lines, 'gst_payable')).toBe(-306);
+  });
+
+  it('balances with the gateway fee Razorpay keeps', () => {
+    const all = [...captureLines(d24), ...gatewayFeeLines(26_130)];
+    expect(() => assertBalanced(all)).not.toThrow();
+    expect(net(all, 'guest_cash')).toBe(1_107_200 - 26_130);
+  });
+
+  it.each([72, 30, 5])('guest cancellation balances %i h before', (h) => {
+    const all = [...captureLines(d24), ...cancellationLines(d24, outcome(d24, h))];
+    expect(() => assertBalanced(all)).not.toThrow();
   });
 });

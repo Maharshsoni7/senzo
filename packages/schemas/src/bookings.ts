@@ -90,6 +90,7 @@ export const BookingDetail = BookingSummary.extend({
     menuTotalPaise: Paise,
     convenienceFeePaise: Paise,
     feeGstPaise: Paise,
+    processingFeePaise: Paise,
     promoPaise: Paise,
     walletPaise: Paise,
     totalPaise: Paise,

@@ -214,6 +214,7 @@ export interface Quote {
   bookable: boolean;
   convenienceFeePaise: number;
   convenienceFeeGstPaise: number;
+  processingFeePaise: number;
   /** @nullable */
   promo: QuotePromo;
   totalPaise: number;
@@ -477,6 +478,7 @@ export type BookingDetailPrice = {
   menuTotalPaise: number;
   convenienceFeePaise: number;
   feeGstPaise: number;
+  processingFeePaise: number;
   promoPaise: number;
   walletPaise: number;
   totalPaise: number;

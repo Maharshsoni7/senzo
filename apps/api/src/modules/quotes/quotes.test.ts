@@ -25,7 +25,7 @@ describe('POST /v1/quotes', () => {
     const res = await post({ menuId: ids.menus.gujaratiClassic, guests: 6 });
     expect(res.status).toBe(200);
     const q = (await res.json()) as Record<string, unknown>;
-    expect(q).toMatchObject({ menuTotalPaise: 1_080_000, totalPaise: 1_097_600, bookable: true });
+    expect(q).toMatchObject({ menuTotalPaise: 1_080_000, totalPaise: 1_107_200, bookable: true });
     expect(q).not.toHaveProperty('chef');
   });
 
@@ -33,7 +33,7 @@ describe('POST /v1/quotes', () => {
     const res = await post({ menuId: ids.menus.gujaratiClassic, guests: 6, promo: 'firstfeast' });
     expect(await res.json()).toMatchObject({
       promo: { code: 'FIRSTFEAST', discountPaise: 50_000 },
-      totalPaise: 1_047_600,
+      totalPaise: 1_056_000,
     });
   });
 
