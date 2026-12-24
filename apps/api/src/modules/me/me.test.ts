@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { sign } from 'hono/jwt';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { seed, type SeedIds } from '../../../seed';
 import { createApp } from '../../app';
 import { createDb } from '../../db';
@@ -229,6 +229,9 @@ describe('addresses (G18)', () => {
 
 describe('chef sees flat and gate notes only after accepting', () => {
   it('reveals them on SZ-1052 once accepted', async () => {
+    // The seed fixes SZ-1052 to 20 Dec lunch; the address locks 24 h after it.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse('2026-12-15T00:00:00Z'));
     await db
       .update(addresses)
       .set({
@@ -251,6 +254,7 @@ describe('chef sees flat and gate notes only after accepting', () => {
       ids.users.ananya,
       { allergiesAck: true },
     );
+    vi.useRealTimers();
     expect(after.body.address).toMatchObject({ flat: 'A-11', gateNotes: 'Gate 1' });
   });
 });
