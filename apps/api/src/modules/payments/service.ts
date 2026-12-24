@@ -24,6 +24,7 @@ import { PAYMENT_CAPTURED, signalBooking, startBookingTimers } from '../bookings
 import { transition } from '../bookings/transition';
 import { captureLines, gatewayFeeLines } from '../ledger/entries';
 import { ledgerTxn } from '../ledger/service';
+import { sendRefund } from './refunds';
 import { priceQuote } from '../quotes/engine';
 import { findActivePromo, loadMenuForQuote } from '../quotes/repo';
 import * as repo from './repo';
@@ -307,11 +308,17 @@ export async function handleRazorpayWebhook(
 
   if (event.event === 'payment.captured' && entity) await onCaptured(env, db, entity, now);
   else if (event.event === 'payment.failed' && entity) await onFailed(db, entity, now);
-  else if (event.event === 'refund.processed' && event.payload.refund) {
+  else if (
+    (event.event === 'refund.processed' || event.event === 'refund.failed') &&
+    event.payload.refund
+  ) {
+    const status = event.event === 'refund.processed' ? 'processed' : 'failed';
+    const refundId = event.payload.refund.entity.id;
+    if (status === 'failed') log.error('refund failed at Razorpay', { refundId });
     await db
       .update(refunds)
-      .set({ status: 'processed', updatedAt: now })
-      .where(eq(refunds.razorpayRefundId, event.payload.refund.entity.id));
+      .set({ status, updatedAt: now })
+      .where(eq(refunds.razorpayRefundId, refundId));
   }
 
   await db.update(webhookEvents).set({ processedAt: now }).where(eq(webhookEvents.id, saved!.id));
@@ -370,7 +377,7 @@ async function refundLateCapture(
   entity: RazorpayPaymentEntity,
   now: number,
 ) {
-  const refund = await razorpay(env).createRefund(entity.id, entity.amount, 'checkout expired');
+  const refundId = ulid();
   const fee = entity.fee ?? 0;
   const ledger = await ledgerTxn(db, {
     lines: [
@@ -384,8 +391,8 @@ async function refundLateCapture(
   });
   await db.batch([
     db.insert(refunds).values({
+      id: refundId,
       bookingId: payment.bookingId,
-      razorpayRefundId: refund.id,
       amountPaise: entity.amount,
       reason: 'checkout_expired',
     }),
@@ -395,6 +402,7 @@ async function refundLateCapture(
       .where(eq(payments.id, payment.id)),
     ...ledger.statements,
   ]);
+  await sendRefund(env, db, refundId);
 }
 
 /** Dev API without keys: what the SDK and Razorpay would send for a successful payment. */

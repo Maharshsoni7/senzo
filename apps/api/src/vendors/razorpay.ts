@@ -18,7 +18,13 @@ export interface RazorpayClient {
   keyId: string;
   fake: boolean;
   createOrder(amountPaise: number, receipt: string): Promise<{ id: string }>;
-  createRefund(paymentId: string, amountPaise: number, note: string): Promise<{ id: string }>;
+  /** `idempotencyKey` goes to Razorpay as X-Refund-Idempotency, so a retry never refunds twice. */
+  createRefund(
+    paymentId: string,
+    amountPaise: number,
+    note: string,
+    idempotencyKey: string,
+  ): Promise<{ id: string }>;
   verifyPaymentSignature(orderId: string, paymentId: string, signature: string): Promise<boolean>;
   verifyWebhookSignature(rawBody: string, signature: string): Promise<boolean>;
 }
@@ -42,11 +48,15 @@ export function razorpay(env: Bindings): RazorpayClient {
   const keys = keysFor(env);
   const auth = `Basic ${btoa(`${keys.keyId}:${keys.keySecret}`)}`;
 
-  async function post<T>(path: string, body: unknown): Promise<T> {
+  async function post<T>(
+    path: string,
+    body: unknown,
+    extra: Record<string, string> = {},
+  ): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${API}${path}`, {
         method: 'POST',
-        headers: { Authorization: auth, 'Content-Type': 'application/json' },
+        headers: { Authorization: auth, 'Content-Type': 'application/json', ...extra },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       }).catch(() => null);
@@ -67,10 +77,14 @@ export function razorpay(env: Bindings): RazorpayClient {
       keys.fake
         ? Promise.resolve({ id: `order_fake_${ulid()}` })
         : post('/orders', { amount: amountPaise, currency: 'INR', receipt }),
-    createRefund: (paymentId, amountPaise, note) =>
+    createRefund: (paymentId, amountPaise, note, idempotencyKey) =>
       keys.fake
-        ? Promise.resolve({ id: `rfnd_fake_${ulid()}` })
-        : post(`/payments/${paymentId}/refund`, { amount: amountPaise, notes: { reason: note } }),
+        ? Promise.resolve({ id: `rfnd_fake_${idempotencyKey}` })
+        : post(
+            `/payments/${paymentId}/refund`,
+            { amount: amountPaise, notes: { reason: note } },
+            { 'X-Refund-Idempotency': idempotencyKey },
+          ),
     verifyPaymentSignature: (orderId, paymentId, signature) =>
       matches(keys.keySecret, `${orderId}|${paymentId}`, signature),
     verifyWebhookSignature: (rawBody, signature) => matches(keys.webhookSecret, rawBody, signature),

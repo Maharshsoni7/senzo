@@ -27,6 +27,7 @@ import {
 } from '../bookings/reschedule';
 import { transition } from '../bookings/transition';
 import { shortName } from '../discovery/service';
+import { refundStatements, sendRefund } from '../payments/refunds';
 import * as repo from './repo';
 
 type Row = Awaited<ReturnType<typeof repo.chefBookings>>[number];
@@ -205,13 +206,19 @@ export async function acceptBooking(db: Db, env: Bindings, chefId: string, booki
 
 export async function declineBooking(
   db: Db,
-  env: FieldKey,
+  env: Bindings,
   chefId: string,
   bookingId: string,
   reason?: string,
+  now = Date.now(),
 ) {
   await load(db, chefId, bookingId);
-  await transition(db, bookingId, { type: 'chef_declined', reason }, chef(chefId));
+  const refund = await refundStatements(db, bookingId, 'chef_declined', now);
+  await transition(db, bookingId, { type: 'chef_declined', reason }, chef(chefId), {
+    now,
+    with: refund.statements,
+  });
+  await sendRefund(env, db, refund.refundId);
   return getChefBooking(db, env, chefId, bookingId);
 }
 

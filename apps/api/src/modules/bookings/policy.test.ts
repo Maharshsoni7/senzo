@@ -164,3 +164,11 @@ describe('cancellationOutcome — D24 fees', () => {
     expect(cancellationOutcome(d24, 'guest', hoursBefore(30)).refund.totalPaise).toBe(540_000);
   });
 });
+
+describe('cancellationOutcome — after the slot started', () => {
+  it('still refunds in full when the chef declines or the request times out late', () => {
+    const out = cancellationOutcome(sz1042, 'chef_declined', start + HOUR);
+    expect(out.window).toBe('full');
+    expect(out.refund.totalPaise).toBe(sz1042.totalPaise);
+  });
+});

@@ -1,5 +1,6 @@
 import type { BookingListQuery, BookingScope, BookingState, Slot } from '@senzo/schemas';
 import type { Db } from '../../db';
+import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
 import { POLICY } from '../../config/policy';
 import { slotStartsAt } from '../../lib/time';
@@ -8,6 +9,7 @@ import { canReschedule, cancellationOutcome } from './policy';
 import { latestRequest, requestReschedule, rescheduleView } from './reschedule';
 import * as repo from './repo';
 import { transition } from './transition';
+import { refundStatements, sendRefund } from '../payments/refunds';
 import * as reviews from '../reviews/service';
 
 type SummaryRow = Awaited<ReturnType<typeof repo.guestBookings>>[number];
@@ -150,24 +152,28 @@ export async function cancellationQuote(
   };
 }
 
-/** Refund and ledger lines follow from the outbox once payments exist, as for declines. */
 export async function cancelBooking(
+  env: Bindings,
   db: Db,
-  pepper: string,
   guestId: string,
   bookingId: string,
   reason: string | undefined,
   now = Date.now(),
 ) {
   const { outcome } = await cancellable(db, guestId, bookingId, now);
+  const refund = await refundStatements(db, bookingId, 'guest', now);
   await transition(
     db,
     bookingId,
     { type: 'guest_cancelled', reason },
     { kind: 'guest', id: guestId },
-    { now },
+    { now, with: refund.statements },
   );
-  return { booking: await getGuestBooking(db, pepper, guestId, bookingId), refund: outcome.refund };
+  await sendRefund(env, db, refund.refundId);
+  return {
+    booking: await getGuestBooking(db, env.OTP_PEPPER, guestId, bookingId),
+    refund: outcome.refund,
+  };
 }
 
 /** G16. The chef has 2 h to accept; until then the booking keeps its time. */

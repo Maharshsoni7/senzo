@@ -4,6 +4,7 @@ import type { Bindings } from './env';
 import { log } from './lib/log';
 import { dispatchOutbox } from './modules/notifications/service';
 import { resumeEndedPauses } from './modules/partner-account/service';
+import { sendPendingRefunds } from './modules/payments/refunds';
 
 export { SlotLock } from './durable/slot-lock';
 export { BookingTimers } from './workflows/booking-timers';
@@ -20,6 +21,9 @@ export default {
       );
       await resumeEndedPauses(db).catch((err: unknown) =>
         log.error('pause resume failed', { error: String(err) }),
+      );
+      await sendPendingRefunds(env, db).catch((err: unknown) =>
+        log.error('refund sweep failed', { error: String(err) }),
       );
     };
     ctx.waitUntil(run());

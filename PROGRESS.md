@@ -2,7 +2,7 @@
 
 Updated after every task. Status: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 
-Last updated: 24 Dec 2026
+Last updated: 25 Dec 2026
 
 ## Phases
 
@@ -60,7 +60,8 @@ Last updated: 24 Dec 2026
 - ✅ Fees (D24): ₹10 platform fee per side, GST included; guest pays Razorpay's charge as "Payment processing" (grossed up, whole rupees)
 - ✅ Create booking + Razorpay order + signature verify + `/webhooks/razorpay` (`modules/payments`, `src/vendors/razorpay.ts`); paid = signature **and** captured webhook; capture + gateway-fee ledger lines; starts and signals the timer Workflow; fake Razorpay on the dev API until keys exist
 - ✅ Late capture after checkout expiry → automatic refund
-- ⬜ Refunds through Razorpay for cancel / decline / timeout / no-show (policy and ledger lines exist), chef transfers and payouts (P1)
+- ✅ Refunds through Razorpay for guest cancel, chef decline and the 2 h accept timeout (ledger + `refunds` row in the transition batch, idempotent send, cron retry)
+- ⬜ Refunds for no-show, chef cancel after accepting (no route yet), disputes; chef transfers and payouts (P1)
 - ✅ Availability (G08): `GET /v1/chefs/:chefId/availability?month=` — weekly `cooking_days` + one-off `availability` overrides + active bookings and in-progress checkouts; past slots and non-live chefs off. `POST /v1/quotes` with date+slot returns SLOT_TAKEN / SLOT_UNAVAILABLE. Seed: Ananya Thu–Sun (C10)
 
 ## Phase 3 · Guest app (API first)
@@ -104,8 +105,8 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | G13 | Rate & tip (tip 💳) | 4 | ✅ review · tip ⬜ 💳 | ✅ rating (tip row waits for payments) |
 | G14 | Account + allergies | 4 | ✅ /me, food-profile (wallet entries ⬜) | ✅ (payments, favourites, invoices, help, chef mode wait) |
 | G15 | Chat + proposed menu | 4 | ✅ /threads (polling; WS, photos, menu cards ⬜) | ✅ guest + chef (shared ChatView) |
-| G16 | Cancel / reschedule (refund 💳) | 4 | ✅ cancellation-quote, cancel, reschedule + chef accept/decline | ✅ both tabs; chef card on C13, "New time asked" on C04 |
-| G17 | Chef declined · refunded | 4 | 🟡 timer built; routes ⬜ | ⬜ |
+| G16 | Cancel / reschedule | 4 | ✅ cancellation-quote, cancel (Razorpay refund), reschedule + chef accept/decline | ✅ both tabs; chef card on C13, "New time asked" on C04 |
+| G17 | Chef declined · refunded | 4 | ✅ decline + timeout refund in full; similar-chefs suggestion ⬜ | ⬜ |
 | G18 | Add address (no map) | 4 | ✅ /places, /me/addresses (dev stand-in until a Places key) | ✅ |
 | G19 | Report a problem + SOS | 4 | ✅ reports (SR- ticket → disputed), sos | ✅ (photos, "Call support", emergency contact ⬜) |
 | G20 | Notifications | 4 | ✅ /me/notifications (cron from the outbox; push ⬜) | ✅ bell + dot on G04 |
@@ -196,3 +197,4 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **24 Dec 2026** — Fees switched to D24: ₹10 per booking from the guest and ₹10 per accepted booking from the chef, both GST included, replacing ₹149 + GST and 15% + GST; the guest also pays Razorpay's ~2.36% as "Payment processing", computed on the server and rounded up to the rupee (6 × ₹1,800 → guest ₹11,072, chef ₹10,790). Full refunds return the processing fee, half refunds keep it (Q3). Migration 0006 (expand only): `bookings.processing_fee_paise`, `payments.signature_verified_at`, `payments.gateway_fee_paise`. Seeded bookings keep the old amounts.
 - **24 Dec 2026** — Guest payment: `POST /bookings` (re-prices, soft lock, Razorpay order, booking + items + payment in one batch, starts the timer Workflow), `payment/verify`, `GET /bookings/:id/payment`, `/webhooks/razorpay` (signature, once per event id, trimmed copy without phone/email, handled inline: no Queue yet). Paid needs both halves in either order; the second runs `transition(payment_captured)` with capture + gateway-fee ledger lines. Late captures are refunded. No keys yet, so the dev API fakes Razorpay and `POST /dev/razorpay/orders/:id/pay` stands in for the SDK. Guest app: G08 Continue → G09 checkout (address, promo, server price, Pay) → G10 timeline; `react-native-razorpay` installed (dev build only, loaded lazily). Also fixed a date-bound test (SZ-1052 address unlock). Local smoke run blocked: the local `.dev.vars` Turnstile secret is rejected by Cloudflare (`invalid-input-secret`). 513 API, 48 guest and 40 chef tests pass.
 - **24 Dec 2026** — Cloud `senzo-dev`: migration 0006 applied and the Worker redeployed (fake Razorpay, no keys yet). Smoke run on the live dev API: quote ₹11,072 (₹10,800 + ₹10 + ₹262), checkout SZ-1053 for Rahul with Ananya on 9 Jan dinner, idempotent replay, webhook alone left it unpaid, verify moved it to `requested`, Ananya sees it with ₹10,790 earnings. SZ-1053 stays in the dev DB until the next re-seed.
+- **25 Dec 2026** — Refunds: guest cancel, chef decline and the accept timeout now refund paid bookings. `refundStatements()` builds the policy's ledger lines, a pending `refunds` row and wallet entries for the same batch as the transition; `sendRefund()` calls Razorpay with the row id as `X-Refund-Idempotency`, and the minute cron retries rows Razorpay hasn't taken. Late-capture refunds use the same path. `refund.failed` webhook marks the row failed and logs it (an admin view is still needed). Policy fix: a decline or timeout after the slot start still refunds in full (only guest cancels close then). Unpaid seeded bookings cancel with no money moves. Not yet: no-show refund, chef cancel route, G17 screen.

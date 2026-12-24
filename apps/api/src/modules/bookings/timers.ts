@@ -6,6 +6,7 @@ import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
 import { HOUR, slotStartsAt } from '../../lib/time';
 import type { BookingEvent } from './machine';
+import { refundStatements, sendRefund } from '../payments/refunds';
 import { transition } from './transition';
 
 // Deadlines from docs/booking-states.md → Timers.
@@ -55,11 +56,20 @@ export async function loadTimes(db: Db, bookingId: string): Promise<BookingTimes
 }
 
 /** Applies a system event if the booking is still where the timer expects; else a no-op. */
-async function fire(db: Db, bookingId: string, expected: string, event: BookingEvent, now: number) {
+async function fire(
+  db: Db,
+  bookingId: string,
+  expected: string,
+  event: BookingEvent,
+  now: number,
+  withStatements: NonNullable<Parameters<typeof transition>[4]>['with'] = [],
+) {
   const { state, subStatus } = await loadTimes(db, bookingId);
   if (state !== expected) return state;
   try {
-    return (await transition(db, bookingId, event, { kind: 'system' }, { now })).state;
+    return (
+      await transition(db, bookingId, event, { kind: 'system' }, { now, with: withStatements })
+    ).state;
   } catch (err) {
     // A guard (e.g. sub-status) says not yet; STATE_CONFLICT propagates so the step retries.
     if (err instanceof AppError && err.code === 'INVALID_TRANSITION') return subStatus ?? state;
@@ -78,8 +88,14 @@ export async function expireCheckout(
   return state;
 }
 
-export const declineIfUnanswered = (db: Db, id: string, now = Date.now()) =>
-  fire(db, id, 'requested', { type: 'accept_timeout' }, now);
+export async function declineIfUnanswered(env: Bindings, db: Db, id: string, now = Date.now()) {
+  const { state } = await loadTimes(db, id);
+  if (state !== 'requested') return state;
+  const refund = await refundStatements(db, id, 'chef_declined', now);
+  const after = await fire(db, id, 'requested', { type: 'accept_timeout' }, now, refund.statements);
+  if (after === 'declined') await sendRefund(env, db, refund.refundId);
+  return after;
+}
 
 export const flagPossibleNoShow = (db: Db, id: string, now = Date.now()) =>
   fire(db, id, 'confirmed', { type: 'possible_no_show' }, now);

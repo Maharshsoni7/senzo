@@ -37,7 +37,7 @@ export function cancellationOutcome(
   now: number,
 ): CancellationOutcome {
   const lead = slotStartsAt(b.date, b.slot) - now;
-  if (lead <= 0) {
+  if (lead <= 0 && reason === 'guest') {
     throw new AppError('POLICY_WINDOW_CLOSED', 409, 'The booking has already started');
   }
 

@@ -44,7 +44,7 @@ export class BookingTimers extends WorkflowEntrypoint<Bindings, BookingTimerPara
     const paid = await load('load after payment');
     await step.sleepUntil('accept deadline', (paid.requestedAt ?? Date.now()) + ACCEPT_WINDOW_MS);
     const accepted = await step.do('decline if unanswered', () =>
-      declineIfUnanswered(db, b.bookingId),
+      declineIfUnanswered(this.env, db, b.bookingId),
     );
     if (accepted !== 'confirmed') return accepted;
 

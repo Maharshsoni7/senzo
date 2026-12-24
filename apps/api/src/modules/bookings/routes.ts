@@ -131,8 +131,8 @@ export const bookingRoutes = createRouter()
     async (c) =>
       c.json(
         await cancelBooking(
+          c.env,
           c.get('db'),
-          c.env.OTP_PEPPER,
           c.get('userId')!,
           c.req.valid('param').bookingId,
           c.req.valid('json').reason,
