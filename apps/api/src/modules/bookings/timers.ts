@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db';
 import { bookingEvents, bookings, outboxEvents } from '../../db/schema';
-import { slotLock } from '../../durable/slot-lock';
+import { slotLock } from '../../lib/slot-lock';
 import type { Bindings } from '../../env';
 import { AppError } from '../../lib/errors';
 import { HOUR, slotStartsAt } from '../../lib/time';

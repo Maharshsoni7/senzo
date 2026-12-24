@@ -20,6 +20,10 @@ export type Bindings = {
   FIELD_ENC_KEY: string;
   /** Google Places + Geocoding; without it non-production uses a fixed list of places. */
   GOOGLE_PLACES_KEY?: string;
+  /** Razorpay test keys in dev/staging, live only in production; without them non-production fakes Razorpay. */
+  RAZORPAY_KEY_ID?: string;
+  RAZORPAY_KEY_SECRET?: string;
+  RAZORPAY_WEBHOOK_SECRET?: string;
 };
 
 export type AppEnv = {

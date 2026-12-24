@@ -169,4 +169,3 @@ describe('chef onboarding (C01, C03)', () => {
     expect(list.items.map((c) => c.slug)).not.toContain('krupa-shah');
   });
 });
-

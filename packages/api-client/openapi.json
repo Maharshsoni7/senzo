@@ -64,7 +64,9 @@
               "ONBOARDING_INCOMPLETE",
               "LIMIT_REACHED",
               "UNSUPPORTED_MEDIA",
-              "PAYLOAD_TOO_LARGE"
+              "PAYLOAD_TOO_LARGE",
+              "SLOT_LOCKED",
+              "PAYMENT_SIGNATURE_INVALID"
             ]
           },
           "detail": {
@@ -1183,6 +1185,197 @@
         "required": [
           "date",
           "slot"
+        ]
+      },
+      "CreateBookingResult": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "razorpayOrderId": {
+            "type": "string"
+          },
+          "amountPaise": {
+            "type": "integer"
+          },
+          "keyId": {
+            "type": "string"
+          },
+          "fake": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookingId",
+          "code",
+          "razorpayOrderId",
+          "amountPaise",
+          "keyId",
+          "fake",
+          "expiresAt"
+        ]
+      },
+      "CreateBookingBody": {
+        "type": "object",
+        "properties": {
+          "menuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "foodRule": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "jain",
+              "no_onion_garlic"
+            ],
+            "default": "regular"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "default": []
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "default": []
+          },
+          "groceriesBy": {
+            "type": "string",
+            "enum": [
+              "chef",
+              "guest"
+            ],
+            "default": "chef"
+          },
+          "kitchen": {
+            "type": "object",
+            "properties": {
+              "gas": {
+                "type": "boolean",
+                "default": true
+              },
+              "oven": {
+                "type": "boolean",
+                "default": true
+              },
+              "mixer": {
+                "type": "boolean",
+                "default": true
+              },
+              "fridge": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "default": {
+              "gas": true,
+              "oven": true,
+              "mixer": true,
+              "fridge": true
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner",
+              "late"
+            ]
+          },
+          "promo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "addressId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "menuId",
+          "guests",
+          "date",
+          "slot",
+          "addressId"
+        ]
+      },
+      "PaymentStatusView": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "payment_pending",
+              "requested",
+              "confirmed",
+              "in_progress",
+              "completed",
+              "paid_out",
+              "declined",
+              "cancelled",
+              "no_show",
+              "disputed",
+              "refunded",
+              "expired"
+            ]
+          },
+          "paid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bookingId",
+          "state",
+          "paid"
+        ]
+      },
+      "VerifyPaymentBody": {
+        "type": "object",
+        "properties": {
+          "razorpayOrderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "razorpayPaymentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "razorpaySignature": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "razorpayOrderId",
+          "razorpayPaymentId",
+          "razorpaySignature"
         ]
       },
       "ReviewResult": {
@@ -4466,6 +4659,28 @@
           "guests",
           "createdAt"
         ]
+      },
+      "FakePayResult": {
+        "type": "object",
+        "properties": {
+          "razorpayOrderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "razorpayPaymentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "razorpaySignature": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "razorpayOrderId",
+          "razorpayPaymentId",
+          "razorpaySignature"
+        ]
       }
     },
     "parameters": {}
@@ -4792,6 +5007,102 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "createBooking",
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Start checkout: price on the server, hold the slot, open a Razorpay order (G09)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking waiting for payment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBookingResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing Idempotency-Key or bad body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such menu or address",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slot booked (SLOT_TAKEN), off (SLOT_UNAVAILABLE) or held by another checkout (SLOT_LOCKED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Below the chef minimum, bad promo, or Idempotency-Key reused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/bookings/{bookingId}": {
@@ -5101,6 +5412,140 @@
           },
           "409": {
             "description": "Not accepted yet, already rescheduled or under 48 h (POLICY_WINDOW_CLOSED), a request already waiting (STATE_CONFLICT), or the chef is busy then (SLOT_TAKEN, SLOT_UNAVAILABLE)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{bookingId}/payment/verify": {
+      "post": {
+        "operationId": "verifyBookingPayment",
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Send the checkout SDK's result; paid also needs Razorpay's captured webhook",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPaymentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStatusView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Signature does not match (PAYMENT_SIGNATURE_INVALID)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this guest's",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{bookingId}/payment": {
+      "get": {
+        "operationId": "getBookingPayment",
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Whether the booking is paid yet (G10 polls this)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "bookingId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStatusView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such booking, or it isn't this guest's",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9138,6 +9583,63 @@
           },
           "404": {
             "description": "Chef not found or not live",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dev/razorpay/orders/{orderId}/pay": {
+      "post": {
+        "operationId": "devPayOrder",
+        "tags": [
+          "dev"
+        ],
+        "summary": "Development API without Razorpay keys only: pay an order as the SDK and webhook would",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the SDK would return; send it to payment/verify",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakePayResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not the development API, keys are set, or no such order",
             "content": {
               "application/problem+json": {
                 "schema": {

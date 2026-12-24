@@ -22,6 +22,7 @@ import { partnerProfileRoutes } from './modules/partner-profile/routes';
 import { discoveryRoutes } from './modules/discovery/routes';
 import { quoteRoutes } from './modules/quotes/routes';
 import { reportRoutes } from './modules/reports/routes';
+import { checkoutRoutes, devPaymentRoutes, webhookRoutes } from './modules/payments/routes';
 
 export const OPENAPI_CONFIG = {
   openapi: '3.1.0',
@@ -76,6 +77,7 @@ export function createApp() {
   app.route('/v1/auth', authRoutes);
   app.route('/v1/quotes', quoteRoutes);
   app.route('/v1/bookings', bookingRoutes);
+  app.route('/v1/bookings', checkoutRoutes);
   app.route('/v1/bookings', guestReviewRoutes);
   app.route('/v1/bookings', reportRoutes);
   app.route('/v1/me/notifications', notificationRoutes);
@@ -95,6 +97,8 @@ export function createApp() {
   app.route('/v1/partner', partnerOnboardingRoutes);
   app.route('/v1/chefs', availabilityRoutes);
   app.route('/v1/chefs', discoveryRoutes);
+  app.route('/v1/dev/razorpay', devPaymentRoutes);
+  app.route('/webhooks', webhookRoutes);
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'bearer', {
     type: 'http',

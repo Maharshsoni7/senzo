@@ -28,6 +28,8 @@ export const ErrorCode = z.enum([
   'LIMIT_REACHED',
   'UNSUPPORTED_MEDIA',
   'PAYLOAD_TOO_LARGE',
+  'SLOT_LOCKED',
+  'PAYMENT_SIGNATURE_INVALID',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

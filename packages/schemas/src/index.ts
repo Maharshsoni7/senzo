@@ -10,6 +10,7 @@ export * from './menus';
 export * from './money';
 export * from './notifications';
 export * from './onboarding';
+export * from './payments';
 export * from './partner';
 export * from './quotes';
 export * from './reports';

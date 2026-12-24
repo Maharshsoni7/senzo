@@ -12,6 +12,12 @@ async function hmacBytes(secret: string, message: string) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(message)));
 }
 
+export async function hmacSha256Hex(secret: string, message: string) {
+  return [...(await hmacBytes(secret, message))]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export async function hmacSha256(secret: string, message: string) {
   return toBase64Url(await hmacBytes(secret, message));
 }

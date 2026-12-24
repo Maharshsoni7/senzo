@@ -2,7 +2,10 @@ import {
   gatewayGrossUp,
   gstInside,
   percentOf,
-  type FoodRule, type GroceriesBy, type JainFlag } from '@senzo/schemas';
+  type FoodRule,
+  type GroceriesBy,
+  type JainFlag,
+} from '@senzo/schemas';
 import { FEES } from '../../config/fees';
 import { AppError } from '../../lib/errors';
 

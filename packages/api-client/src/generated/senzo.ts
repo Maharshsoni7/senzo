@@ -39,6 +39,8 @@ export const ProblemCode = {
   LIMIT_REACHED: 'LIMIT_REACHED',
   UNSUPPORTED_MEDIA: 'UNSUPPORTED_MEDIA',
   PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  SLOT_LOCKED: 'SLOT_LOCKED',
+  PAYMENT_SIGNATURE_INVALID: 'PAYMENT_SIGNATURE_INVALID',
 } as const;
 
 export type ProblemFields = { [key: string]: string[] };
@@ -600,6 +602,105 @@ export const RescheduleBodySlot = {
 export interface RescheduleBody {
   date: string;
   slot: RescheduleBodySlot;
+}
+
+export interface CreateBookingResult {
+  bookingId: string;
+  code: string;
+  razorpayOrderId: string;
+  amountPaise: number;
+  keyId: string;
+  fake: boolean;
+  expiresAt: number;
+}
+
+export type CreateBookingBodyFoodRule =
+  (typeof CreateBookingBodyFoodRule)[keyof typeof CreateBookingBodyFoodRule];
+
+export const CreateBookingBodyFoodRule = {
+  regular: 'regular',
+  jain: 'jain',
+  no_onion_garlic: 'no_onion_garlic',
+} as const;
+
+export type CreateBookingBodyGroceriesBy =
+  (typeof CreateBookingBodyGroceriesBy)[keyof typeof CreateBookingBodyGroceriesBy];
+
+export const CreateBookingBodyGroceriesBy = {
+  chef: 'chef',
+  guest: 'guest',
+} as const;
+
+export type CreateBookingBodyKitchen = {
+  gas?: boolean;
+  oven?: boolean;
+  mixer?: boolean;
+  fridge?: boolean;
+};
+
+export type CreateBookingBodySlot =
+  (typeof CreateBookingBodySlot)[keyof typeof CreateBookingBodySlot];
+
+export const CreateBookingBodySlot = {
+  lunch: 'lunch',
+  dinner: 'dinner',
+  late: 'late',
+} as const;
+
+export interface CreateBookingBody {
+  /** @minLength 1 */
+  menuId: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  guests: number;
+  foodRule?: CreateBookingBodyFoodRule;
+  /** @maxItems 20 */
+  options?: string[];
+  /** @maxItems 20 */
+  addons?: string[];
+  groceriesBy?: CreateBookingBodyGroceriesBy;
+  kitchen?: CreateBookingBodyKitchen;
+  date: string;
+  slot: CreateBookingBodySlot;
+  /** @minLength 1 */
+  promo?: string;
+  /** @minLength 1 */
+  addressId: string;
+}
+
+export type PaymentStatusViewState =
+  (typeof PaymentStatusViewState)[keyof typeof PaymentStatusViewState];
+
+export const PaymentStatusViewState = {
+  payment_pending: 'payment_pending',
+  requested: 'requested',
+  confirmed: 'confirmed',
+  in_progress: 'in_progress',
+  completed: 'completed',
+  paid_out: 'paid_out',
+  declined: 'declined',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
+  disputed: 'disputed',
+  refunded: 'refunded',
+  expired: 'expired',
+} as const;
+
+export interface PaymentStatusView {
+  bookingId: string;
+  state: PaymentStatusViewState;
+  paid: boolean;
+}
+
+export interface VerifyPaymentBody {
+  /** @minLength 1 */
+  razorpayOrderId: string;
+  /** @minLength 1 */
+  razorpayPaymentId: string;
+  /** @minLength 1 */
+  razorpaySignature: string;
 }
 
 export interface ReviewResult {
@@ -2185,6 +2286,15 @@ export interface ChefReviews {
   nextCursor: string | null;
 }
 
+export interface FakePayResult {
+  /** @minLength 1 */
+  razorpayOrderId: string;
+  /** @minLength 1 */
+  razorpayPaymentId: string;
+  /** @minLength 1 */
+  razorpaySignature: string;
+}
+
 export type GetHealth200 = {
   ok: true;
 };
@@ -2518,6 +2628,25 @@ export const listMyBookings = async (
   });
 };
 
+export const getCreateBookingUrl = () => {
+  return `/v1/bookings`;
+};
+
+/**
+ * @summary Start checkout: price on the server, hold the slot, open a Razorpay order (G09)
+ */
+export const createBooking = async (
+  createBookingBody: CreateBookingBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<CreateBookingResult> => {
+  return senzoFetch<CreateBookingResult>(getCreateBookingUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createBookingBody),
+  });
+};
+
 export const getGetMyBookingUrl = (bookingId: string) => {
   return `/v1/bookings/${bookingId}`;
 };
@@ -2589,6 +2718,43 @@ export const rescheduleMyBooking = async (
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(rescheduleBody),
+  });
+};
+
+export const getVerifyBookingPaymentUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/payment/verify`;
+};
+
+/**
+ * @summary Send the checkout SDK's result; paid also needs Razorpay's captured webhook
+ */
+export const verifyBookingPayment = async (
+  bookingId: string,
+  verifyPaymentBody: VerifyPaymentBody,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PaymentStatusView> => {
+  return senzoFetch<PaymentStatusView>(getVerifyBookingPaymentUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(verifyPaymentBody),
+  });
+};
+
+export const getGetBookingPaymentUrl = (bookingId: string) => {
+  return `/v1/bookings/${bookingId}/payment`;
+};
+
+/**
+ * @summary Whether the booking is paid yet (G10 polls this)
+ */
+export const getBookingPayment = async (
+  bookingId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<PaymentStatusView> => {
+  return senzoFetch<PaymentStatusView>(getGetBookingPaymentUrl(bookingId), {
+    ...options,
+    method: 'GET',
   });
 };
 
@@ -3812,5 +3978,22 @@ export const getChefReviews = async (
   return senzoFetch<ChefReviews>(getGetChefReviewsUrl(chefId, params), {
     ...options,
     method: 'GET',
+  });
+};
+
+export const getDevPayOrderUrl = (orderId: string) => {
+  return `/v1/dev/razorpay/orders/${orderId}/pay`;
+};
+
+/**
+ * @summary Development API without Razorpay keys only: pay an order as the SDK and webhook would
+ */
+export const devPayOrder = async (
+  orderId: string,
+  options?: Parameters<typeof senzoFetch>[1],
+): Promise<FakePayResult> => {
+  return senzoFetch<FakePayResult>(getDevPayOrderUrl(orderId), {
+    ...options,
+    method: 'POST',
   });
 };

@@ -58,13 +58,17 @@ All five are **built** (`modules/discovery`, `modules/availability`). Cards, the
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| POST | `/bookings` | quote input + addressId + notes; **Idempotency-Key**; takes the soft lock; creates Razorpay order → `{ bookingId, code, razorpayOrderId, amountPaise, keyId }` |
-| POST | `/bookings/:id/payment/verify` | Razorpay `payment_id`, `order_id`, `signature` from the SDK; final state still waits for the webhook |
+| POST | `/bookings` | quote input + date + slot + addressId; **Idempotency-Key**; takes the soft lock; creates Razorpay order → `{ bookingId, code, razorpayOrderId, amountPaise, keyId, fake, expiresAt }`. **Built** (below) |
+| POST | `/bookings/:id/payment/verify` | `razorpayOrderId`, `razorpayPaymentId`, `razorpaySignature` from the SDK; final state still waits for the webhook. **Built** |
+| GET | `/bookings/:id/payment` | `{ bookingId, state, paid }`; G10 polls it (the booking list and detail hide checkouts). **Built** |
+| POST | `/dev/razorpay/orders/:orderId/pay` | Development API without Razorpay keys only (404 otherwise): returns what the SDK would and sends the signed `payment.captured` webhook through the real handler |
 | GET | `/bookings?scope=upcoming\|past` | G11. **Built** (below) |
 | GET | `/bookings/:id` | Full booking incl. start/finish OTP for the guest when due. **Built** (below) |
 | GET | `/bookings/:id/cancellation-quote` | Refund amount by policy for "now" |
 | POST | `/bookings/:id/cancel` | reason; **Idempotency-Key** |
 | POST | `/bookings/:id/reschedule` | new date + slot (once, ≥ 48 h before) |
+
+Checkout is built (`modules/payments`, vendor `src/vendors/razorpay.ts`). `POST /bookings` re-prices with the quote engine (any amount in the body is ignored), checks the address is the guest's, the promo is live and unused by this guest, the group meets the chef minimum (422 `BELOW_CHEF_MINIMUM`) and the slot is open (`SLOT_TAKEN` / `SLOT_UNAVAILABLE`), takes the 10-min `SlotLock` (409 `SLOT_LOCKED` if another checkout holds it), creates the Razorpay order for `totalPaise`, then writes the booking (`payment_pending`, price snapshot, next `SZ-` code), items, `payments` row, first booking event and promo redemption in one batch, and starts the timer Workflow. The booking becomes `requested` only when both halves are in, in either order: `payment/verify` checks the SDK signature (HMAC of `order_id|payment_id`, 400 `PAYMENT_SIGNATURE_INVALID`) and the captured webhook sets the payment `captured` with Razorpay's fee. The second half runs `transition(payment_captured)` with the capture + gateway-fee ledger lines in the same batch, signals the Workflow and releases the lock. Chef transfers wait for P1. Without `RAZORPAY_KEY_ID` / `_SECRET` / `_WEBHOOK_SECRET`, non-production runs a fake Razorpay (`order_fake_…`, test secrets in `FAKE_KEYS`); production refuses to take payments.
 
 `cancellation-quote` and `cancel` are built (guest-only, `requested` or `confirmed`). Both call `cancellationOutcome()` in `bookings/policy.ts`, so the quote shown is the refund given; the quote also returns `fullRefundUntil` and `halfRefundUntil` for the G16 policy rows. `cancel` needs `Idempotency-Key` (same key + body replays the response for 24 h, a different body is 422), goes through `transition()` and returns `{ booking, refund }`. After the slot has started both return 409 `POLICY_WINDOW_CLOSED`. The Razorpay refund and ledger lines wait for payments. `reschedule` (body `{ date, slot }`) is built: only `confirmed` bookings, free once (`rescheduled_from` is null) and at least 48 h before the current slot, a different future slot the chef is free for (`assertSlotOpen`), and no other request waiting. It stores a `reschedule_requests` row that the chef must answer within 2 h; the booking keeps its time until then. The detail carries `canReschedule` and `reschedule: { date, slot, status, expiresAt } | null`, where status is `pending`, `accepted`, `declined` or `expired` (2 h passed).
 | POST | `/bookings/:id/reports` | category, details, photo upload keys → `SR-` ticket; freezes payout |
@@ -151,7 +155,7 @@ Each list item also carries `tipPaise`, `guestStars` (the guest's review, if any
 
 | Path | Source | Handled |
 | --- | --- | --- |
-| `/webhooks/razorpay` | payment.captured, payment.failed, refund.processed, transfer.*, payout.* | Saved raw → Queue → processed once (`webhook_events.event_id` unique) |
+| `/webhooks/razorpay` | payment.captured, payment.failed, refund.processed (built); transfer.*, payout.* (P1) | Signature checked (`X-Razorpay-Signature`), a trimmed copy saved once per `X-Razorpay-Event-Id` (no phone or email), then handled **inline** in the same request until there is a Queue; a replay of a processed event is a no-op. A capture after the checkout expired is refunded in full (Razorpay keeps its fee) |
 | `/webhooks/msg91` | SMS delivery reports | Delivery stats |
 | `/webhooks/exotel` | Call status | `call_sessions` |
 | `/webhooks/kyc` | Verification results | `kyc_checks`, chef status |

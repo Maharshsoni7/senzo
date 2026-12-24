@@ -9,3 +9,7 @@ DEV_FIXED_OTP=123456
 FIELD_ENC_KEY=ZGV2LW9ubHktZmllbGQta2V5LTMyLWJ5dGVzLWxvbmc=
 # Optional. Without it, non-production uses a fixed list of Ahmedabad places.
 # GOOGLE_PLACES_KEY=
+# Optional. Razorpay TEST keys; without them the dev API fakes Razorpay (pay via POST /v1/dev/razorpay/orders/:id/pay).
+# RAZORPAY_KEY_ID=
+# RAZORPAY_KEY_SECRET=
+# RAZORPAY_WEBHOOK_SECRET=

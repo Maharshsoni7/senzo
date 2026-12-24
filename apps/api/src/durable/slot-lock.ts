@@ -1,4 +1,3 @@
-import type { Slot } from '@senzo/schemas';
 import { DurableObject } from 'cloudflare:workers';
 import { CHECKOUT_LOCK_MS } from '../config/policy';
 import type { Bindings } from '../env';
@@ -44,5 +43,4 @@ export class SlotLock extends DurableObject<Bindings> {
   }
 }
 
-export const slotLock = (env: Bindings, chefId: string, date: string, slot: Slot) =>
-  env.SLOT_LOCK.get(env.SLOT_LOCK.idFromName(`${chefId}:${date}:${slot}`));
+export { slotLock } from '../lib/slot-lock';
