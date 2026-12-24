@@ -2,7 +2,7 @@
 
 Updated after every task. Status: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 
-Last updated: 10 Dec 2026
+Last updated: 24 Dec 2026
 
 ## Phases
 
@@ -24,7 +24,8 @@ Last updated: 10 Dec 2026
 - ✅ Cloudflare: `wrangler login` done; D1 `senzo-dev` (APAC) created, both migrations + demo seed applied; Worker `senzo-api` deployed with secrets → https://senzo-api.senzo-api.workers.dev (health, quotes, availability, OTP login checked live)
 - ⬜ Expo sign-in (EAS)
 - ⬜ Decide open questions Q1–Q7 (`docs/business-rules.md`) — Q2, Q3 needed before Phase 2
-- ⬜ Decide payout model: Razorpay Route only vs RazorpayX Payouts (blocks ledger)
+- ⬜ Decide payout model: Razorpay Route only vs RazorpayX Payouts (P1; blocks chef payouts only, guest payment is built)
+- ⬜ Razorpay test keys → `.dev.vars` and Worker secrets (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`); until then the dev API fakes Razorpay
 - ⬜ Paperwork: Razorpay Route approval, MSG91 DLT, KYC provider, Exotel, trademark, domains
 
 ## Phase 1 · Foundation
@@ -56,8 +57,10 @@ Last updated: 10 Dec 2026
 - ✅ Booking state machine: `modules/bookings/machine.ts` (pure transition table + guards: allergy ack, on-my-way ≤ 4 h, no-show after 30 min, done before finish) and `transition()` — booking update + booking_events + outbox + caller's ledger rows in one batch; a changes() guard rolls back racing writes (STATE_CONFLICT); slot clash → SLOT_TAKEN
 - ✅ Checkout soft lock: `SlotLock` Durable Object per chef + date + slot (`src/durable/slot-lock.ts`), 10 min, holder can extend/release, alarm clears it
 - ✅ Timers: `BookingTimers` Workflow per booking (`src/workflows/booking-timers.ts`), steps in `modules/bookings/timers.ts`: checkout expiry 10 min (+ lock release) → accept deadline 2 h → reminders 24 h / 2 h (outbox `booking.reminder`; skipped if > 15 min overdue) → possible no-show 30 min after arrival → auto-complete 2 h after "done" → payout release 24 h after completion. Every step re-reads the booking and no-ops if it moved on
-- ⬜ Create booking + Razorpay order (test mode) + webhooks — **blocked on P1** (Route vs RazorpayX). Must call `startBookingTimers()` at checkout, `signalBooking(PAYMENT_CAPTURED)` on capture, `signalBooking(JOB_DONE)` from the "done" route
-- ⬜ Late capture after checkout expiry → automatic refund (webhook handler)
+- ✅ Fees (D24): ₹10 platform fee per side, GST included; guest pays Razorpay's charge as "Payment processing" (grossed up, whole rupees)
+- ✅ Create booking + Razorpay order + signature verify + `/webhooks/razorpay` (`modules/payments`, `src/vendors/razorpay.ts`); paid = signature **and** captured webhook; capture + gateway-fee ledger lines; starts and signals the timer Workflow; fake Razorpay on the dev API until keys exist
+- ✅ Late capture after checkout expiry → automatic refund
+- ⬜ Refunds through Razorpay for cancel / decline / timeout / no-show (policy and ledger lines exist), chef transfers and payouts (P1)
 - ✅ Availability (G08): `GET /v1/chefs/:chefId/availability?month=` — weekly `cooking_days` + one-off `availability` overrides + active bookings and in-progress checkouts; past slots and non-live chefs off. `POST /v1/quotes` with date+slot returns SLOT_TAKEN / SLOT_UNAVAILABLE. Seed: Ananya Thu–Sun (C10)
 
 ## Phase 3 · Guest app (API first)
@@ -93,9 +96,9 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | G06 | Filters | 3 | ✅ GET /chefs (rule, cuisine, guests, date+slot) | ✅ |
 | G07 | Chef profile | 3 | ✅ /chefs/:slug, /menus, /reviews | ✅ |
 | G22 | Menu detail · Jain, add-ons, groceries | 3 | ✅ POST /quotes | ✅ |
-| G08 | Check availability | 3 | ✅ /availability, /quotes | 🟡 checkout waits for payments |
-| G09 | Checkout & pay 💳 | last | ⬜ POST /bookings + Razorpay | ⬜ |
-| G10 | Booked + start OTP 💳 | last | ⬜ | ⬜ |
+| G08 | Check availability | 3 | ✅ /availability, /quotes | ✅ |
+| G09 | Checkout & pay | last | ✅ POST /bookings, payment/verify, webhook | ✅ (Razorpay SDK needs a dev build; Expo Go pays through the dev endpoint) |
+| G10 | Booked + start OTP | last | ✅ GET /bookings/:id/payment | ✅ waiting-for-chef timeline (start code shows on G12 once accepted) |
 | G11 | My bookings | 3 | ✅ GET /bookings | ✅ Rate link on unrated finished jobs (chat, change, report, invoice links wait for those screens) |
 | G12 | Live booking + finish OTP | 3 | ✅ GET /bookings/:id · WS ⬜ (polls 30 s) | ✅ (report, chat, call, rate & tip links wait) |
 | G13 | Rate & tip (tip 💳) | 4 | ✅ review · tip ⬜ 💳 | ✅ rating (tip row waits for payments) |
@@ -151,8 +154,9 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 | --- | --- | --- |
 | Q1–Q7 | See `docs/business-rules.md` | 🟡 defaults in use (D21), final answers pending; Q2/Q6 need a CA |
 | Q8 | GST on ₹149 fee: ₹27 (mockups, rounded) vs ₹26.82 (exact) | 🟡 default: round to rupee, as mockups; confirm with CA |
+| Q10 | GST on the guest's payment-processing line (D24) | 🟡 default: GST-inclusive pass-through; confirm with CA |
 | Q9 | Guest cancels a request the chef has not accepted yet: same 48 h / 24 h windows (built), or always a full refund? | 🟡 built with the same windows as everything else; founder to confirm |
-| P1 | Payouts: Route settlement vs RazorpayX ("Withdraw now", 11 AM daily) | ⏸ deferred: founder chose to build all payment work last (22 Nov 2026) |
+| P1 | Payouts: Route settlement vs RazorpayX ("Withdraw now", 11 AM daily) | ⬜ open: guest payment built without it (24 Dec 2026); blocks transfers, payouts, C09/C17 |
 | P2 | Workers Paid plan ($5/mo) from staging on (10 ms CPU limit on free) | ⬜ open |
 | P3 | Admin panel design (no mockup) | ⬜ open |
 | P4 | **Photo storage: R2 is planned but not in use** (D22). Photos are in Workers KV until a card is added to the Cloudflare account. To switch: (1) add a card, enable R2; (2) `wrangler r2 bucket create senzo-media-dev`; (3) run a one-off copy of every KV key to R2 (same keys) **before** binding, or old photos go missing; (4) add `r2_buckets: [{ binding: "MEDIA", bucket_name: "senzo-media-dev" }]` and deploy; (5) remove `MEDIA_KV` once checked. Do it before KV nears 1 GB or 1k uploads a day, and before staging/production | ⏸ waiting on a card |
@@ -189,3 +193,5 @@ API: ✅ ready · 🟡 partly · ⬜ not built. 💳 = needs payments (built las
 - **9 Dec 2026** — Menu requests (G23, G24, C21). Guest describes the event (occasion is free text, founder's call: no fixed list), guests, date and slot, cuisines, food rule, budget tier, must-haves, groceries and address; up to 20 chefs that discovery would show for that address are invited, chefs see only the area. The chef starts from a set menu, adds specialties, sets a price with gross/fee/earnings from the server and a budget-fit hint, adds a helper and a note; proposals hold 24 h, the request closes at 3 or after 6 h (Q5 default). G24 lists the menus with price, total and hold; "Book this menu" waits for payments. Entry points: "Ask chefs to make it" on G04's empty state and "Plan an event" on G14; chef: "Menu requests" on C04. Notifications: invited chefs and the guest. Not yet: booking a proposal (payments), chat about a proposal (G15), weekly meal prep, proposal withdraw.
 - **10 Dec 2026** — G15 chat, polling first (founder's choice; Durable Object sockets later). API `/threads`: one thread per booking (open once accepted, until 24 h after the job) and one per menu proposal (migration 0005, unique indexes). Phone numbers are masked before saving; UPI ids and cash talk return warnings shown to the sender. Paging and polling go by `rowid`: a full-suite run caught that two messages in the same millisecond get ULIDs in random order, which would have made polling skip messages. Apps: shared `ChatView` in `packages/ui` (FlashList); guest opens chat from G12 (booked through finished) and from each G24 proposal, chef from C13 and from a sent proposal on C21; the open chat refreshes every 5 s. Not yet: Durable Object socket, photos, proposed-menu cards (accepting changes the price → payments), unread chat badges, chat push.
 - **10 Dec 2026** — C19 Settings (Senzo Partner), from a "Settings" button on C04: take a break (1 week, 2 weeks, until turned on; hidden from guests, accepted jobs stay; the cron ends timed breaks) and delete account (blocked by upcoming jobs or unpaid earnings, needs DELETE typed; erases name, email and phone, takes menus offline, removes photos, signs out every device; bookings and ledger stay). Not yet: edit profile & bank (C12), tax statements (C18), guest-side DPDP export/delete (`/me/data-export`, `DELETE /me`).
+- **24 Dec 2026** — Fees switched to D24: ₹10 per booking from the guest and ₹10 per accepted booking from the chef, both GST included, replacing ₹149 + GST and 15% + GST; the guest also pays Razorpay's ~2.36% as "Payment processing", computed on the server and rounded up to the rupee (6 × ₹1,800 → guest ₹11,072, chef ₹10,790). Full refunds return the processing fee, half refunds keep it (Q3). Migration 0006 (expand only): `bookings.processing_fee_paise`, `payments.signature_verified_at`, `payments.gateway_fee_paise`. Seeded bookings keep the old amounts.
+- **24 Dec 2026** — Guest payment: `POST /bookings` (re-prices, soft lock, Razorpay order, booking + items + payment in one batch, starts the timer Workflow), `payment/verify`, `GET /bookings/:id/payment`, `/webhooks/razorpay` (signature, once per event id, trimmed copy without phone/email, handled inline: no Queue yet). Paid needs both halves in either order; the second runs `transition(payment_captured)` with capture + gateway-fee ledger lines. Late captures are refunded. No keys yet, so the dev API fakes Razorpay and `POST /dev/razorpay/orders/:id/pay` stands in for the SDK. Guest app: G08 Continue → G09 checkout (address, promo, server price, Pay) → G10 timeline; `react-native-razorpay` installed (dev build only, loaded lazily). Also fixed a date-bound test (SZ-1052 address unlock). Local smoke run blocked: the local `.dev.vars` Turnstile secret is rejected by Cloudflare (`invalid-input-secret`). 513 API, 48 guest and 40 chef tests pass.

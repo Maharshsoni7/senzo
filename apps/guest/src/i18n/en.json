@@ -148,7 +148,6 @@
     "pickDay": "Pick a day to see times",
     "arrive": "Chef arrives about 2 hours before serving",
     "continue": "Continue · {{price}}",
-    "paymentsSoon": "Checkout and payment come in the next build.",
     "slotGone": "That time was just taken — pick another."
   },
   "account": {
@@ -512,5 +511,51 @@
       "cash": "Please don’t pay in cash. Payments in the app are protected.",
       "failed": "Couldn’t send. Check your connection and try again."
     }
+  },
+  "checkout": {
+    "title": "Checkout and pay",
+    "subtitle": "{{chef}} · table for {{guests}}",
+    "when": "WHEN",
+    "where": "WHERE",
+    "menu": "{{guests}} guests · {{price}} each",
+    "addAddress": "Add an address",
+    "noAddress": "Add the address the chef will cook at.",
+    "platformFee": "Platform fee incl. GST",
+    "processing": "Payment processing",
+    "promoPlaceholder": "Promo code",
+    "promoApply": "Apply",
+    "promoRemove": "Remove {{code}}",
+    "promoInvalid": "That promo code isn't valid",
+    "total": "TOTAL",
+    "held": "PAYMENT HELD SAFELY",
+    "heldBody": "Released to the chef only after your finish code",
+    "freeCancel": "Free cancellation until {{when}}",
+    "methods": "UPI, cards and netbanking through Razorpay",
+    "pay": "Pay {{price}}",
+    "paying": "Opening payment…",
+    "cancelled": "Payment was cancelled. Nothing was charged; try again when you're ready.",
+    "slotGone": "Someone just booked this slot. Pick another time.",
+    "belowMinimum": "This is below the chef's minimum booking.",
+    "offline": "You're offline. Connect to pay."
+  },
+  "booked": {
+    "title": "Booking sent",
+    "paid": "{{price}} paid · {{code}}",
+    "confirming": "Confirming your payment…",
+    "confirmingBody": "This takes a few seconds. You won't be charged twice.",
+    "expired": "The checkout timed out",
+    "expiredBody": "If money left your account it is refunded automatically in 3–5 working days.",
+    "stepPaid": "Paid · money held safely",
+    "stepPaidBody": "Released to the chef only after the meal is done",
+    "stepWait": "Waiting for {{chef}} to accept",
+    "stepWaitBody": "They have 2 hours. If they can't, you get a full refund.",
+    "stepArrive": "Chef arrives · share the START code",
+    "stepArriveBody": "The code shows here once the chef accepts",
+    "stepCook": "Cooking & serving",
+    "stepCookBody": "Live status in the app",
+    "stepFinish": "Share the FINISH code · rate & tip",
+    "stepFinishBody": "Confirms the job is done and pays the chef",
+    "track": "Track booking",
+    "home": "Home"
   }
 }

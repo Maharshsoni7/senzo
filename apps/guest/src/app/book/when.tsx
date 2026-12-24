@@ -33,7 +33,7 @@ const monthTitle = (month: string) =>
     new Date(`${month}-01T00:00:00Z`),
   );
 
-// G08. Checkout (G09) is payment work, built last.
+// G08.
 export default function When() {
   const { t } = useTranslation();
   const draft = useDraft();
@@ -217,11 +217,9 @@ export default function When() {
               ? t('when.continue', { price: formatINR(quote.data.totalPaise) })
               : t('menu.pickDate')
           }
-          disabled
+          disabled={!quote.data?.bookable}
+          onPress={() => router.push('/book/checkout')}
         />
-        <Text variant="small" tone="muted" style={styles.center}>
-          {t('when.paymentsSoon')}
-        </Text>
       </SafeAreaView>
     </SafeAreaView>
   );
@@ -232,7 +230,6 @@ const CELL = `${100 / 7}%` as const;
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.background },
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: theme.spacing.screenX },
   body: { paddingHorizontal: theme.spacing.screenX, paddingBottom: 32, gap: 14 },
   monthBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
